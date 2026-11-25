@@ -4,7 +4,7 @@ Fermion studies private recovery of Bitcoin wallet history. A wallet can ask an 
 
 | Start here | What it covers |
 | --- | --- |
-| [System design](docs/system-design.md) | Wallet workloads, privacy choices, trust assumptions, archive operations and milestones |
+| [System design](docs/system-design.md) | P2P vs. PIR by wallet workload, filter and SIMD measurements, trust assumptions and milestones |
 | [Archive protocol architecture](docs/archive-protocol-architecture.md) | Proposed snapshot lifecycle, wallet recovery states, ownership and failure handling |
 | [Wallet recovery architecture](docs/wallet-recovery-architecture.md) | Implemented Neutrino handoff, replay model and ownership of wallet state |
 | [Private history RFC](rfc/0001-private-history.md) | Snapshot commitments, events, page authentication and recovery |
