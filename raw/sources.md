@@ -32,3 +32,6 @@ The identifiers below are stable citations. For a moving landing page the observ
 | ARCH | [beefstack architecture conventions, 3b92c36](https://github.com/Roasbeef/beefstack/tree/3b92c36242cc512d5f8de012ed6341ade938aa44/skills/arch-doc) | Ownership, anchored flows and verification |
 | MAG | [Magnetar, Microsoft Research, October 2026](https://www.microsoft.com/en-us/research/publication/magnetar-high-speed-post-quantumrv64-zkvm-from-standard-hashes/) | RV64I proving and BinarySpartan, for a workload-specific comparison |
 | PIRO | [Pirouette, PoPETs 2026](https://petsymposium.org/popets/2026/popets-2026-0045.php) | Query compression, response expansion and setup |
+| FUSE-BENCH | [Csaba Purszki, light-client block filter research](https://purszki.github.io/bitcoin_research_01/) | Tables for flat and hierarchical filters on desktop and Pi 5, filter-plus-block bytes, skipped blocks and privacy caveats. Accessed 2026-11-25 |
+| SIP | [SipHash reference implementation](https://github.com/veorq/SipHash) and [64-bit test vectors](https://github.com/aead/siphash/blob/v1.0.1/siphash_test.go) | SipHash-2-4 reference semantics and the 34-byte known answer |
+| YPIR-IMPL | [Menon and Wu, YPIR artifact](https://github.com/menonsamir/ypir) | AVX-512 requirement for the published implementation and record-size benchmark inputs. Accessed 2026-11-25 |

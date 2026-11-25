@@ -2,7 +2,7 @@
 
 | Topic | Question it answers |
 | --- | --- |
-| [Filters and wallet access patterns](filters.md) | When does a local scan scale better than private reads? |
+| [Filters and wallet access patterns](filters.md) | Which wallets benefit from range unions, filter cascades and SIMD? |
 | [Private reads and archive layout](private-retrieval.md) | Which PIR schemes belong in each benchmark? |
 | [Proofs and Lightning](proofs.md) | What exactly can the wallet verify? |
 | [Decision and experiment register](experiments.md) | Which choices are provisional and what would change them? |

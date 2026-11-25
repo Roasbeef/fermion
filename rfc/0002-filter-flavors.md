@@ -30,3 +30,5 @@ Selective fetching can reveal interesting heights to a peer. A wallet can reques
 ### Evaluation and open parameters
 
 The 16-, 64- and 256-block ranges and the twelve deferred bits are experiments. Measure the tradeoff across whole watch sets, including empty keys and genuine matches. Compare GCS with Binary Fuse for local CPU and with Ribbon/BuRR for storage. Deterministic build, proof semantics, byte encodings, resource limits, discovery, request/response vectors and deployment allocations remain open. [Sources and replay](../wiki/filters.md)
+
+A separate comparison uses a low-precision per-block Fuse prefilter and requests the ordinary BIP158 filter only for candidate blocks. Compare this with flat Fuse, progressively refined GCS and a range union on the same wallet traces. Include the cost of authenticating an outer negative and the privacy cost of selective inner requests. [Measured comparisons and SIMD experiments](../wiki/filters.md#two-ways-to-combine-filters)
