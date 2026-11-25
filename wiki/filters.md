@@ -1,0 +1,7 @@
+# Filters and wallet access patterns
+
+BIP158 pays the filter download once for all scripts in the wallet. The full-block cost is the union of candidate blocks. A fresh scan grows with the covered interval. A repeated scan of cached filters is mainly a local CPU and disk operation. Newly derived receive and change scripts may need earlier coverage under the wallet's discovery policy. [B157, B158 and NEU](../raw/sources.md)
+
+**Measured.** Binary Fuse reduced lookup CPU on the published ARM fixture, while total bytes including blocks stayed near the regular filter. An encoding change cannot eliminate blocks with genuine wallet hits. **Modeled.** The progressive scheme saves about 519 MiB on the ordinary 24-script fixture and about 406 MiB on the 96-script fixture, where actual candidate blocks dominate. Grouping refinements hides some individual heights but downloads more data. [FIX, FUSE and GCS](../raw/sources.md) · [Replay](../simulations/README.md)
+
+**Proposed.** Tune ranges to temporal sparsity and per-stage precision to watch-set size. A large watch set is more likely to open each coarse stage even when every script is absent. Range unions and per-block refinements can be benchmarked independently. Sparse single-script results from RANGE do not extrapolate to a wallet whose real activity touches most ranges. [Local draft BIP](../rfc/0002-filter-flavors.md) · [RANGE](../raw/sources.md)
