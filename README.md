@@ -13,4 +13,23 @@ Fermion studies private recovery of Bitcoin wallet history. A wallet can ask an 
 | [Simulation](simulations/README.md) | Executable mainnet-fixture replay, transfer assumptions and sensitivity |
 | [Research wiki](wiki/index.md) | Source notes, comparisons, decisions and outstanding experiments |
 
-The specifications are local drafts. The repository currently contains documents, data and a runnable simulation. Protocol interoperability, proof generation and live PIR costs remain experimental.
+## Run the Go prototype
+
+The catalog publisher derives stage-zero commitments from complete basic filters. The recovery actor reconstructs individual filters or falls back to BIP157. The range tool builds a union from original output and spent-prevout scripts across a contiguous interval.
+
+```sh
+go test ./...
+go run ./simulations/progressive
+go run ./cmd/fermion build regtest <filters.tsv >catalog.bin 2>catalog.root
+go run ./cmd/fermion serve regtest "$(cat catalog.root)" catalog.bin 127.0.0.1:8080
+```
+
+Each input line contains a block hash in Bitcoin display order and canonical BIP158 filter hex. A wallet must obtain the expected root independently of the serving peer. GET `/catalog/<root>` retrieves the full catalog.
+
+- [Stage encoding, wire messages and catalog](bips/progressive-basic-filters.md)
+- [Range construction and verification](bips/range-union-filters.md)
+- [Live peer tests](integration/README.md)
+- [Synthetic transfer model](simulations/progressive/README.md) and [formal models](formal/README.md)
+- [Development conventions](CONTRIBUTING.md)
+
+The implementation targets regtest and simnet. PIR pages, proof-backed catalogs, authenticated UTXO proofs and the open-channel root are research tracks.
