@@ -1,0 +1,137 @@
+name: Verify
+
+on:
+  push:
+    branches: [dev/progressive-filter-prototype, docs/protocol-design, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Check Go formatting
+        id: format
+        id: format
+        continue-on-error: true
+        run: |
+          git ls-files -z '*.go' | xargs -0 -r gofmt -w
+          git diff --exit-code -- '*.go'
+      - name: Verify the Go module files
+        run: |
+          go mod tidy
+          if ! git diff --exit-code -- go.mod go.sum; then
+            for file in go.mod go.sum; do
+              printf '\n--- %s after go mod tidy ---\n' "$file"
+              cat "$file"
+            done
+            exit 1
+          fi
+
+      - name: Require clean formatting
+        if: steps.format.outcome == 'failure'
+        run: exit 1
+
+  go:
+    name: Go (${{ matrix.check }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: unit
+            command: |
+              go test -mod=readonly ./...
+              go vet -mod=readonly ./...
+          - check: race
+            command: go test -mod=readonly -race ./...
+          - check: fuzz-split
+            command: go test -mod=readonly ./progressive -run '^$' -fuzz '^FuzzSplit$' -fuzztime 15s -parallel 2
+          - check: fuzz-reconstruct
+            command: go test -mod=readonly ./progressive -run '^$' -fuzz '^FuzzReconstruct$' -fuzztime 15s -parallel 2
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Prepare the resolved dependency graph
+        run: go mod tidy
+      - name: Run ${{ matrix.check }}
+        run: ${{ matrix.command }}
+
+  simnet:
+    name: btcd simnet and wire vector
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/checkout@v5
+        with:
+          repository: Roasbeef/btcd
+          ref: 6d0e227e43150c05b8723db3d2d68d88bf960248
+          path: .ci/btcd
+          persist-credentials: false
+      - name: Build the pinned daemon
+        working-directory: .ci/btcd
+        env:
+          CGO_ENABLED: "0"
+        run: go build -mod=readonly -o "$RUNNER_TEMP/btcd" .
+      - name: Exercise progressive stages and filter ranges
+        run: |
+          go mod tidy
+          BTCD_BINARY="$RUNNER_TEMP/btcd" go test -mod=readonly -tags=integration -v ./integration
+
+  formal:
+    name: Formal (${{ matrix.tool }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [lean, tla, p, proverif]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: matrix.tool == 'tla'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v4
+        if: matrix.tool == 'p'
+        with:
+          dotnet-version: '8.0.414'
+      - name: Install the OCaml compiler
+        if: matrix.tool == 'proverif'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ocaml
+      - name: Install and run the formal tool
+        env:
+          FORMAL_TOOL: ${{ matrix.tool }}
+        run: |
+          tools_dir="$RUNNER_TEMP/formal-tools"
+          formal/install-tools.sh "$FORMAL_TOOL" "$tools_dir"
+          export PATH="$tools_dir/bin:$PATH"
+          export TLA2TOOLS_JAR="$tools_dir/tla2tools.jar"
+          formal/check.sh "$FORMAL_TOOL"
