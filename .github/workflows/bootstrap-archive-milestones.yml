@@ -1,0 +1,28 @@
+name: Set up archive milestones
+on:
+  push:
+    branches: [pir/archive-reference]
+    paths: [.github/workflows/bootstrap-archive-milestones.yml]
+permissions: {}
+jobs:
+  milestones:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Register the agreed project milestones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MILESTONES: "[[\"M1 · Authenticated locator recovery\",\"Demonstrate private retrieval and authenticated absence, then build snapshots from a real Bitcoin interval.\"],[\"M2 · Single-server PIR and archive operations\",\"Select a measured backend and define discovery, freshness and replica operation.\"],[\"M3 · Wallet restore and body privacy\",\"Verify bodies and hand off atomically to a reorg-safe Neutrino rescan.\"],[\"M4 · Proof-backed commitments\",\"Bind headers, filter/archive construction and UTXO state to explicit public claims.\"],[\"M5 · Lightning channel proofs\",\"Verify an open announced-channel root, then funding spentness.\"],[\"P2P · Field validation\",\"Measure mainnet rescan bytes and CPU for ordinary and reused-script wallets.\"]]"
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GH_REPO/milestones?state=all&per_page=100" --slurp > "$RUNNER_TEMP/milestones.json"
+          jq -c '.[]' <<< "$MILESTONES" | while IFS= read -r item; do
+            title=$(jq -r '.[0]' <<< "$item")
+            number=$(jq -r --arg title "$title" 'flatten | map(select(.title == $title)) | first | .number // empty' "$RUNNER_TEMP/milestones.json")
+            if [[ -z "$number" ]]; then
+              number=$(jq '{title: .[0], description: .[1]}' <<< "$item" | gh api --method POST "repos/$GH_REPO/milestones" --input - --jq .number)
+            fi
+            echo "Milestone $number | $title"
+          done
