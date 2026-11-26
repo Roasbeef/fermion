@@ -1,0 +1,13 @@
+{
+  "epoch": 2016,
+  "page_slots": 11,
+  "keys_per_block": 4000,
+  "events_per_block": 17400,
+  "tx_bytes": 250,
+  "branch_depth": 12,
+  "manifest_bytes": 256,
+  "filter_payload": 20387.400253440002,
+  "block_payload": 1536050,
+  "range_ratio": 0.8,
+  "range_proof": 96
+}

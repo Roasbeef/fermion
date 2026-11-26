@@ -1,0 +1,51 @@
+name: Wallet scale simulation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'simulations/walletscale/**'
+      - 'raw/wallet-fixtures.json'
+      - 'experiments/ypir/wallet-receipt.json'
+      - '.github/workflows/wallet-scale.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'simulations/walletscale/**'
+      - 'raw/wallet-fixtures.json'
+      - 'experiments/ypir/wallet-receipt.json'
+      - '.github/workflows/wallet-scale.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test wallet generation, receipt calibration and crossover boundaries
+        run: python -B -m unittest discover -s simulations/walletscale -p '*test*.py'
+      - name: Reproduce the tabulated results
+        shell: bash
+        run: |
+          dir=simulations/walletscale
+          output="$RUNNER_TEMP/walletscale"
+          python -B "$dir/run.py" --out "$output"
+          for path in "$output"/*.csv "$output"/*.json; do
+            cmp "$path" "$dir/results/$(basename "$path")"
+          done
+          gzip -dc "$dir/results/sweep.csv.gz" > "$RUNNER_TEMP/expected.csv"
+          gzip -dc "$output/sweep.csv.gz" | cmp - "$RUNNER_TEMP/expected.csv"
+          python -B -m simulations.walletscale.history --output "$output/history.csv"
+          python -B "$dir/skew.py" --output "$output/skew.csv"
+          python -B -m simulations.walletscale.era_thresholds --output "$output/era_thresholds.csv"
+          cmp "$output/era_thresholds.csv" "$dir/era_thresholds.csv"
+          cmp "$output/history.csv" "$dir/history.csv"
+          cmp "$output/skew.csv" "$dir/skew.csv"

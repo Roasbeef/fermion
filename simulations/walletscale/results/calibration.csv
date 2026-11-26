@@ -1,0 +1,9 @@
+native_rows,backend,workload,directory_rows,logical_rows,logical_row_bytes,reads,directory_reads,page_reads,upload_bytes,download_bytes,total_bytes
+2048,xor,empty-discovery,930,1870,864,105,50,55,67830,200130,267960
+2048,xor,old-reused-script,930,1870,864,21,10,11,13566,40026,53592
+2048,ypir,empty-discovery,930,1870,864,105,50,55,51179520,1290240,52469760
+2048,ypir,old-reused-script,930,1870,864,21,10,11,10235904,258048,10493952
+4096,xor,empty-discovery,1954,3918,896,110,55,55,127380,216700,344080
+4096,xor,old-reused-script,1954,3918,896,22,11,11,25476,43340,68816
+4096,ypir,empty-discovery,1954,3918,896,110,55,55,55193600,1351680,56545280
+4096,ypir,old-reused-script,1954,3918,896,22,11,11,11038720,270336,11309056

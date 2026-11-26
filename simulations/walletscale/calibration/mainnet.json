@@ -1,0 +1,430 @@
+{
+  "blocks": [
+    {
+      "first_height": 0,
+      "last_height": 199999,
+      "sample_blocks": 150,
+      "block_bytes": {
+        "total": 2901977,
+        "mean": 19346.513,
+        "p10": 215.0,
+        "median": 727.5,
+        "p90": 42822.6
+      },
+      "transaction_count": {
+        "total": 6855,
+        "mean": 45.7,
+        "p10": 1.0,
+        "median": 3.0,
+        "p90": 87.2
+      },
+      "spend_events": {
+        "total": 13141,
+        "mean": 87.607,
+        "p10": 0.0,
+        "median": 2.0,
+        "p90": 194.9
+      },
+      "receive_events": {
+        "total": 15808,
+        "mean": 105.387,
+        "p10": 1.0,
+        "median": 3.0,
+        "p90": 269.4
+      },
+      "events": {
+        "total": 28949,
+        "mean": 192.993,
+        "p10": 1.0,
+        "median": 6.5,
+        "p90": 473.7
+      }
+    },
+    {
+      "first_height": 200000,
+      "last_height": 399999,
+      "sample_blocks": 150,
+      "block_bytes": {
+        "total": 50980756,
+        "mean": 339871.707,
+        "p10": 45368.3,
+        "median": 241567.0,
+        "p90": 857280.5
+      },
+      "transaction_count": {
+        "total": 97044,
+        "mean": 646.96,
+        "p10": 89.0,
+        "median": 442.5,
+        "p90": 1563.9
+      },
+      "spend_events": {
+        "total": 254357,
+        "mean": 1695.713,
+        "p10": 204.1,
+        "median": 1142.0,
+        "p90": 4348.9
+      },
+      "receive_events": {
+        "total": 262433,
+        "mean": 1749.553,
+        "p10": 247.8,
+        "median": 1248.5,
+        "p90": 4015.3
+      },
+      "events": {
+        "total": 516790,
+        "mean": 3445.267,
+        "p10": 488.1,
+        "median": 2434.0,
+        "p90": 8392.0
+      }
+    },
+    {
+      "first_height": 400000,
+      "last_height": 549999,
+      "sample_blocks": 150,
+      "block_bytes": {
+        "total": 139042085,
+        "mean": 926947.233,
+        "p10": 394995.5,
+        "median": 999210.5,
+        "p90": 1154732.0
+      },
+      "transaction_count": {
+        "total": 271063,
+        "mean": 1807.087,
+        "p10": 539.8,
+        "median": 1910.5,
+        "p90": 2782.6
+      },
+      "spend_events": {
+        "total": 656483,
+        "mean": 4376.553,
+        "p10": 1837.6,
+        "median": 4680.0,
+        "p90": 5796.6
+      },
+      "receive_events": {
+        "total": 726267,
+        "mean": 4841.78,
+        "p10": 1386.6,
+        "median": 5025.0,
+        "p90": 7189.6
+      },
+      "events": {
+        "total": 1382750,
+        "mean": 9218.333,
+        "p10": 4768.0,
+        "median": 9983.5,
+        "p90": 12110.2
+      }
+    },
+    {
+      "first_height": 550000,
+      "last_height": 709655,
+      "sample_blocks": 150,
+      "block_bytes": {
+        "total": 179763710,
+        "mean": 1198424.733,
+        "p10": 754569.7,
+        "median": 1257422.5,
+        "p90": 1446326.2
+      },
+      "transaction_count": {
+        "total": 324396,
+        "mean": 2162.64,
+        "p10": 1129.8,
+        "median": 2331.0,
+        "p90": 2934.2
+      },
+      "spend_events": {
+        "total": 819655,
+        "mean": 5464.367,
+        "p10": 3616.7,
+        "median": 5764.0,
+        "p90": 6779.3
+      },
+      "receive_events": {
+        "total": 882821,
+        "mean": 5885.473,
+        "p10": 2785.4,
+        "median": 6133.0,
+        "p90": 8349.4
+      },
+      "events": {
+        "total": 1702476,
+        "mean": 11349.84,
+        "p10": 7151.4,
+        "median": 12225.5,
+        "p90": 14333.9
+      }
+    },
+    {
+      "first_height": 709656,
+      "last_height": 799999,
+      "sample_blocks": 150,
+      "block_bytes": {
+        "total": 207445537,
+        "mean": 1382970.247,
+        "p10": 348277.6,
+        "median": 1426918.5,
+        "p90": 2000402.1
+      },
+      "transaction_count": {
+        "total": 287923,
+        "mean": 1919.487,
+        "p10": 390.3,
+        "median": 2030.5,
+        "p90": 3233.7
+      },
+      "spend_events": {
+        "total": 820989,
+        "mean": 5473.26,
+        "p10": 1056.3,
+        "median": 6357.0,
+        "p90": 7659.6
+      },
+      "receive_events": {
+        "total": 923375,
+        "mean": 6155.833,
+        "p10": 1113.5,
+        "median": 6125.0,
+        "p90": 10624.5
+      },
+      "events": {
+        "total": 1744364,
+        "mean": 11629.093,
+        "p10": 2246.3,
+        "median": 12977.5,
+        "p90": 17351.2
+      }
+    },
+    {
+      "first_height": 800000,
+      "last_height": 899999,
+      "sample_blocks": 150,
+      "block_bytes": {
+        "total": 250000187,
+        "mean": 1666667.913,
+        "p10": 1471125.7,
+        "median": 1655859.0,
+        "p90": 1889899.5
+      },
+      "transaction_count": {
+        "total": 516208,
+        "mean": 3441.387,
+        "p10": 1666.5,
+        "median": 3347.0,
+        "p90": 5551.9
+      },
+      "spend_events": {
+        "total": 1122833,
+        "mean": 7485.553,
+        "p10": 6026.8,
+        "median": 7412.5,
+        "p90": 8929.6
+      },
+      "receive_events": {
+        "total": 1392360,
+        "mean": 9282.4,
+        "p10": 4463.9,
+        "median": 9560.5,
+        "p90": 13094.4
+      },
+      "events": {
+        "total": 2515193,
+        "mean": 16767.953,
+        "p10": 13359.0,
+        "median": 16924.5,
+        "p90": 20079.7
+      }
+    },
+    {
+      "first_height": 900000,
+      "last_height": 977435,
+      "sample_blocks": 150,
+      "block_bytes": {
+        "total": 230407481,
+        "mean": 1536049.873,
+        "p10": 1251397.3,
+        "median": 1623648.5,
+        "p90": 1744175.5
+      },
+      "transaction_count": {
+        "total": 619332,
+        "mean": 4128.88,
+        "p10": 2046.3,
+        "median": 3969.0,
+        "p90": 6570.9
+      },
+      "spend_events": {
+        "total": 1118037,
+        "mean": 7453.58,
+        "p10": 6321.0,
+        "median": 7738.5,
+        "p90": 8969.2
+      },
+      "receive_events": {
+        "total": 1491951,
+        "mean": 9946.34,
+        "p10": 5058.9,
+        "median": 10373.5,
+        "p90": 13863.2
+      },
+      "events": {
+        "total": 2609988,
+        "mean": 17399.92,
+        "p10": 12565.5,
+        "median": 18161.5,
+        "p90": 21185.9
+      }
+    }
+  ],
+  "filters": [
+    {
+      "first_height": 709656,
+      "last_height": 799999,
+      "measured_blocks": 90344,
+      "basic_filter_bytes": {
+        "total": 2255649995,
+        "mean": 24967.347,
+        "p10": 7974.3,
+        "median": 27223.0,
+        "p90": 37103.0
+      }
+    },
+    {
+      "first_height": 800000,
+      "last_height": 849999,
+      "measured_blocks": 50000,
+      "basic_filter_bytes": {
+        "total": 1195999431,
+        "mean": 23919.989,
+        "p10": 13400.9,
+        "median": 23845.5,
+        "p90": 34783.1
+      }
+    },
+    {
+      "first_height": 850000,
+      "last_height": 899999,
+      "measured_blocks": 50000,
+      "basic_filter_bytes": {
+        "total": 1034629616,
+        "mean": 20692.592,
+        "p10": 6903.9,
+        "median": 21116.5,
+        "p90": 33393.0
+      }
+    },
+    {
+      "first_height": 900000,
+      "last_height": 949999,
+      "measured_blocks": 50000,
+      "basic_filter_bytes": {
+        "total": 995384217,
+        "mean": 19907.684,
+        "p10": 3929.9,
+        "median": 20192.0,
+        "p90": 34863.1
+      }
+    },
+    {
+      "first_height": 950000,
+      "last_height": 965089,
+      "measured_blocks": 15090,
+      "basic_filter_bytes": {
+        "total": 287847434,
+        "mean": 19075.377,
+        "p10": 4685.9,
+        "median": 19829.0,
+        "p90": 32208.0
+      }
+    },
+    {
+      "first_height": 900000,
+      "last_height": 965089,
+      "measured_blocks": 65090,
+      "basic_filter_bytes": {
+        "total": 1283231651,
+        "mean": 19714.728,
+        "p10": 4095.9,
+        "median": 20097.5,
+        "p90": 34394.0
+      }
+    },
+    {
+      "first_height": 709656,
+      "last_height": 965089,
+      "measured_blocks": 255434,
+      "basic_filter_bytes": {
+        "total": 5769510693,
+        "mean": 22587.09,
+        "p10": 6960.0,
+        "median": 23723.0,
+        "p90": 35525.0
+      }
+    },
+    {
+      "first_height": 889327,
+      "last_height": 939326,
+      "measured_blocks": 50000,
+      "basic_filter_bytes": {
+        "total": 1019369780,
+        "mean": 20387.396,
+        "p10": 4555.0,
+        "median": 20981.5,
+        "p90": 34731.1
+      }
+    },
+    {
+      "first_height": 900000,
+      "last_height": 912529,
+      "measured_blocks": 12530,
+      "basic_filter_bytes": {
+        "total": 260728976,
+        "mean": 20808.378,
+        "p10": 5272.0,
+        "median": 21833.0,
+        "p90": 34476.7
+      }
+    },
+    {
+      "first_height": 912530,
+      "last_height": 949999,
+      "measured_blocks": 37470,
+      "basic_filter_bytes": {
+        "total": 734655241,
+        "mean": 19606.492,
+        "p10": 3612.5,
+        "median": 19494.0,
+        "p90": 34984.0
+      }
+    },
+    {
+      "first_height": 950000,
+      "last_height": 960769,
+      "measured_blocks": 10770,
+      "basic_filter_bytes": {
+        "total": 204616111,
+        "mean": 18998.71,
+        "p10": 4719.2,
+        "median": 19606.5,
+        "p90": 32129.4
+      }
+    },
+    {
+      "first_height": 960770,
+      "last_height": 965089,
+      "measured_blocks": 4320,
+      "basic_filter_bytes": {
+        "total": 83231323,
+        "mean": 19266.51,
+        "p10": 4636.0,
+        "median": 20489.0,
+        "p90": 32359.1
+      }
+    }
+  ]
+}

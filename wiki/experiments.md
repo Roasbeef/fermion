@@ -2,6 +2,7 @@
 
 | Status | Decision or question | Revisit when |
 | --- | --- | --- |
+| Calibrated simulation | Routed XOR favors narrow watch sets and direct body retrieval. Peak script events per epoch bound completeness | Build authenticated routing on mainnet data, benchmark private bodies and compare at equal disclosure. [2,900 scenarios, six traces and skew controls](../simulations/walletscale/) |
 | Measured | Mainnet history extraction resolves a pre-interval spend through PIR | Extend the bounded interval and script profile. [Mainnet fixture](../extract/README.md) |
 | Backend decision | Keep BIP157 as fallback, XOR as the Go reference and YPIR as an experiment | Larger authentic snapshots and body-private measurements change the measured workload tradeoff. [Matched workloads](../experiments/ypir/README.md) |
 | Measured | A 16-header retarget proof occupies 223,455 bytes including its journal | Price recursively composed intervals, construction proofs and mobile verification. [Receipt](../experiments/headerproof/measurement.json) |
