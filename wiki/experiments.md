@@ -2,7 +2,9 @@
 
 | Status | Decision or question | Revisit when |
 | --- | --- | --- |
-| Implemented reference | Pinned sorted directory and private proof-carrying locator pages with two independently operated replicas | Test actual block-derived extraction in [#5](https://github.com/Roasbeef/fermion/issues/5) and compare the single-server backend under measured parameters in [#6](https://github.com/Roasbeef/fermion/issues/6). [Reference](../docs/private-locator-recovery.md) |
+| Measured | Mainnet history extraction resolves a pre-interval spend through PIR | Extend the bounded interval and script profile. [Mainnet fixture](../extract/README.md) |
+| Backend decision | Keep BIP157 as fallback, XOR as the Go reference and YPIR as an experiment | Larger authentic snapshots and body-private measurements change the measured workload tradeoff. [Matched workloads](../experiments/ypir/README.md) |
+| Measured | A 16-header retarget proof occupies 223,455 bytes including its journal | Price recursively composed intervals, construction proofs and mobile verification. [Receipt](../experiments/headerproof/measurement.json) |
 | Design choice | Follow the live tip with ordinary P2P filters | A competing design beats its cost at equal privacy for a short live tail |
 | Design choice | Preserve private selection through body and proof retrieval | An application explicitly chooses locator-only discovery and accepts its leakage |
 | Open | Physical bucket fan-out and cost at archive scale | A deterministic placement has been built on all scripts, including empty lookahead probes and heavy hitters |

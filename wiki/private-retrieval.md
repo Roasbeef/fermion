@@ -8,6 +8,10 @@ In the 36-row fixture, each record is 512 archive bytes plus six 32-byte sibling
 
 The pinned upstream YPIR+SP experiment privately recovered one 704-byte proof-carrying directory row, padded to its native 3,584-byte record, from a 2,048-row table. Fermion independently verified the recovered row against the fixture root and rejected a modified sibling. That single read sent 487,424 bytes and received 12,288 bytes. Its parameters and number of reads differ from the complete two-replica lookup above. Archive-scale measurements and a backend decision are still open. [YPIR experiment](../experiments/ypir/) · [Backend selection issue](https://github.com/Roasbeef/fermion/issues/6)
 
+## Whole-wallet comparison
+
+A matched 64-block experiment drives the same wallet lookup against single-server YPIR and two-server XOR and rescans the same script sets using BIP157. Its 4,096-row class needed 55.19 MB of YPIR upload for five unused scripts and 11.04 MB for one heavily reused script. XOR's total locator traffic was 68,816 B for reuse. BIP157 transferred 184,992 B including all matching blocks. The clear body payload and requests add at least 16,000 B to either locator result and reveal the selected transactions. The smaller table, per-round padding, snapshot refresh and peak RSS are in the receipt. [Receipt](../experiments/ypir/wallet-receipt.json) · [Backend decision](../experiments/ypir/README.md) · [BIP157 baseline](../experiments/comparison/README.md)
+
 ## Schemes and evidence
 
 A directory lookup maps a script to authenticated history pages. Body pages group receives and spends across heights and amortize one private query over many transactions. A packed locator saves response bytes, but a clear body request reveals the selected transaction to its archive. Proof-path fetches and public shard selectors can leak the same information. Compare profiles at equal leakage. [Private history RFC](../rfc/0001-private-history.md)

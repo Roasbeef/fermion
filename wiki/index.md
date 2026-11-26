@@ -8,6 +8,7 @@
 | [Filters and wallet access patterns](filters.md) | Which wallets benefit from range unions, filter cascades and SIMD? |
 | [Wallet workload comparison](../docs/system-design.md#what-the-wallet-traces-support) | How do the published Pi 5 measurements, range occupancy and modeled PIR bytes affect the recovery plan? |
 | [Private reads and archive layout](private-retrieval.md) | Which PIR schemes belong in each benchmark? |
+| [Mainnet extraction and wallet replay](../docs/next.md) | What actually ran on Bitcoin blocks, matched wallet queries and the Neutrino adapter? |
 | [Proofs and Lightning](proofs.md) | What exactly can the wallet verify? |
 | [Decision and experiment register](experiments.md) | Which choices are provisional and what would change them? |
 | [Source catalog](../raw/sources.md) | Where is the primary evidence? |
