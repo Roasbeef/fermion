@@ -24,13 +24,26 @@ For each pair below the first number is the largest total watch set for which ro
 | 5 years | 617 / 3 | 621 / 3 | 663 / 3 | 1,079 / 6 |
 | 10 years | 619 / 3 | 624 / 3 | 666 / 3 | 1,083 / 6 |
 
+Repricing the 0.1% case using the historical window ending at height 965,089 gives XOR / YPIR cutoffs of 442 / 2 at 30 days and 615 / 3 at one year. At five years they span 709–735 / 4 and at ten years 370–804 / 2–4. These spans vary the missing filter payloads within a conditional envelope. Hit and nonhit blocks use the sample mean of their own era. The archive layout remains fixed, and the different end height changes epoch alignment. [Age-weighted crossings](era_thresholds.csv) · [Historical inputs](history.csv)
+
 Both filter downloads and the number of epochs queried grow with age. Alignment matters especially for a 30-day wallet. At 10% dispersed density a single hot script overflows the central page budget at every horizon. Hatched cells in the plot indicate unavailable restores. The plot uses the same one-active-script slice and dispersed hits.
 
 ![Client transfer ratio across wallet age, lookahead and hit density](results/crossover.png)
 
 ## Ordinary wallets and heavy reuse
 
-The six imported 50,000-block mainnet workloads retain their published per-script block counts and exact union of matched heights. The fixture omits full transactions and the script assignment for most heights. We generated three consistent assignments and used one transaction per matched block as a lower-bound body workload. On the ordinary 24-script fixture the published basic-filter and candidate-block payload is 2.668 GB. The modeled publicly routed restore costs 43.0 MB with XOR and 6.79 GB with YPIR. Across the six workloads the default budget serves the ordinary wallet and cold vault for seed 7. The power-user, CoinJoin, Lightning and custody workloads exceed the budget. The CSV includes all three seeds, five epoch/page policies and the observed candidate-block baseline. [Trace results](results/traces.csv) · [Fixture export](../../raw/wallet-fixtures.json)
+At a one-year birthday, 20 unused scripts on each HD branch and 0.1% dispersed hit density, increasing the number of independently active scripts changes the comparison as follows. As new scripts become active the generator permits multiple touched scripts or transactions in the same block. All six cases have 53 matched heights. [Full data](results/sweep.csv.gz)
+
+| Active scripts | Total watched | BIP157 | Progressive | Range of 16 | Routed XOR + tx |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 41 | 1,162 MB | 679 MB | 958 MB | 78 MB |
+| 8 | 48 | 1,163 MB | 698 MB | 958 MB | 91 MB |
+| 24 | 64 | 1,164 MB | 739 MB | 958 MB | 122 MB |
+| 96 | 136 | 1,172 MB | 886 MB | 958 MB | 259 MB |
+| 256 | 296 | 1,188 MB | 1,077 MB | 959 MB | 563 MB |
+| 1,024 | 1,064 | 1,267 MB | 1,287 MB | 961 MB | 2,025 MB |
+
+The six imported 50,000-block mainnet workloads retain their published per-script block counts and exact union of matched heights. The fixture omits full transactions and the script assignment for most heights. We generated three consistent assignments and used one transaction per matched block as a lower-bound body workload. On the ordinary 24-script fixture the published basic-filter and candidate-block payload is 2.668 GB. The modeled publicly routed restore costs 43.0 MB with XOR and 6.79 GB with YPIR. Across the six workloads the default budget serves the ordinary wallet and cold vault in all three assignments. The power-user, CoinJoin, Lightning and custody workloads exceed the budget. The CSV includes all three seeds, five epoch/page policies and the observed candidate-block baseline. [Trace results](results/traces.csv) · [Fixture export](../../raw/wallet-fixtures.json)
 
 Reuse and clustering have distinct effects. In the one-year 24-active-script experiment, concentrating 90% of events on one script changes the peak pages required from 6 to 67 for dispersed activity and from 11 to 158 for clustered activity at 10% hit density. Each comparison preserves the exact heights, transactions and event counts. With 526 lifetime matched blocks and 90% concentration, spreading clustered activity over ten years requires six pages. Keeping those same hits in the latest 30 days requires 80. A wallet's birthday alone gives little information about its peak demand. [72 controlled cases](skew.csv)
 
@@ -58,6 +71,7 @@ python -B -m unittest discover -s simulations/walletscale -p '*test*.py'
 python -B simulations/walletscale/run.py
 python -B simulations/walletscale/skew.py
 python -B -m simulations.walletscale.history
+python -B -m simulations.walletscale.era_thresholds
 python -B simulations/walletscale/plot.py simulations/walletscale/results/chart.csv simulations/walletscale/results/crossover.png
 ```
 

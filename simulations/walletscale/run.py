@@ -170,50 +170,61 @@ def sensitivity():
     return rows
 
 
+def lookup_thresholds(w, layout, filter_mean, true_block_mean, false_block_mean):
+    """Hold hits fixed, adding unused scripts until a routed restore costs more."""
+    peak = w.max_epoch_events(layout.epoch)
+    archive = price_archive(w, 1, peak, layout)
+    result = dict(max_events_per_script_epoch=peak, served=archive["complete"],
+                  xor_max_scripts=None, ypir_max_scripts=None)
+    if not archive["complete"]:
+        return result
+
+    base = filters.bip157(w.start_height, w.blocks, 1, w.matched_heights,
+                          filter_bytes_per_block=filter_mean, block_bytes=true_block_mean,
+                          false_positive_block_bytes=false_block_mean)
+    false_block_wire = false_block_mean + filters.BLOCK_REQUEST_BYTES + filters.V1_ENVELOPE
+    fixed_bytes = base.total_bytes - base.false_positive_blocks * false_block_wire
+    uncovered = w.blocks - w.matched_blocks
+    shards = archive["shards_per_epoch"]
+    descriptor = archive["epochs"] * descriptor_bytes(shards, layout)
+    bodies = body_bytes(w, layout)
+
+    for name in ("xor", "ypir"):
+        locator = archive[name]["total_bytes"]
+        # Marginal filter traffic is greatest at zero scripts. This bound
+        # guarantees that the two cost curves have at most one crossing.
+        assert locator >= uncovered * false_block_wire / filters.BIP158_M
+
+        def wins(q):
+            false_hits = uncovered * filters.false_positive_probability(q)
+            public_cost = locator * q + descriptor * min(q, shards) + bodies
+            return public_cost < fixed_bytes + false_hits * false_block_wire
+
+        low, high = 0, 1
+        while wins(high):
+            low, high = high, high * 2
+        while high - low > 1:
+            mid = (high + low) // 2
+            if wins(mid):
+                low = mid
+            else:
+                high = mid
+        result[name + "_max_scripts"] = low
+    return result
+
+
 def thresholds():
-    # Preserve the exact hit blocks and transaction bodies while adding unused keys.
     rows = []
-    o = Layout()
+    layout = Layout()
     for days in DAYS:
         for density in (0.0, *DENSITIES):
             for arrangement in ("dispersed", "clustered") if density else ("dispersed",):
                 w = generate(days, int(density > 0), density, arrangement, 7)
-                peak = w.max_epoch_events(o.epoch)
-                one = price_archive(w, 1, peak, o)
-                rec = dict(age_days=days, target_density=density, distribution=arrangement,
-                           hit_blocks=w.matched_blocks, transactions=w.transaction_count,
-                           max_events_per_script_epoch=peak, served=one["complete"])
-                base = filters.bip157(w.start_height, w.blocks, 1, w.matched_heights,
-                                      filter_bytes_per_block=o.filter_payload, block_bytes=o.block_payload)
-                fp_bytes = o.block_payload + 85
-                fixed = base.total_bytes - base.false_positive_blocks * fp_bytes
-                shards = one["shards_per_epoch"]
-                desc = descriptor_bytes(shards, o)
-                for name in ("xor", "ypir"):
-                    per = one[name]["total_bytes"]
-                    # An extra script costs at least the maximum marginal increase in
-                    # expected false-positive blocks, so binary search has one boundary.
-                    assert per >= (w.blocks-w.matched_blocks)*fp_bytes/filters.BIP158_M
-
-                    def wins(q):
-                        candidates = (w.blocks-w.matched_blocks)*filters.false_positive_probability(q)
-                        lookup = per*q + one["epochs"]*desc*min(shards,q)
-                        return lookup + body_bytes(w,o) < fixed + candidates*fp_bytes
-
-                    result = None
-                    if one["complete"]:
-                        low, high = 0, 1
-                        while wins(high):
-                            low, high = high, high*2
-                        while high-low > 1:
-                            mid = (high+low)//2
-                            if wins(mid):
-                                low = mid
-                            else:
-                                high = mid
-                        result = low
-                    rec[name+"_max_scripts"] = result
-                rows.append(rec)
+                result = lookup_thresholds(w, layout, layout.filter_payload,
+                                           layout.block_payload, layout.block_payload)
+                rows.append(dict(age_days=days, target_density=density,
+                                 distribution=arrangement, hit_blocks=w.matched_blocks,
+                                 transactions=w.transaction_count, **result))
     return rows
 
 

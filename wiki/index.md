@@ -6,6 +6,7 @@
 | [Milestone issue plan](../docs/issue-plan.md) | Who owns each open question and what result closes it? |
 | [Private locator reference](../docs/private-locator-recovery.md) | How are a hit, an empty lookup and a corrupted page handled? |
 | [Filters and wallet access patterns](filters.md) | Which wallets benefit from range unions, filter cascades and SIMD? |
+| [Wallet-scale simulation](../simulations/walletscale/) | How do wallet age, watch sets, HD lookahead, reuse, cache state and observable shard selection change the bandwidth crossover? |
 | [Wallet workload comparison](../docs/system-design.md#what-the-wallet-traces-support) | How do the published Pi 5 measurements, range occupancy and modeled PIR bytes affect the recovery plan? |
 | [Private reads and archive layout](private-retrieval.md) | Which PIR schemes belong in each benchmark? |
 | [Mainnet extraction and wallet replay](../docs/next.md) | What actually ran on Bitcoin blocks, matched wallet queries and the Neutrino adapter? |

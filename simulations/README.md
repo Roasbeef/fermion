@@ -1,5 +1,7 @@
 # Wallet restore replay
 
+For cold restore estimates calibrated to measured backend traffic, see the newer grid of 2,900 scenarios with public routing, all-shard cover, HD lookahead and hot-address capacity. [Wallet-scale study](walletscale/)
+
 Open [wallet-restore.ipynb](wallet-restore.ipynb) or execute it with a Python 3 Jupyter kernel. It embeds the six fixtures and needs no network after installing NumPy, pandas, Matplotlib, ipykernel, nbconvert and Jupyter. To reproduce without changing the checked-in notebook, run from the repository root:
 
 ```sh

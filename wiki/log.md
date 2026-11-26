@@ -29,3 +29,7 @@ The execution guide now keeps runnable evidence in the handoff and open acceptan
 ## [2026-11-25] experiment | Matched wallet recovery and a verified header retarget
 
 The mainnet block-170 lookup recovers both sides of a historical wallet transaction. A separate matched 64-block workload compares complete YPIR and XOR locator discovery with BIP157 using actual filter messages. The first Go zkVM receipt proves 16 anchored headers across a difficulty change and includes a reproducible independent verifier. The handoff records the open wallet, proof, Lightning and peer gates. [Archive fixture](../extract/README.md) · [Workload receipt](../experiments/ypir/wallet-receipt.json) · [Header receipt](../experiments/headerproof/measurement.json) · [Current handoff](../docs/next.md)
+
+## [2026-11-25] experiment | Wallet scale and shard disclosure
+
+The cold restore sweep spans four ages and up to 2,024 watched scripts. It reproduces the eight measured locator cases, reuses six 50,000-block match traces and tests reuse at fixed heights and transaction counts. The main uncertainty moves from the single-row benchmark to physical routing, heavy-script overflow and private body delivery. [Results and reproducible inputs](../simulations/walletscale/) · [Private retrieval](private-retrieval.md)

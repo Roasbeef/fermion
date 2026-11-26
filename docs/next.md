@@ -38,6 +38,8 @@ of small blocks. A longer historical workload needs an explicit archive size,
 script distribution, body policy and setup schedule. [Matched baseline](../experiments/comparison/README.md) ·
 [YPIR receipt](../experiments/ypir/wallet-receipt.json)
 
+The larger wallet study reproduces the small-fixture traffic and evaluates 2,900 cold restores, six height traces and 72 controlled reuse cases. At one year and 0.1% dispersed hits, one publicly selected shard per script gives break-evens of 643 watched scripts for XOR and three for YPIR against BIP157. At 41 scripts, querying every shard increases XOR from 78 MB to 389 GB. Replacing that assumption requires an authenticated routing layout, measurements with private body retrieval and a policy for overflowing hot scripts. [Wallet-scale results and assumptions](../simulations/walletscale/)
+
 ## Next executable gates
 
 1. Connect the body and wallet references to a live wallet descriptor and
