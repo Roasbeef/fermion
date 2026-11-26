@@ -68,6 +68,19 @@ The first peer exercise mined two simnet blocks, recovered their filters through
 
 No service bit or BIP number is assigned. The current experimental commands, bounds and trust bootstrap require review before deployment. The next full rescan measurement needs separate byte totals for filter requests, filter replies, catalog acquisition, block retrieval and retries, together with wall time on both a desktop and a mobile-class CPU.
 
+## Reproduce the peer path
+
+Check out the btcd branch and Fermion PR #2 in sibling directories. From the Fermion checkout, build the pinned daemon and run the integration package.
+
+```sh
+git -C ../btcd switch --detach 6d0e227e43150c05b8723db3d2d68d88bf960248
+daemon="$(mktemp -d)/btcd"
+(cd ../btcd && CGO_ENABLED=0 go build -mod=readonly -o "$daemon" .)
+BTCD_BINARY="$daemon" go test -mod=readonly -tags=integration -count=1 -v ./integration
+```
+
+The harness starts a local simnet node. It exercises a single stage, a grouped recovery, fallback to an ordinary basic filter and a prebuilt range over the simnet genesis block. The range case checks network, branch and original scripts before using the result. [Fermion integration](https://github.com/Roasbeef/fermion/actions/runs/45737907735) · [btcd producer and wire checks](https://github.com/Roasbeef/btcd/actions/runs/45736450791)
+
 ## Source anchors
 
 - [Go codec, catalog and recovery actor at the implementation commit](https://github.com/Roasbeef/fermion/tree/e2af5118f6ab66173fe94434e9cdd428131d3ce8)

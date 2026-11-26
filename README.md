@@ -26,6 +26,7 @@ go run ./cmd/fermion serve regtest "$(cat catalog.root)" catalog.bin 127.0.0.1:8
 
 Each input line contains a block hash in Bitcoin display order and canonical BIP158 filter hex. A wallet must obtain the expected root independently of the serving peer. GET `/catalog/<root>` retrieves the full catalog.
 
+- [Progressive recovery architecture](docs/progressive-runtime-architecture.md)
 - [Stage encoding, wire messages and catalog](bips/progressive-basic-filters.md)
 - [Range construction and verification](bips/range-union-filters.md)
 - [Live peer tests](integration/README.md)
