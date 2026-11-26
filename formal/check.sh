@@ -17,6 +17,7 @@ check_lean() (
     cd "$formal_dir/lean"
     lean --version
     lean -DwarningAsError=true Progressive.lean
+    lean -DwarningAsError=true XorPIR.lean
 )
 
 check_tla() (

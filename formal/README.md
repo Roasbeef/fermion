@@ -1,4 +1,6 @@
-# Progressive basic-filter verification
+# Formal verification
+
+## Progressive basic filters
 
 The models cover recovery of a single basic filter under RFC 0002. A caller supplies the active branch and expected BIP157 basic-filter hash. The client requests four ordered stages or a standard basic filter. It releases reconstructed or fallback bytes only after they authenticate against that hash. Timeout or invalid staged data can trigger fallback. A newer tip observation or cancellation ends the affected attempt, and replies for obsolete requests have no effect. [RFC 0002](../rfc/0002-filter-flavors.md)
 
@@ -8,6 +10,26 @@ The models cover recovery of a single basic filter under RFC 0002. A caller supp
 | PlusCal 1.11 / TLC 2.19, tools release 1.7.4 | Every match or negative decision in the bounded state graph uses the active branch's complete authenticated filter and consistent watch value. Only bound replies are processed. Pending attempts eventually leave the pending state under weak fairness of honest delivery. | 45,375 states generated, 345 distinct, maximum depth 8, with the full queue exhausted. |
 | P 3.0.4 / .NET 8 | The asynchronous client preserves request scope across staged delivery, basic fallback, duplicate and out-of-order replies, replay, reorg, and cancellation. The monitor also checks that a pending attempt finishes in the bounded driver when each request receives a reply or timeout. | 5,000 schedules, seed 20261126, zero bugs, maximum 157 scheduling points observed with a 1,000-step bound. |
 | ProVerif 2.05 | Every accepted filter matches an honest anchor event, and each accept corresponds injectively to an attempt start. Reconstructed, direct basic and fallback basic acceptance are all reachable over a public channel. | Both correspondences proved and all three reachability witnesses found. |
+
+## Two-server XOR PIR
+
+Lean proves that XORing both responses recovers every bit of the requested
+row when both replicas evaluate their selectors on the same finite table.
+It also proves that XOR with the target's unit selector is a bijection.
+With a fresh uniform mask drawn independently of the target and prior
+lookups, each possible selector seen by the second replica has exactly one
+preimage for every target at the same public table and metadata. The first replica
+sees the uniform mask directly. The privacy claim assumes each observer has
+access to only one share per lookup.
+XORing the two selectors exposes the unit selector and its target.
+[Lean PIR proof](lean/XorPIR.lean)
+
+The proof models rows and selectors as finite bit vectors. The Go reference
+implements the same XOR operations on packed bytes. Its tests cover byte
+layout and request binding. Randomness quality, replica independence, wire
+validation, timing and lookup metadata are outside the Lean model. The archive
+verifies reconstructed history rows separately.
+[Go XOR reference](../pir/xor/) · [Archive profile](../archive/README.md)
 
 ## Run the checks
 
