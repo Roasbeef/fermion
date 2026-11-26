@@ -1,5 +1,15 @@
 # Private reads and archive layout
 
+## Executable locator lookup
+
+The two-replica Go reference privately selects a fixed-width directory or page row together with its Merkle path. Binary search plus authenticated neighboring keys establishes absence. A hit requires every page in the committed extent. The 64-bit locator is a value inside a verified event; the physical row number is the private query index. A second endpoint that saw both query shares could recover that index.
+
+In the 36-row fixture, each record is 512 archive bytes plus six 32-byte siblings. A public budget of five directory probes and four page probes sends 1,692 request bytes and receives 14,274 response bytes across both replicas. The fixture obtains 14 events on three pages, proves an absent key and rejects a corrupted response with the same number of requests. These are application-frame bytes for in-process handlers. Cold snapshot distribution, HTTP/TLS, transaction bodies and archive-scale serving are separate costs. [Run the lookup](../cmd/fermion-pir/) · [How verification works](../docs/private-locator-recovery.md)
+
+The pinned upstream YPIR+SP experiment privately recovered one 704-byte proof-carrying directory row, padded to its native 3,584-byte record, from a 2,048-row table. Fermion independently verified the recovered row against the fixture root and rejected a modified sibling. That single read sent 487,424 bytes and received 12,288 bytes. Its parameters and number of reads differ from the complete two-replica lookup above. Archive-scale measurements and a backend decision are still open. [YPIR experiment](../experiments/ypir/) · [Backend selection issue](https://github.com/Roasbeef/fermion/issues/6)
+
+## Schemes and evidence
+
 A directory lookup maps a script to authenticated history pages. Body pages group receives and spends across heights and amortize one private query over many transactions. A packed locator saves response bytes, but a clear body request reveals the selected transaction to its archive. Proof-path fetches and public shard selectors can leak the same information. Compare profiles at equal leakage. [Private history RFC](../rfc/0001-private-history.md)
 
 | Candidate | Benchmark role | Published observation or limitation |

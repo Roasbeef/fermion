@@ -4,6 +4,9 @@ Fermion studies private recovery of Bitcoin wallet history. A wallet can ask an 
 
 | Start here | What it covers |
 | --- | --- |
+| [Current handoff](docs/next.md) | What works now, its verification evidence and the next executable task |
+| [Execution guide](docs/execution.md) and [issue plan](docs/issue-plan.md) | How a change is tested and landed, and which milestone owns each gap |
+| [Private locator recovery](docs/private-locator-recovery.md) | A client verifies script history or absence through two fixed-shape private replicas |
 | [System design](docs/system-design.md) | P2P vs. PIR by wallet workload, filter and SIMD measurements, trust assumptions and milestones |
 | [Archive protocol architecture](docs/archive-protocol-architecture.md) | Proposed snapshot lifecycle, wallet recovery states, ownership and failure handling |
 | [Wallet recovery architecture](docs/wallet-recovery-architecture.md) | Implemented Neutrino handoff, replay model and ownership of wallet state |
@@ -19,6 +22,7 @@ The catalog publisher derives stage-zero commitments from complete basic filters
 
 ```sh
 go test ./...
+go run ./cmd/fermion-pir
 go run ./simulations/progressive
 go run ./cmd/fermion build regtest <filters.tsv >catalog.bin 2>catalog.root
 go run ./cmd/fermion serve regtest "$(cat catalog.root)" catalog.bin 127.0.0.1:8080
@@ -33,4 +37,4 @@ Each input line contains a block hash in Bitcoin display order and canonical BIP
 - [Synthetic transfer model](simulations/progressive/README.md) and [formal models](formal/README.md)
 - [Development conventions](CONTRIBUTING.md)
 
-The implementation targets regtest and simnet. PIR pages, proof-backed catalogs, authenticated UTXO proofs and the open-channel root are research tracks.
+The peer extensions target regtest and simnet. The PIR demo runs against a synthetic snapshot with a separately pinned root. It returns locators and authenticated absence through two in-process replica handlers. A Bitcoin block/prevout indexer, private transaction bodies, construction proofs and an open-channel root have their own [tracked milestones](docs/issue-plan.md). [Archive encoding](archive/README.md) · [PIR comparison](wiki/private-retrieval.md)

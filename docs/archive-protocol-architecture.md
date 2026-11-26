@@ -1,6 +1,6 @@
 # Private archive protocol architecture
 
-This is the proposed architecture for [RFC 0001](../rfc/0001-private-history.md), draft v0 of 2026-11-25. It names protocol objects and logical owners. The [implemented baseline](wallet-recovery-architecture.md) describes the Neutrino actor and executable replay at their source revisions. No Fermion server, proof worker or physical database is assumed to exist.
+This is the target architecture for [RFC 0001](../rfc/0001-private-history.md). The [private locator reference](private-locator-recovery.md) implements a bounded directory, event pages and two-replica private reads. The [wallet baseline](wallet-recovery-architecture.md) describes the Neutrino actor and executable replay. The [issue plan](issue-plan.md) tracks block-derived snapshots, proof production and durable wallet integration.
 
 ## Components and ownership
 

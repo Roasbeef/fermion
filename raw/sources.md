@@ -4,6 +4,8 @@ The identifiers below are stable citations. For a moving landing page the observ
 
 | ID | Source and locator | What to read |
 | --- | --- | --- |
+| CGKS | [Chor, Goldreich, Kushilevitz and Sudan, Private Information Retrieval](https://www.wisdom.weizmann.ac.il/~/oded/p_pir.html) | Replicated-database threat model. The Go reference uses a full-length random selector mask and does not claim the paper's sublinear communication bounds. |
+| LOOM-EXEC | [Loom execution guide, d6e3551](https://github.com/Roasbeef/loom/blob/d6e3551a1c440cde8a3de5877fbf12badb84065b/docs/execution.md) | One integration owner, disjoint implementation work, independent verification and a rewritten handoff |
 | B157 | [Client-side block filtering](https://bips.dev/157/) | Filter-header chain, checkpoint messages, dispute handling and block requests |
 | B158 | [Compact block filters](https://bips.dev/158/) | Script coverage, block key, range mapping, Golomb–Rice encoding |
 | B141 | [Segregated witness](https://bips.dev/141/) | Witness Merkle root, reserved value and coinbase commitment |

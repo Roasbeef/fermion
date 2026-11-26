@@ -2,6 +2,7 @@
 
 | Status | Decision or question | Revisit when |
 | --- | --- | --- |
+| Implemented reference | Pinned sorted directory and private proof-carrying locator pages with two independently operated replicas | Test actual block-derived extraction in [#5](https://github.com/Roasbeef/fermion/issues/5) and compare the single-server backend under measured parameters in [#6](https://github.com/Roasbeef/fermion/issues/6). [Reference](../docs/private-locator-recovery.md) |
 | Design choice | Follow the live tip with ordinary P2P filters | A competing design beats its cost at equal privacy for a short live tail |
 | Design choice | Preserve private selection through body and proof retrieval | An application explicitly chooses locator-only discovery and accepts its leakage |
 | Open | Physical bucket fan-out and cost at archive scale | A deterministic placement has been built on all scripts, including empty lookahead probes and heavy hitters |
