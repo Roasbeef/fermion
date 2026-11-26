@@ -1,0 +1,390 @@
+{
+  "scope": "Unmodified upstream YPIR+SP on random records. The stock driver asserts equality of the recovered row coefficients on every trial. These runs exercise native parameters outside the bounded Fermion archive model.",
+  "revision": "a73e550a469605c2fa23945a4d96c20fb2f4a839",
+  "cargoLockSHA256": "e362c29a07605593ff054baf8d04367fd63173a82a6db4c70b6bfabd44e91e35",
+  "rustVersion": [
+    "rustc 1.78.0-nightly (256b6fb19 2024-02-06)",
+    "binary: rustc",
+    "commit-hash: 256b6fb19a2c018eaad4806d2369d1f6a71fc6ec",
+    "commit-date: 2024-02-06",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.78.0-nightly",
+    "LLVM version: 17.0.6"
+  ],
+  "stockDriverSHA256": "1d2ac0b1b25abdaf92dbe55f0882444d59792d7d85122652cb42b38b411515dc",
+  "runtime": {
+    "runDateUtc": "2026-11-26",
+    "architecture": "x86_64",
+    "kernel": "6.18.57",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "pinnedLogicalCpu": 0,
+    "concurrentClients": 1,
+    "warmupTrials": 1,
+    "retainedTrials": 3
+  },
+  "buildCommand": "cargo +nightly-2024-02-07 build --locked --release --bin run -j 2",
+  "runCommand": "RUST_LOG=debug taskset -c 0 target/release/run --is-simplepir ROWS 28672 1 3 REPORT.json",
+  "notes": [
+    "The measured binary was preserved by the matched experiment before its wallet adapter patched upstream.",
+    "Client and server share the process. Peak RSS is process-wide, and the stock driver clones precomputed state in each trial.",
+    "The requested 524,288-row case received SIGKILL without a report. The runner did not time out. The cause of the signal was not instrumented."
+  ],
+  "runs": [
+    {
+      "requestedRows": 2048,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 7340032,
+      "expectedEncodedDatabaseBytes": 7340032,
+      "databaseConstructionUS": 72707,
+      "exitStatus": 0,
+      "timedOut": false,
+      "peakRssKiB": 806284,
+      "processWallSeconds": 4.071212,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 2364,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 321,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 487424,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 51,
+          "clientQueryGenTimeMs": 47,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 1,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 64,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            66,
+            49,
+            38
+          ],
+          "stdDevServerTimeMs": 11.51810169544733
+        }
+      }
+    },
+    {
+      "requestedRows": 4096,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 14680064,
+      "expectedEncodedDatabaseBytes": 14680064,
+      "databaseConstructionUS": 99722,
+      "exitStatus": 0,
+      "timedOut": false,
+      "peakRssKiB": 814360,
+      "processWallSeconds": 2.231152,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 1062,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 214,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 501760,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 40,
+          "clientQueryGenTimeMs": 46,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 2,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 41,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            44,
+            40,
+            36
+          ],
+          "stdDevServerTimeMs": 3.265986323710904
+        }
+      }
+    },
+    {
+      "requestedRows": 8192,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 29360128,
+      "expectedEncodedDatabaseBytes": 29360128,
+      "databaseConstructionUS": 198207,
+      "exitStatus": 0,
+      "timedOut": false,
+      "peakRssKiB": 830960,
+      "processWallSeconds": 2.568962,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 1246,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 314,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 530432,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 42,
+          "clientQueryGenTimeMs": 46,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 5,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 40,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            47,
+            41,
+            39
+          ],
+          "stdDevServerTimeMs": 3.39934634239519
+        }
+      }
+    },
+    {
+      "requestedRows": 16384,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 58720256,
+      "expectedEncodedDatabaseBytes": 58720256,
+      "databaseConstructionUS": 511144,
+      "exitStatus": 0,
+      "timedOut": false,
+      "peakRssKiB": 863864,
+      "processWallSeconds": 3.261745,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 1464,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 606,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 587776,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 91,
+          "clientQueryGenTimeMs": 47,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 10,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 142,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            153,
+            45,
+            74
+          ],
+          "stdDevServerTimeMs": 45.63867755411948
+        }
+      }
+    },
+    {
+      "requestedRows": 32768,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 117440512,
+      "expectedEncodedDatabaseBytes": 117440512,
+      "databaseConstructionUS": 783281,
+      "exitStatus": 0,
+      "timedOut": false,
+      "peakRssKiB": 929280,
+      "processWallSeconds": 4.071033,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 1959,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 1110,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 702464,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 77,
+          "clientQueryGenTimeMs": 49,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 20,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 34,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            56,
+            117,
+            58
+          ],
+          "stdDevServerTimeMs": 28.296053906272277
+        }
+      }
+    },
+    {
+      "requestedRows": 65536,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 234881024,
+      "expectedEncodedDatabaseBytes": 234881024,
+      "databaseConstructionUS": 1742925,
+      "exitStatus": 0,
+      "timedOut": false,
+      "peakRssKiB": 1060936,
+      "processWallSeconds": 6.426002,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 2874,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 1877,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 931840,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 96,
+          "clientQueryGenTimeMs": 56,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 42,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 42,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            85,
+            114,
+            90
+          ],
+          "stdDevServerTimeMs": 12.657891697365017
+        }
+      }
+    },
+    {
+      "requestedRows": 131072,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 469762048,
+      "expectedEncodedDatabaseBytes": 469762048,
+      "databaseConstructionUS": 4566888,
+      "exitStatus": 0,
+      "timedOut": false,
+      "peakRssKiB": 1324144,
+      "processWallSeconds": 12.418243,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 5791,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 3857,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 1390592,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 170,
+          "clientQueryGenTimeMs": 65,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 85,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 113,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            200,
+            167,
+            143
+          ],
+          "stdDevServerTimeMs": 23.366642891095847
+        }
+      }
+    },
+    {
+      "requestedRows": 262144,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 939524096,
+      "expectedEncodedDatabaseBytes": 939524096,
+      "databaseConstructionUS": 6636081,
+      "exitStatus": 0,
+      "timedOut": false,
+      "peakRssKiB": 1850580,
+      "processWallSeconds": 18.40183,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 9303,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 7524,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 2308096,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 221,
+          "clientQueryGenTimeMs": 88,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 165,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 49,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            216,
+            243,
+            203
+          ],
+          "stdDevServerTimeMs": 16.659998666133067
+        }
+      }
+    },
+    {
+      "requestedRows": 524288,
+      "requestedRecordBytes": 3584,
+      "encodedDatabaseBytes": 1879048192,
+      "expectedEncodedDatabaseBytes": 1879048192,
+      "databaseConstructionUS": 18654162,
+      "exitStatus": -9,
+      "timedOut": false,
+      "peakRssKiB": 2736536,
+      "processWallSeconds": 34.693564,
+      "upstreamReport": null
+    }
+  ]
+}
