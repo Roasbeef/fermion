@@ -1,0 +1,46 @@
+name: Neutrino wallet adapter
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'walletrestore/**'
+      - 'archive/**'
+      - 'extract/**'
+      - 'pir/**'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/wallet-adapter.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'walletrestore/**'
+      - 'archive/**'
+      - 'extract/**'
+      - 'pir/**'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/wallet-adapter.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: walletrestore/neutrinoadapter/go.mod
+          cache-dependency-path: walletrestore/neutrinoadapter/go.sum
+      - name: Verify adapter dependencies and replay wallet history
+        working-directory: walletrestore/neutrinoadapter
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+          go test -mod=readonly -race ./...
+          go vet -mod=readonly ./...
