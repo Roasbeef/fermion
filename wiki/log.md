@@ -15,3 +15,7 @@ Added the published same-block Fuse/GCS comparison alongside the range union exp
 ## [2026-11-25] synthesis | P2P and private recovery by access pattern
 
 Integrated the range occupancy counts, published per-block cascade results and local SIMD measurements into the system design. The comparison identifies which evidence supports a wallet skipping a height, where private body reads matter and which costs still need an implementation measurement. [System design](../docs/system-design.md#choosing-a-filter-for-historical-recovery)
+
+## [2026-11-25] experiment | Staged peer recovery
+
+Specified four stages, grouped queries of up to 16 blocks, and a separate raw-script range union. Added a simnet peer harness and scoped formal models. The 1,024-block experiment counts catalog acquisition and Bitcoin v1 framing. Its large-watch-set case favors BIP157. [Protocol](../bips/progressive-basic-filters.md) · [Simulation](../simulations/progressive/README.md)

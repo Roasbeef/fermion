@@ -9,6 +9,8 @@
 | [Decision and experiment register](experiments.md) | Which choices are provisional and what would change them? |
 | [Source catalog](../raw/sources.md) | Where is the primary evidence? |
 | [Replay](../simulations/README.md) | How were the transfer numbers obtained? |
+| [Staged transfer simulation](../simulations/progressive/README.md) | How do one, 24, 128 or 512 watched scripts change the bandwidth tradeoff? |
+| [Formal checks](../formal/README.md) | Which prefix, recovery and authentication properties have executable models? |
 | [Research log](log.md) | What changed and why? |
 
 Read the [design](../docs/system-design.md) for the system as a whole and the RFCs linked from the [project index](../README.md) for proposed requirements.

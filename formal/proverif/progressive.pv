@@ -1,0 +1,74 @@
+(* Authentication with a trusted, public expected basic-filter commitment.
+   The commitment constructor models a collision-free hash. Stage payloads,
+   request identifiers, candidate filters and the commitment are public. *)
+type block.
+type attempt.
+type piece.
+type stage.
+type origin.
+type commitment.
+
+free wire: channel.
+free coarse, first, second, third, basic: stage.
+free reconstructed, direct, recovery: origin.
+fun encode(piece, piece, piece, piece): bitstring.
+fun digest(bitstring): commitment.
+
+event anchored(block, commitment, bitstring).
+event started(block, attempt, commitment).
+event accepted(block, attempt, commitment, bitstring, origin).
+
+query b: block, a: attempt, c: commitment, bytes: bitstring, route: origin;
+  event(accepted(b, a, c, bytes, route)) ==> event(anchored(b, c, bytes)).
+query b: block, a: attempt, c: commitment, bytes: bitstring, route: origin;
+  inj-event(accepted(b, a, c, bytes, route)) ==> inj-event(started(b, a, c)).
+
+(* Reachability witnesses prevent vacuous correspondences. The queries ask
+   if each event is impossible. A false result establishes reachability. *)
+query b: block, a: attempt, c: commitment, bytes: bitstring;
+  event(accepted(b, a, c, bytes, reconstructed)).
+query b: block, a: attempt, c: commitment, bytes: bitstring;
+  event(accepted(b, a, c, bytes, direct)).
+query b: block, a: attempt, c: commitment, bytes: bitstring;
+  event(accepted(b, a, c, bytes, recovery)).
+
+let FetchBasic(b: block, a: attempt, expected: commitment, route: origin) =
+  out(wire, (b, a, basic));
+  in(wire, (=b, =a, =basic, bytes: bitstring));
+  if digest(bytes) = expected then
+    event accepted(b, a, expected, bytes, route).
+
+let FetchProgressive(b: block, a: attempt, expected: commitment) =
+  out(wire, (b, a, coarse));
+  in(wire, (=b, =a, =coarse, hi: piece));
+  out(wire, (b, a, first));
+  in(wire, (=b, =a, =first, d1: piece));
+  out(wire, (b, a, second));
+  in(wire, (=b, =a, =second, d2: piece));
+  out(wire, (b, a, third));
+  in(wire, (=b, =a, =third, d3: piece));
+  let rebuilt = encode(hi, d1, d2, d3) in
+  if digest(rebuilt) = expected then
+    event accepted(b, a, expected, rebuilt, reconstructed)
+  else
+    FetchBasic(b, a, expected, recovery).
+
+process
+  ! new b: block;
+    new hi: piece;
+    new d1: piece;
+    new d2: piece;
+    new d3: piece;
+    let bytes = encode(hi, d1, d2, d3) in
+    let expected = digest(bytes) in
+    event anchored(b, expected, bytes);
+    out(wire, (b, expected, bytes, hi, d1, d2, d3));
+    (
+      ! new layerAttempt: attempt;
+        event started(b, layerAttempt, expected);
+        FetchProgressive(b, layerAttempt, expected)
+    |
+      ! new basicAttempt: attempt;
+        event started(b, basicAttempt, expected);
+        FetchBasic(b, basicAttempt, expected, direct)
+    )
