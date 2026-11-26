@@ -23,7 +23,6 @@ jobs:
           go-version-file: go.mod
       - name: Check Go formatting
         id: format
-        id: format
         continue-on-error: true
         run: |
           git ls-files -z '*.go' | xargs -0 -r gofmt -w
