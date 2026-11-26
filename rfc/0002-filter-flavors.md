@@ -11,6 +11,8 @@
 
 Peers may serve a progressive representation of a basic filter or a filter covering a range of blocks. A wallet can stop after an authenticated negative and can still use BIP157 for every block. Negotiation is opt-in. This draft reserves no P2P command, service bit or filter-type value.
 
+The experimental formats and test vectors are specified in [progressive basic filters](../bips/progressive-basic-filters.md) and [range union filters](../bips/range-union-filters.md).
+
 ### Progressive basic filter
 
 Use the original BIP158 block key, item count, range mapping and sorted value sequence, including duplicate mapped values. In the experimental profile, send the high bits of each mapped value with twelve low bits deferred. Three streams then contribute the next four bits in order. All streams use the same item order. For an example mapped value `0x12345`, the high part is `0x12` and the subsequent digits are `3, 4, 5`. Concatenation recovers the mapped value. Re-encode the full list with the ordinary BIP158 encoder for a byte-equivalence test.
