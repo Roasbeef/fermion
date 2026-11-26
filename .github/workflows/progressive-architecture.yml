@@ -1,0 +1,59 @@
+name: Progressive architecture diagrams
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/progressive-runtime-architecture.md
+      - .github/workflows/progressive-architecture.yml
+  pull_request:
+    branches: [dev/progressive-filter-prototype]
+    paths:
+      - docs/progressive-runtime-architecture.md
+      - .github/workflows/progressive-architecture.yml
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Render every Mermaid fence
+        shell: bash
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          browser=$(command -v google-chrome)
+          export PUPPETEER_EXECUTABLE_PATH="$browser"
+
+          export MERMAID_SOURCE=docs/progressive-runtime-architecture.md
+          export MERMAID_OUTPUT="$RUNNER_TEMP/progressive-architecture"
+          config="$RUNNER_TEMP/progressive-architecture-puppeteer.json"
+          mkdir -p "$MERMAID_OUTPUT"
+          printf '%s\n' '{"args":["--no-sandbox","--disable-setuid-sandbox"]}' > "$config"
+
+          npm exec --yes --package '@mermaid-js/mermaid-cli@11.12.0' -- mmdc \
+            -i "$MERMAID_SOURCE" -o "$MERMAID_OUTPUT/progressive-runtime-architecture.md" \
+            -p "$config"
+
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          source = Path(os.environ["MERMAID_SOURCE"]).read_text(encoding="utf-8")
+          expected = len(re.findall(r"(?m)^[ \t]*```mermaid[ \t]*$", source))
+          output = Path(os.environ["MERMAID_OUTPUT"])
+          rendered = sum(path.stat().st_size > 0 for path in output.glob("*.svg"))
+          if expected == 0 or rendered != expected:
+              raise SystemExit(f"Rendered {rendered} SVGs for {expected} Mermaid fences")
+          print(f"Rendered all {expected} Mermaid diagrams")
+          PY

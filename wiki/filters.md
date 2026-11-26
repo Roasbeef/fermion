@@ -32,3 +32,7 @@ A malicious outer filter can omit a wallet hit. Fetching a valid inner GCS only 
 | PIR server | Use the PIR implementation's vectorized database scan and measure multiple queries per database pass where supported. | YPIR's artifact already uses AVX-512. Test the proposed directory and body page sizes, memory traffic, packing and p95 at expected concurrency. |
 
 The local x86 experiment measures AVX2 SipHash alone. All lanes produce scalar-identical results. It covers neither GCS decoding nor Fuse table access. Keep acceleration local to the implementation and compare scalar and vector outputs against the same vectors. [Microbenchmark](../simulations/README.md#batched-siphash) · [SIP, B158, YPIR and YPIR-IMPL](../raw/sources.md)
+
+## Go staged-matcher prototype
+
+The Go 1.26 amd64 experiment uses `simd/archsimd` for contiguous runs of equally sized scripts. The dispatcher checks CPU features and lengths. On a Xeon Platinum 8573C, the 22-byte-script mapping benchmark took 3.179 versus 1.479 µs for 128 scripts and 12.618 versus 5.477 µs for 512, with zero allocations in the measured loop. These are matcher microbenchmarks. The separate 1,024-block simulation counts transfer bytes including a cold catalog and assumes authenticated early misses. [Go benchmark](https://github.com/Roasbeef/neutrino/blob/a15213a7b2c5471316912e317aa55c76ed8e883a/internal/filterhash/map_test.go) · [Transfer model](../simulations/progressive/README.md)
