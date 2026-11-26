@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"github.com/roasbeef/fermion/archive"
+	"github.com/roasbeef/fermion/pir"
 	"github.com/roasbeef/fermion/pir/xor"
 )
 
@@ -75,16 +76,8 @@ func decodeFrame(frame []byte, domain xor.Domain, bodySize int) (
 func proofTable(snapshot *archive.Snapshot) (xor.Domain, []byte, error) {
 	manifest := snapshot.Manifest()
 	depth := manifest.ProofDepth()
-	identifier := sha256.Sum256([]byte("fermion-pir/rows-and-proofs/v1"))
-	domain := xor.Domain{
-		SnapshotID: snapshot.Root(),
-		TableID:    identifier,
-		Shape: xor.Shape{
-			RowCount: manifest.RowCount,
-			RowSize:  uint32(archive.RowSize + sha256.Size*depth),
-		},
-	}
-	if err := domain.Validate(); err != nil {
+	domain, err := pir.XORProofRows(manifest)
+	if err != nil {
 		return xor.Domain{}, nil, err
 	}
 	capacity := int(manifest.RowCount) * int(domain.Shape.RowSize)
