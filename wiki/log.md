@@ -25,3 +25,7 @@ Specified four stages, grouped queries of up to 16 blocks, and a separate raw-sc
 The reference client reads directory boundaries, event pages and their authentication paths through two replicas under an independently pinned snapshot. The bounded fixture exercises a history, an absence proof and a corrupt proof. A separate pinned single-server YPIR+SP run recovered one complete directory row and verified its proof in Go. [Experiment and receipt](../experiments/ypir/)
 
 The execution guide now keeps runnable evidence in the handoff and open acceptance criteria on the issue tracker. [Private retrieval](private-retrieval.md) · [Handoff](../docs/next.md) · [Milestones](../docs/issue-plan.md)
+
+## [2026-11-25] experiment | Matched wallet recovery and a verified header retarget
+
+The mainnet block-170 lookup recovers both sides of a historical wallet transaction. A separate matched 64-block workload compares complete YPIR and XOR locator discovery with BIP157 using actual filter messages. The first Go zkVM receipt proves 16 anchored headers across a difficulty change and includes a reproducible independent verifier. The handoff records the open wallet, proof, Lightning and peer gates. [Archive fixture](../extract/README.md) · [Workload receipt](../experiments/ypir/wallet-receipt.json) · [Header receipt](../experiments/headerproof/measurement.json) · [Current handoff](../docs/next.md)

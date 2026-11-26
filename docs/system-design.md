@@ -2,6 +2,8 @@
 
 The [current handoff](next.md) links the running experiments and their verification. The [issue plan](issue-plan.md) maps the remaining work to GitHub milestones. For the implemented PIR path, follow a private read from [pinned manifest to verified locators](private-locator-recovery.md).
 
+The [measured workload comparison](../experiments/ypir/README.md) and [mainnet filter replay](../experiments/filterreplay/README.md) give concrete instances of the choices below. The handoff records which archive, wallet and proof paths can be run today. [Current handoff](next.md)
+
 A wallet derives receive and change scripts locally, chooses its historical coverage, and hands a block-hash cursor back to Neutrino. The archive answers questions about scripts. A P2P provider serves the same filter object to every wallet asking for a block or range. Those access patterns have different costs and privacy properties.
 
 | Wallet operation | First choice | What changes the choice |

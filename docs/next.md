@@ -1,108 +1,59 @@
 # Current handoff
 
-The private-history milestone starts from `main` at `e4f376e459f6`, which
-includes the progressive-filter prototype at `11b02525478ea` and its
-architecture companion at `51ffed7812d7`. Use the issue plan for acceptance
-criteria and phase dependencies.
-[Prototype PR](https://github.com/Roasbeef/fermion/pull/2) ·
-[Architecture PR](https://github.com/Roasbeef/fermion/pull/3) · [Issue plan](issue-plan.md)
+The pinned block extractor and matched PIR workload benchmark are complete.
+A new contributor can reproduce the historical wallet lookup, compare its
+bandwidth with filters, or verify a real Bitcoin header-work receipt.
+[Extraction PR](https://github.com/Roasbeef/fermion/pull/17) ·
+[Workload PR](https://github.com/Roasbeef/fermion/pull/18) ·
+[Header proof PR](https://github.com/Roasbeef/fermion/pull/19) ·
+[Milestones and gates](issue-plan.md)
 
-## Baseline
+## What works
 
-The progressive-filter prototype reconstructs canonical basic filters across
-four stages, authenticates the complete filter against an expected basic hash
-and falls back to BIP157 when staged recovery fails. The separate catalog
-experiment authenticates a stage-zero digest under a root obtained
-independently. The range server derives unions from original scripts. The [btcd server](https://github.com/Roasbeef/btcd/tree/experimental/progressive-cfilters) and [Neutrino client](https://github.com/Roasbeef/neutrino/tree/experimental/progressive-cfilters) are the regtest and simnet peer baselines. [Filter RFC](../rfc/0002-filter-flavors.md) ·
-[Peer harness](../integration/README.md)
+| Path | Runnable result | Remaining trust or cost |
+| --- | --- | --- |
+| Historical extraction | Replay btcd mainnet blocks 0–168, build 169–171, then recover the height-9 script's spend and 40 BTC change at height 170 through PIR. [Fixture and pins](../extract/README.md) · [Wallet test](../cmd/fermion-pir/mainnet_test.go) | The caller authenticates chain selection and predecessor state. The bounded extractor documents its script and historical BIP30 limits. |
+| Private lookups | Compare single-server YPIR, two-server XOR and BIP157 for five absent scripts and a reused script with 64 matching transactions. Replay two table sizes and a snapshot replacement. [Workloads and measurements](../experiments/ypir/README.md) · [Per-read evidence](../experiments/ypir/wallet-rounds.csv) | Archive clients need an independent manifest pin. XOR requires separate share visibility at the two operators. A clear follow-up discloses the requested transaction. |
+| Rollover and wallet recovery | Admission binds replicas, control and expiration to the pinned archive. The wallet reference verifies both derivation branches, commits a block-hash cursor and runs Neutrino from its successor. [Admission RFC](../rfc/archive-discovery.md) · [Wallet handoff](wallet-archive-handoff.md) | A live wallet supplies descriptors, durable storage and an active-chain source. The test drives the real rescan actor on a fixture chain. |
+| Transaction bodies | Compare a direct lookup with two fixed-shape XOR layouts. Verify stripped inclusion or check the entire block and witness commitment. [Body retrieval profiles](../rfc/private-body-retrieval.md) | Compact inclusion uses an independently trusted tree width. The measured clear body add-on in the YPIR comparison is a payload lower bound. |
+| Header work | An accelerated Go zkVM guest verifies mainnet headers 32,256–32,271 across a retarget. The checked-in 223,455-byte succinct receipt includes a 140-byte public journal. [Measured proof](../experiments/headerproof/measurement.json) · [Independent verification](../experiments/headerproof/README.md) | The verifier pins anchor, work and time context. A fresh verifier took 22 ms on the measured Xeon. Recursion across intervals, phone performance and index construction remain open. |
+| UTXO and Lightning | Verify a height-9 output before and after its spend, then exercise signed open, closed and omitted channel announcements against a pinned corpus and funding state. [UTXO profile](../rfc/utxo-proof.md) · [Channel profile](../rfc/channel-root-profile.md) | These native verifiers need an authenticated checkpoint and corpus. A succinct proof of construction and broader gossip coverage remain open. |
+| Historical P2P filters | Replay classic filters, staged requests, grouped requests and range refinement on up to 14,132 early mainnet blocks. [Replay and break-even table](../experiments/filterreplay/README.md) · [Peer architecture](progressive-runtime-architecture.md) | Occupancy changes the result. The selective and range figures state their partial-negative and projection trust assumptions. Modern traces and physical arm64 measurements are outstanding. |
 
-The repository includes a synthetic transfer budget and executable models for
-progressive recovery. The budget records its assumed authentication and
-framing costs. ProVerif, P, Lean and TLC evidence applies to the model
-assumptions and checks stated in the formal README. [Transfer simulation](../simulations/progressive/README.md) ·
-[Formal suite](../formal/README.md)
+## Bandwidth decision
 
-The private-history RFC fixes the logical objects, event order and conditions
-for accepting history. The archive and wallet architecture documents describe
-which parts are proposed and where the existing Neutrino scan takes over.
-[Private history RFC](../rfc/0001-private-history.md) ·
-[Archive architecture](archive-protocol-architecture.md) ·
-[Wallet recovery architecture](wallet-recovery-architecture.md)
+Keep BIP157 as the wallet fallback and XOR as the Go archive reference.
+Keep YPIR behind the experimental row-read boundary. On the 4,096-row
+synthetic fixture the following totals include upload and download.
 
-## Authenticated locator reference
+| Wallet workload | BIP157 including matched blocks | Two-server XOR locators | YPIR locators |
+| --- | ---: | ---: | ---: |
+| Five absent scripts | 11,552 B | 344,080 B | 56,545,280 B |
+| One reused script | 184,992 B | 68,816 B | 11,309,056 B |
 
-[PR #14](https://github.com/Roasbeef/fermion/pull/14) implements this slice and records its verification. The next chain-data task is [btcd interval extraction, #5](https://github.com/Roasbeef/fermion/issues/5).
+Adding the 64 clear body requests and their payloads costs at least 16,000 B
+on the larger fixture and exposes the selected locators to the body service.
+YPIR's upload dominates both queries here. This replay covers a short interval
+of small blocks. A longer historical workload needs an explicit archive size,
+script distribution, body policy and setup schedule. [Matched baseline](../experiments/comparison/README.md) ·
+[YPIR receipt](../experiments/ypir/wallet-receipt.json)
 
-The reference implementation builds fixed directory and event rows from
-supplied records and verifies histories or absence against an independently
-pinned manifest. The archive package owns manifest and row verification. The
-XOR package owns query shares, replica evaluation and response reconstruction.
-The demo uses two in-process handlers to return each row and its proof through
-the same private read. It pads directory and page rounds to the public budget.
-[Reference issue #4](https://github.com/Roasbeef/fermion/issues/4) ·
-[Archive profile](../archive/README.md) · [XOR reference](../pir/xor/) ·
-[Demo](../cmd/fermion-pir/)
+## Next executable gates
 
-The local demo verified a 14-event history, proved an absent script, and
-rejected a corrupted page proof under the pinned fixture root `7a7b6a56…`.
-Each case made nine logical reads and 18 endpoint requests, totaling 1,692
-request bytes and 14,274 response bytes in the demo's binary framing.
-The archive and XOR tests passed under Go 1.26.10. Reproduce with
-`go run -mod=readonly ./cmd/fermion-pir` and
-`go test -mod=readonly ./archive ./pir/...`.
-
-The fixture supplies synthetic resolved events and a caller-selected scope.
-The trusted manifest fixes coverage relative to that projection. Real block
-extraction and construction proofs have separate acceptance gates. Row
-selection privacy relies on independent operators with access to one share
-each. The measurements cover local framed messages. Timing, public metadata
-and later body requests have their own disclosure. [Private retrieval research](../wiki/private-retrieval.md)
-
-Lean 4.19.0 checked full-row recovery for the finite bit model and the
-bijection that preserves a uniform selector at either independent replica.
-Run `formal/check.sh lean` with the pinned toolchain. [Formal scope](../formal/README.md#two-server-xor-pir)
-
-## First single-server YPIR result
-
-The pinned upstream YPIR+SP implementation retrieved one complete 704-byte
-Fermion row and authenticated it against the independently pinned manifest.
-It padded the record to 3,584 bytes in a 2,048-row native table. The single
-online query used 487,424 bytes up and 12,288 bytes down. This establishes the
-row retrieval and verification path. The workload, scaling and backend
-selection work remains on #6. [Experiment receipt](../experiments/ypir/README.md) ·
-[YPIR #6](https://github.com/Roasbeef/fermion/issues/6)
-
-## Next, in order
-
-1. Extract a pinned btcd block interval using the authenticated locator
-   reference. Include the predecessor UTXO state and verify deterministic roots, missing prevout
-   failures and a competing fork. [Extraction #5](https://github.com/Roasbeef/fermion/issues/5)
-2. Expand the single-server YPIR measurement to complete workloads and
-   larger archives, then choose the backend and its Go boundary. Specify
-   versioned discovery, replica independence and snapshot rollover.
-   Account for cold setup, row and proof bytes, separate upload and download,
-   server work and latency. [YPIR #6](https://github.com/Roasbeef/fermion/issues/6) ·
-   [Archive operations #7](https://github.com/Roasbeef/fermion/issues/7)
-3. Apply authenticated history at the wallet boundary, then follow Neutrino
-   above the durable snapshot cursor. Exercise crash and fork replay and
-   measure each body's retrieval and disclosure profile.
-   [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) ·
-   [Wallet handoff #9](https://github.com/Roasbeef/fermion/issues/9)
-4. Check header work, index construction and predecessor UTXO state as
-   separate statements. Bind receipts to the accepted chain and measure prover,
-   verifier and packet costs. [Header and construction proofs #10](https://github.com/Roasbeef/fermion/issues/10) ·
-   [UTXO proof #11](https://github.com/Roasbeef/fermion/issues/11)
-5. Establish an open announced-channel root under a named gossip coverage
-   policy, then attach the funding spentness proof.
+1. Connect the body and wallet references to a live wallet descriptor and
+   store, extend receive and change lookahead after an on-chain hit, and
+   exercise a private body layout on block-derived history. [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Wallet #9](https://github.com/Roasbeef/fermion/issues/9)
+2. Compose adjacent header intervals and bind a separate extraction claim
+   to the header commitment and authenticated UTXOs. Measure setup, prover
+   and verifier on the same workload for the folding alternative. Take
+   the UTXO verifier to a physical phone. [Proofs #10](https://github.com/Roasbeef/fermion/issues/10) · [UTXO #11](https://github.com/Roasbeef/fermion/issues/11)
+3. Prove construction of the announced open-channel root against a named
+   corpus and tip. Retain the funding spentness check as a separate query.
    [Lightning #12](https://github.com/Roasbeef/fermion/issues/12)
+4. Extend the P2P replay to recent, denser mainnet blocks, count bytes for
+   authenticating early negatives, and measure scalar and SIMD work on x86
+   and physical arm64. [Filter validation #13](https://github.com/Roasbeef/fermion/issues/13)
 
-The P2P comparison can proceed on the existing fixture in parallel. Feed its
-metadata, filter, block and CPU costs into the eventual comparison on common
-workloads. [P2P benchmark #13](https://github.com/Roasbeef/fermion/issues/13)
-
-## Updating this handoff
-
-After each wave, record the revision, fixture, verification results, and
-next executable task here. Keep protocol decisions in the RFC, research
-findings in the wiki, and acceptance criteria in the issue plan.
-[Execution](execution.md) · [Research index](../wiki/index.md)
+The [execution guide](execution.md) defines the evidence to record after
+each wave. The [research wiki](../wiki/index.md) and [decision register](../wiki/experiments.md)
+link the underlying papers and earlier experiments.
