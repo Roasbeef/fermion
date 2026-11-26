@@ -1,15 +1,17 @@
-name: Progressive architecture diagrams
+name: Protocol architecture diagrams
 
 on:
   push:
     branches: [main]
     paths:
       - docs/progressive-runtime-architecture.md
+      - docs/private-locator-recovery.md
       - .github/workflows/progressive-architecture.yml
   pull_request:
-    branches: [dev/progressive-filter-prototype]
+    branches: [main]
     paths:
       - docs/progressive-runtime-architecture.md
+      - docs/private-locator-recovery.md
       - .github/workflows/progressive-architecture.yml
 
 permissions:
@@ -17,6 +19,9 @@ permissions:
 
 jobs:
   render:
+    strategy:
+      matrix:
+        document: [progressive-runtime-architecture, private-locator-recovery]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -30,18 +35,19 @@ jobs:
         shell: bash
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
+          DOCUMENT: ${{ matrix.document }}
         run: |
           browser=$(command -v google-chrome)
           export PUPPETEER_EXECUTABLE_PATH="$browser"
 
-          export MERMAID_SOURCE=docs/progressive-runtime-architecture.md
-          export MERMAID_OUTPUT="$RUNNER_TEMP/progressive-architecture"
+          export MERMAID_SOURCE="docs/$DOCUMENT.md"
+          export MERMAID_OUTPUT="$RUNNER_TEMP/$DOCUMENT"
           config="$RUNNER_TEMP/progressive-architecture-puppeteer.json"
           mkdir -p "$MERMAID_OUTPUT"
           printf '%s\n' '{"args":["--no-sandbox","--disable-setuid-sandbox"]}' > "$config"
 
           npm exec --yes --package '@mermaid-js/mermaid-cli@11.12.0' -- mmdc \
-            -i "$MERMAID_SOURCE" -o "$MERMAID_OUTPUT/progressive-runtime-architecture.md" \
+            -i "$MERMAID_SOURCE" -o "$MERMAID_OUTPUT/$DOCUMENT.md" \
             -p "$config"
 
           python3 - <<'PY'

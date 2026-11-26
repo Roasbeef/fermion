@@ -41,4 +41,6 @@ Conformance fixtures should include an absent HD script, a receive and spend in 
 
 ### Open wire decisions
 
+The [fixed-row archive profile](../archive/README.md) specifies the first executable locator-only realization. A sorted directory and indexed Merkle paths authenticate rows under a separately pinned manifest. The [reference client](../docs/private-locator-recovery.md) includes each path in the same private record and authenticates either a complete extent or adjacent directory keys. The encoding is experimental. Deployment suite selection, body framing, chain-based snapshot construction and wallet integration are tracked in the [milestone plan](../docs/issue-plan.md).
+
 The draft fixes the logical result and locator vector. Tagged hashing and serialization for the manifest, authenticated dictionary and non-membership format, deterministic bucket overflow, page padding and fragmentation limits, proof envelope and transport framing need byte-level test vectors before independent implementations can interoperate. Clients MUST reject unknown mandatory versions. [Design and measured assumptions](../docs/system-design.md)

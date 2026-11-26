@@ -19,3 +19,9 @@ Integrated the range occupancy counts, published per-block cascade results and l
 ## [2026-11-25] experiment | Staged peer recovery
 
 Specified four stages, grouped queries of up to 16 blocks, and a separate raw-script range union. Added a simnet peer harness and scoped formal models. The 1,024-block experiment counts catalog acquisition and Bitcoin v1 framing. Its large-watch-set case favors BIP157. [Protocol](../bips/progressive-basic-filters.md) · [Simulation](../simulations/progressive/README.md)
+
+## [2026-11-25] experiment | Authenticated private locator lookup
+
+The reference client reads directory boundaries, event pages and their authentication paths through two replicas under an independently pinned snapshot. The bounded fixture exercises a history, an absence proof and a corrupt proof. A separate pinned single-server YPIR+SP run recovered one complete directory row and verified its proof in Go. [Experiment and receipt](../experiments/ypir/)
+
+The execution guide now keeps runnable evidence in the handoff and open acceptance criteria on the issue tracker. [Private retrieval](private-retrieval.md) · [Handoff](../docs/next.md) · [Milestones](../docs/issue-plan.md)

@@ -2,6 +2,9 @@
 
 | Topic | Question it answers |
 | --- | --- |
+| [Current handoff](../docs/next.md) and [execution](../docs/execution.md) | Where does a contributor start, and how is the result verified? |
+| [Milestone issue plan](../docs/issue-plan.md) | Who owns each open question and what result closes it? |
+| [Private locator reference](../docs/private-locator-recovery.md) | How are a hit, an empty lookup and a corrupted page handled? |
 | [Filters and wallet access patterns](filters.md) | Which wallets benefit from range unions, filter cascades and SIMD? |
 | [Wallet workload comparison](../docs/system-design.md#what-the-wallet-traces-support) | How do the published Pi 5 measurements, range occupancy and modeled PIR bytes affect the recovery plan? |
 | [Private reads and archive layout](private-retrieval.md) | Which PIR schemes belong in each benchmark? |

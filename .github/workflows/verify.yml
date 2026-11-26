@@ -2,7 +2,7 @@ name: Verify
 
 on:
   push:
-    branches: [dev/progressive-filter-prototype, docs/protocol-design, main]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -58,6 +58,10 @@ jobs:
             command: go test -mod=readonly -race ./...
           - check: fuzz-split
             command: go test -mod=readonly ./progressive -run '^$' -fuzz '^FuzzSplit$' -fuzztime 15s -parallel 2
+          - check: fuzz-archive-history
+            command: go test -mod=readonly ./archive -run '^$' -fuzz '^FuzzAuthenticatedHistory$' -fuzztime 15s -parallel 2
+          - check: fuzz-pir-answer
+            command: go test -mod=readonly ./pir/xor -run '^$' -fuzz '^FuzzAnswer$' -fuzztime 15s -parallel 2
           - check: fuzz-reconstruct
             command: go test -mod=readonly ./progressive -run '^$' -fuzz '^FuzzReconstruct$' -fuzztime 15s -parallel 2
     steps:
