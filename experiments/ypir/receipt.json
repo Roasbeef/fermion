@@ -1,0 +1,152 @@
+{
+  "upstreamRevision": "a73e550a469605c2fa23945a4d96c20fb2f4a839",
+  "rustVersion": [
+    "rustc 1.78.0-nightly (256b6fb19 2024-02-06)",
+    "binary: rustc",
+    "commit-hash: 256b6fb19a2c018eaad4806d2369d1f6a71fc6ec",
+    "commit-date: 2024-02-06",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.78.0-nightly",
+    "LLVM version: 17.0.6"
+  ],
+  "host": {
+    "architecture": "x86_64",
+    "kernel": "6.18.57",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "pinnedLogicalCpu": 0,
+    "avx512Flags": [
+      "avx512_bf16",
+      "avx512_bitalg",
+      "avx512_fp16",
+      "avx512_vbmi2",
+      "avx512_vnni",
+      "avx512_vpopcntdq",
+      "avx512bw",
+      "avx512cd",
+      "avx512dq",
+      "avx512f",
+      "avx512ifma",
+      "avx512vbmi",
+      "avx512vl"
+    ]
+  },
+  "trialCountAfterWarmup": 3,
+  "upstreamNativeRecord": {
+    "arguments": [
+      "target/release/run",
+      "--is-simplepir",
+      "2048",
+      "28672",
+      "1",
+      "3"
+    ],
+    "requestedRowBytes": 3584,
+    "physicalRowBytes": 3584,
+    "physicalDatabaseBytes": 7340032,
+    "databaseConstructionUs": 49452,
+    "processWallSeconds": 2.118727,
+    "upstreamReport": {
+      "offline": {
+        "uploadBytes": 0,
+        "downloadBytes": 0,
+        "serverTimeMs": 1158,
+        "clientTimeMs": 0,
+        "simplepirPrepTimeMs": 174,
+        "simplepirHintBytes": 0,
+        "doublepirHintBytes": 0
+      },
+      "online": {
+        "uploadBytes": 487424,
+        "downloadBytes": 12288,
+        "simplepirQueryBytes": 0,
+        "doublepirQueryBytes": 0,
+        "simplepirRespBytes": 0,
+        "doublepirRespBytes": 0,
+        "serverTimeMs": 36,
+        "clientQueryGenTimeMs": 45,
+        "clientDecodeTimeMs": 0,
+        "firstPassTimeMs": 1,
+        "secondPassTimeMs": 0,
+        "ringPackingTimeMs": 32,
+        "sqrtNBytes": 0,
+        "allServerTimesMs": [
+          34,
+          33,
+          42
+        ],
+        "stdDevServerTimeMs": 4.027681991198191
+      }
+    }
+  },
+  "opaqueFixture": {
+    "input": "opaque-row-file",
+    "logicalRows": 36,
+    "logicalRowBytes": 704,
+    "logicalImageSha256": "7a813128efb3836280b2800613120ff8381714230f6b5fec36e9b6ed669d8920",
+    "physicalRows": 2048,
+    "physicalRowBytes": 3584,
+    "physicalDatabaseBytes": 7340032,
+    "physicalPaddingPerLogicalRowBytes": 2880,
+    "targetIndex": 5,
+    "expectedPhysicalRowSha256": "9fb546eaf530981872ecde75e2fd3cd2cef4d5a37d77efc8db2fe59df1997878",
+    "expectedLogicalRowSha256": "d3f78b3c02744885101ce899564bb7fd4a380c305b29c1f1d409a6b2e571a964",
+    "recoveredPhysicalRowSha256": "9fb546eaf530981872ecde75e2fd3cd2cef4d5a37d77efc8db2fe59df1997878",
+    "recoveredLogicalRowSha256": "d3f78b3c02744885101ce899564bb7fd4a380c305b29c1f1d409a6b2e571a964",
+    "archiveVerification": {
+      "manifestPin": "7a7b6a56f900edb07a09d12444e509a44217ff78ce0d179d094e03713be671db",
+      "directoryIndex": 5,
+      "eventCount": 14,
+      "firstPageIndex": 22,
+      "pageCount": 3,
+      "proofSiblings": 6,
+      "tamperedSiblingRejected": true
+    },
+    "measurement": {
+      "arguments": [
+        "target/release/run",
+        "--is-simplepir",
+        "2048",
+        "28672",
+        "1",
+        "3"
+      ],
+      "requestedRowBytes": 3584,
+      "physicalRowBytes": 3584,
+      "physicalDatabaseBytes": 7340032,
+      "databaseConstructionUs": 52443,
+      "processWallSeconds": 2.873374,
+      "upstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 1487,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 193,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 487424,
+          "downloadBytes": 12288,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 44,
+          "clientQueryGenTimeMs": 46,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 1,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 32,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            34,
+            35,
+            62
+          ],
+          "stdDevServerTimeMs": 12.970050972229146
+        }
+      }
+    }
+  }
+}
