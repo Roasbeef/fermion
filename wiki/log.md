@@ -33,3 +33,7 @@ The mainnet block-170 lookup recovers both sides of a historical wallet transact
 ## [2026-11-25] experiment | Wallet scale and shard disclosure
 
 The cold restore sweep spans four ages and up to 2,024 watched scripts. It reproduces the eight measured locator cases, reuses six 50,000-block match traces and tests reuse at fixed heights and transaction counts. The main uncertainty moves from the single-row benchmark to physical routing, heavy-script overflow and private body delivery. [Results and reproducible inputs](../simulations/walletscale/) · [Private retrieval](private-retrieval.md)
+
+## [2026-11-26] experiment | Two backends for a private wallet restore
+
+Matched the 41-script restore across both schemes with a fixed body schedule. A native DuetORAM process recovered and independently verified all real and dummy responses. SkrrtPIR projections use four published batch configurations. The sparse tier beats the modeled progressive filter byte cost, while server time and support for dense histories remain open. [Comparison and receipts](../experiments/privatecompare/)
