@@ -1,0 +1,17 @@
+# Research log
+
+## [2026-11-25] ingest | Wallet recovery and filter research
+
+Cataloged primary filter, PIR, UTXO, proof and Lightning material. Imported the six-wallet replay and its fixture. The notebook's range statistic counts touched height-aligned tiles, including partial boundary tiles with equal weight. Updated the interpretation in the repository copy.
+
+## [2026-11-25] synthesis | Protocol boundaries
+
+Created drafts for authenticated private history, optional P2P representations and open announced-channel proofs. Separated the deployed Neutrino handoff from proposed index construction. Recorded open commitments, privacy budgets and interoperability vectors in the drafts. [Index](index.md)
+
+## [2026-11-25] query | Combined filters and SIMD
+
+Added the published same-block Fuse/GCS comparison alongside the range union experiment, and recorded a reproducible four-lane SipHash benchmark. Corrected the replay implementation: it had weighted each edge range by its observed blocks despite the equal-range definition in the text. Progressive transfer accounting still charges the actual covered blocks. [Filter analysis](filters.md#two-ways-to-combine-filters) · [Replay and microbenchmark](../simulations/README.md)
+
+## [2026-11-25] synthesis | P2P and private recovery by access pattern
+
+Integrated the range occupancy counts, published per-block cascade results and local SIMD measurements into the system design. The comparison identifies which evidence supports a wallet skipping a height, where private body reads matter and which costs still need an implementation measurement. [System design](../docs/system-design.md#choosing-a-filter-for-historical-recovery)
