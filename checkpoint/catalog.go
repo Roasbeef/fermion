@@ -19,11 +19,11 @@ const (
 	headerSize = 12
 	recordSize = 3 * chainhash.HashSize
 	MaxRecords = 4096
-	MaxSize = headerSize + MaxRecords*recordSize
+	MaxSize    = headerSize + MaxRecords*recordSize
 )
 
 const (
-	stageDomain = "cfilter-stage0/v1\x00"
+	stageDomain   = "cfilter-stage0/v1\x00"
 	catalogDomain = "cfilter-catalog/v1\x00"
 )
 
@@ -42,13 +42,6 @@ func ParseRoot(s string) (Root, error) {
 	}
 	_, err := hex.Decode(root[:], []byte(s))
 	return root, err
-}
-
-// Source pairs a block identity with the canonical BIP158 filter for that block.
-// The caller supplies these from its accepted chain.
-type Source struct {
-	Block chainhash.Hash
-	Basic []byte
 }
 
 type record struct {
@@ -98,25 +91,34 @@ func catalogRoot(raw []byte) Root {
 	return Root(chainhash.DoubleHashH(buf))
 }
 
-// Build derives each checkpoint from a canonical basic filter. It publishes a
-// catalog only after all filters and block identities pass validation.
-func Build(net wire.BitcoinNet, sources []Source) ([]byte, Root, error) {
-	if !supported(net) || len(sources) == 0 || len(sources) > MaxRecords {
-		return nil, Root{}, errors.New("invalid checkpoint network or record count")
-	}
+// Builder retains fixed-size commitments while a publisher streams basic filters.
+type Builder struct {
+	records []record
+}
 
-	records := make([]record, len(sources))
-	for i, source := range sources {
-		count, stages, err := progressive.Split(source.Basic)
-		if err != nil {
-			return nil, Root{}, fmt.Errorf("block %s: %w", source.Block, err)
-		}
-		basic := chainhash.DoubleHashH(source.Basic)
-		records[i] = record{
-			block: source.Block, basic: basic,
-			stage: DigestStage0(source.Block, basic, count, stages[0]),
-		}
+// Add derives the evidence for one block. The input may be released on return.
+func (b *Builder) Add(block chainhash.Hash, basic []byte) error {
+	if len(b.records) >= MaxRecords {
+		return errors.New("catalog record limit exceeded")
 	}
+	count, stages, err := progressive.Split(basic)
+	if err != nil {
+		return fmt.Errorf("block %s: %w", block, err)
+	}
+	fullHash := chainhash.DoubleHashH(basic)
+	b.records = append(b.records, record{
+		block: block, basic: fullHash,
+		stage: DigestStage0(block, fullHash, count, stages[0]),
+	})
+	return nil
+}
+
+// Encode sorts and publishes a complete catalog after checking all identities.
+func (b *Builder) Encode(net wire.BitcoinNet) ([]byte, Root, error) {
+	if !supported(net) || len(b.records) == 0 {
+		return nil, Root{}, errors.New("invalid checkpoint network or empty catalog")
+	}
+	records := b.records
 	sort.Slice(records, func(i, j int) bool {
 		return bytes.Compare(records[i].block[:], records[j].block[:]) < 0
 	})

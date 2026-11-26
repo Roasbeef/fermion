@@ -22,10 +22,10 @@ import (
 func build(net wire.BitcoinNet, r io.Reader, out, digest io.Writer) error {
 	scan := bufio.NewScanner(r)
 	scan.Buffer(make([]byte, 4096), 2*wire.MaxCFilterDataSize+128)
-	var sources []checkpoint.Source
+	var builder checkpoint.Builder
 	for scan.Scan() {
 		fields := strings.Fields(scan.Text())
-		if len(fields) != 2 || len(fields[0]) != 64 || len(fields[1]) > 2*wire.MaxCFilterDataSize || len(sources) == checkpoint.MaxRecords {
+		if len(fields) != 2 || len(fields[0]) != 64 || len(fields[1]) > 2*wire.MaxCFilterDataSize {
 			return errors.New("expected block display hash and basic filter within profile bounds")
 		}
 		block, err := chainhash.NewHashFromStr(fields[0])
@@ -36,12 +36,14 @@ func build(net wire.BitcoinNet, r io.Reader, out, digest io.Writer) error {
 		if err != nil {
 			return err
 		}
-		sources = append(sources, checkpoint.Source{Block: *block, Basic: basic})
+		if err := builder.Add(*block, basic); err != nil {
+			return err
+		}
 	}
 	if err := scan.Err(); err != nil {
 		return err
 	}
-	data, root, err := checkpoint.Build(net, sources)
+	data, root, err := builder.Encode(net)
 	if err != nil {
 		return err
 	}
@@ -108,12 +110,12 @@ func run(args []string) error {
 			return err
 		}
 		server := http.Server{
-			Addr: args[4],
-			Handler: handler(root, data),
+			Addr:              args[4],
+			Handler:           handler(root, data),
 			ReadHeaderTimeout: 5 * time.Second,
-			WriteTimeout: 10 * time.Second,
-			IdleTimeout: 30 * time.Second,
-			MaxHeaderBytes: 8192,
+			WriteTimeout:      10 * time.Second,
+			IdleTimeout:       30 * time.Second,
+			MaxHeaderBytes:    8192,
 		}
 		return server.ListenAndServe()
 	default:
