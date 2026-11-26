@@ -1,0 +1,66 @@
+{
+  "walletscale_input": [
+    365,
+    1,
+    0.001,
+    "dispersed",
+    7
+  ],
+  "scripts": 41,
+  "epochs": 27,
+  "directory_live_keys": 1601,
+  "rows_per_shard": 4096,
+  "hint_bytes": 32,
+  "authenticated_reply_bytes": 896,
+  "events_per_page": 6,
+  "page_slots_per_lookup": 11,
+  "ordinary": {
+    "directory": 12177,
+    "page": 12177,
+    "absent": 1089,
+    "real_page_replies": 21,
+    "recovered_events": 80,
+    "unique_body_locators": 64,
+    "present": 18,
+    "page_dummy_replies": 12156,
+    "row_payload_and_proof_bytes": 21821184
+  },
+  "routed": {
+    "hint": 12177,
+    "directory": 2214,
+    "page": 12177,
+    "absent": 1089,
+    "real_page_replies": 21,
+    "recovered_events": 80,
+    "unique_body_locators": 64,
+    "present": 18,
+    "page_dummy_replies": 12156,
+    "row_payload_and_proof_bytes": 13284000
+  },
+  "fixed_2_page_tier": {
+    "page_slots_per_lookup": 2,
+    "ordinary": {
+      "directory": 12177,
+      "page": 2214,
+      "absent": 1089,
+      "real_page_replies": 21,
+      "recovered_events": 80,
+      "unique_body_locators": 64,
+      "present": 18,
+      "page_dummy_replies": 2193,
+      "row_payload_and_proof_bytes": 12894336
+    },
+    "routed": {
+      "hint": 12177,
+      "directory": 2214,
+      "page": 2214,
+      "absent": 1089,
+      "real_page_replies": 21,
+      "recovered_events": 80,
+      "unique_body_locators": 64,
+      "present": 18,
+      "page_dummy_replies": 2193,
+      "row_payload_and_proof_bytes": 4357152
+    }
+  }
+}
