@@ -31,6 +31,8 @@ which parts are proposed and where the existing Neutrino scan takes over.
 
 ## Authenticated locator reference
 
+[PR #14](https://github.com/Roasbeef/fermion/pull/14) implements this slice and records its verification. The next chain-data task is [btcd interval extraction, #5](https://github.com/Roasbeef/fermion/issues/5).
+
 The reference implementation builds fixed directory and event rows from
 supplied records and verifies histories or absence against an independently
 pinned manifest. The archive package owns manifest and row verification. The

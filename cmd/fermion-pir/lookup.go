@@ -45,7 +45,8 @@ func restore(t *transport, manifest archive.Manifest, pin archive.Hash,
 		}
 		row, err := t.read(index, padding)
 		if lookupErr == nil && err != nil {
-			lookupErr = fmt.Errorf("fetch page slot %d: %w", ordinal, err)
+			lookupErr = fmt.Errorf("fetch page %d: %w",
+				ordinal, err)
 		}
 		if lookupErr == nil && !padding {
 			pages = append(pages, row)

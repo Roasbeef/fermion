@@ -15,7 +15,7 @@ import (
 func TestExportDemoFixture(t *testing.T) {
 	output := os.Getenv("FERMION_PIR_FIXTURE_DIR")
 	if output == "" {
-		t.Skip("set FERMION_PIR_FIXTURE_DIR to export the synthetic fixture")
+		t.Skip("set FERMION_PIR_FIXTURE_DIR to export the fixture")
 	}
 	snapshot, script, _, err := fixture(demoDirectories)
 	if err != nil {
@@ -40,7 +40,10 @@ func TestExportDemoFixture(t *testing.T) {
 		Script   string           `json:"script_hex"`
 		Target   uint32           `json:"target_index"`
 		Width    int              `json:"row_bytes"`
-	}{m, hex.EncodeToString(demoPin[:]), hex.EncodeToString(script), index, width}, "", "  ")
+	}{
+		Manifest: m, Pin: hex.EncodeToString(demoPin[:]),
+		Script: hex.EncodeToString(script), Target: index, Width: width,
+	}, "", "  ")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +54,8 @@ func TestExportDemoFixture(t *testing.T) {
 		"rows.bin": image, "manifest.json": meta,
 		"target.bin": image[int(index)*width : (int(index)+1)*width],
 	} {
-		if err := os.WriteFile(filepath.Join(output, name), data, 0o600); err != nil {
+		path := filepath.Join(output, name)
+		if err := os.WriteFile(path, data, 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}

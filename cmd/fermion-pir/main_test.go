@@ -168,14 +168,16 @@ func BenchmarkRestore(b *testing.B) {
 				}
 				counts = lookup.budget
 			}
-			want := bits.Len32(manifest.DirectoryCount) + demoPageRounds
+			searchRounds := bits.Len32(manifest.DirectoryCount)
+			want := searchRounds + demoPageRounds
 			if counts.Reads != uint64(want) {
 				b.Fatalf("read count %d", counts.Reads)
 			}
 			b.ReportMetric(float64(counts.RequestBytes), "req-B/op")
 			b.ReportMetric(float64(counts.ResponseBytes),
 				"reply-B/op")
-			padding := counts.PaddingRequest + counts.PaddingResponse
+			padding := counts.PaddingRequest +
+				counts.PaddingResponse
 			b.ReportMetric(float64(padding), "pad-B/op")
 		})
 	}

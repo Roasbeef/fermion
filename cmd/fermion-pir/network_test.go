@@ -47,7 +47,8 @@ func TestPrivateFramesOverLoopback(t *testing.T) {
 				server, received := startReplica(t, peer,
 					requestSize)
 				seen[i], addresses[i] = received, server.URL
-				client.peers[i] = sendLoopback(server, responseSize)
+				client.peers[i] = sendLoopback(server,
+					responseSize)
 			}
 			if addresses[0] == addresses[1] {
 				t.Fatal("want separate loopback listeners")
@@ -69,10 +70,8 @@ func TestPrivateFramesOverLoopback(t *testing.T) {
 			for range reads {
 				a, b := <-seen[0], <-seen[1]
 				for _, frame := range []receivedFrame{a, b} {
-					if frame.uri != "/pir" ||
-						frame.method != http.MethodPost ||
-						len(frame.body) != requestSize ||
-						frame.replySize != responseSize {
+					if !frame.fixedShape(requestSize,
+						responseSize) {
 
 						t.Fatal("wrong transport shape")
 					}
@@ -83,9 +82,11 @@ func TestPrivateFramesOverLoopback(t *testing.T) {
 				tokenB, shareB, errB := decodeFrame(
 					b.body, client.domain, selectorSize,
 				)
-				if tokenA == tokenB || errA != nil || errB != nil {
-					t.Fatalf("bad frames or repeated token: %v %v",
-						errA, errB)
+				if errA != nil || errB != nil {
+					t.Fatalf("frames: %v %v", errA, errB)
+				}
+				if tokenA == tokenB {
+					t.Fatal("reused token across replicas")
 				}
 				var ones int
 				for i := range shareA {
@@ -93,7 +94,7 @@ func TestPrivateFramesOverLoopback(t *testing.T) {
 					ones += bits.OnesCount8(joined)
 				}
 				if ones != 1 {
-					t.Fatalf("selector has %d set bits", ones)
+					t.Fatalf("selector has %d ones", ones)
 				}
 			}
 		})
@@ -107,13 +108,21 @@ type receivedFrame struct {
 	replySize int
 }
 
-func startReplica(t *testing.T, peer handler, maxRequest int) (*httptest.Server, chan receivedFrame) {
+func (f receivedFrame) fixedShape(requestSize, responseSize int) bool {
+	return f.uri == "/pir" && f.method == http.MethodPost &&
+		len(f.body) == requestSize && f.replySize == responseSize
+}
+
+func startReplica(t *testing.T, peer handler, maxRequest int) (
+	*httptest.Server, chan receivedFrame) {
+
 	t.Helper()
 	seen := make(chan receivedFrame, 32)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		body, err := io.ReadAll(io.LimitReader(req.Body, int64(maxRequest)+1))
+	handle := func(w http.ResponseWriter, req *http.Request) {
+		reader := io.LimitReader(req.Body, int64(maxRequest)+1)
+		body, err := io.ReadAll(reader)
 		if err != nil {
-			http.Error(w, "request read failed", http.StatusBadRequest)
+			http.Error(w, "read failed", http.StatusBadRequest)
 			return
 		}
 		answer, err := peer(body)
@@ -121,10 +130,14 @@ func startReplica(t *testing.T, peer handler, maxRequest int) (*httptest.Server,
 			http.Error(w, "request rejected", http.StatusBadRequest)
 			return
 		}
-		seen <- receivedFrame{req.URL.RequestURI(), req.Method, body, len(answer)}
+		seen <- receivedFrame{
+			uri: req.URL.RequestURI(), method: req.Method,
+			body: body, replySize: len(answer),
+		}
 		w.Header().Set("Content-Type", "application/octet-stream")
 		_, _ = w.Write(answer)
-	}))
+	}
+	server := httptest.NewServer(http.HandlerFunc(handle))
 	t.Cleanup(server.Close)
 	return server, seen
 }
@@ -132,15 +145,19 @@ func startReplica(t *testing.T, peer handler, maxRequest int) (*httptest.Server,
 func sendLoopback(server *httptest.Server, maxReply int) handler {
 	client := server.Client()
 	client.Timeout = 5 * time.Second
+	url := server.URL + "/pir"
 	return func(packet []byte) ([]byte, error) {
-		response, err := client.Post(server.URL+"/pir", "application/octet-stream", bytes.NewReader(packet))
+		response, err := client.Post(url, "application/octet-stream",
+			bytes.NewReader(packet))
 		if err != nil {
 			return nil, err
 		}
 		defer response.Body.Close()
 		if response.StatusCode != http.StatusOK {
-			return nil, fmt.Errorf("loopback response status %d", response.StatusCode)
+			return nil, fmt.Errorf("loopback status %d",
+				response.StatusCode)
 		}
-		return io.ReadAll(io.LimitReader(response.Body, int64(maxReply)+1))
+		reader := io.LimitReader(response.Body, int64(maxReply)+1)
+		return io.ReadAll(reader)
 	}
 }

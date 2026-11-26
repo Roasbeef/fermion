@@ -101,7 +101,7 @@ func proofTable(snapshot *archive.Snapshot) (xor.Domain, []byte, error) {
 		if len(row) != archive.RowSize || proof.Index != i ||
 			len(proof.Siblings) != depth {
 
-			return xor.Domain{}, nil, errors.New("invalid table row")
+			return xor.Domain{}, nil, errors.New("bad table row")
 		}
 		image = append(image, row...)
 		for _, sibling := range proof.Siblings {

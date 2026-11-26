@@ -31,7 +31,7 @@ compares the constructed manifest to the pin before it runs the two
 in-process handlers. In a wallet, root acceptance needs a trust policy or
 construction proof that covers the advertised branch, script extraction and
 prevout resolution. The row checks prove inclusion and completeness relative
-to that commitment. [Pin and setup](../cmd/fermion-pir/main.go#L25) · [Manifest admission](../archive/manifest.go#L90)
+to that commitment. [Pin and setup](../cmd/fermion-pir/main.go#L28) · [Manifest admission](../archive/manifest.go#L90)
 
 | Component | Owns | Boundary |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ flowchart TD
    `archive.VerifyAbsence` requires adjacent authenticated keys strictly
    bracketing the script, or the authenticated first or last key at the
    corresponding boundary. An unavailable row leaves the lookup unresolved.
-   [Search](../cmd/fermion-pir/lookup.go#L67) · [Absence checks](../archive/archive.go#L227)
+   [Search](../cmd/fermion-pir/lookup.go#L68) · [Absence checks](../archive/archive.go#L227)
 3. **Verify the extent.** `restore` reads every page declared by the
    authenticated directory row within the public page budget.
    `archive.VerifyPages` checks physical row indices, proofs, script keys,

@@ -78,7 +78,7 @@ func demonstrate(out io.Writer) error {
 	directoryRounds := bits.Len32(manifest.DirectoryCount)
 	r := report{
 		Transport:       "two separate in-process binary handlers",
-		Privacy:         "requires non-colluding operators and separate logs",
+		Privacy:         "non-colluding operators and separate logs",
 		TrustedRoot:     hex.EncodeToString(demoPin[:]),
 		Directories:     manifest.DirectoryCount,
 		Rows:            domain.Shape.RowCount,
@@ -101,9 +101,10 @@ func demonstrate(out io.Writer) error {
 	} {
 		t := transport{domain: domain, peers: peers}
 		if sample.label == "corrupt" {
-			// Flip a proof byte of the second page from one replica.
+			// Flip a proof byte of the second page.
 			round := directoryRounds + 1
-			t.peers[0] = flipAnswer(peers[0], round, archive.RowSize)
+			proofOffset := archive.RowSize
+			t.peers[0] = flipAnswer(peers[0], round, proofOffset)
 		}
 		events, found, err := restore(&t, manifest, demoPin,
 			sample.script, demoPageRounds)
@@ -172,7 +173,8 @@ func fixture(directories int) (*archive.Snapshot, []byte, []byte, error) {
 		for j := range count {
 			height := scope.StartHeight + uint32(max(0, j-1))
 			position := uint64(i) + 1
-			locator, err := archive.NewLocator(uint64(height), position)
+			locator, err := archive.NewLocator(uint64(height),
+				position)
 			if err != nil {
 				return nil, nil, nil, err
 			}
