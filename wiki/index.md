@@ -8,6 +8,7 @@
 | [Filters and wallet access patterns](filters.md) | Which wallets benefit from range unions, filter cascades and SIMD? |
 | [Wallet-scale simulation](../simulations/walletscale/) | How do wallet age, watch sets, HD lookahead, reuse, cache state and observable shard selection change the bandwidth crossover? |
 | [Wallet workload comparison](../docs/system-design.md#what-the-wallet-traces-support) | How do the published Pi 5 measurements, range occupancy and modeled PIR bytes affect the recovery plan? |
+| [DuetORAM vs SkrrtPIR](../experiments/privatecompare/) | How much does the same restore cost with hidden shard selection and authenticated private body reads? |
 | [Private reads and archive layout](private-retrieval.md) | Which PIR schemes belong in each benchmark? |
 | [Mainnet extraction and wallet replay](../docs/next.md) | What actually ran on Bitcoin blocks, matched wallet queries and the Neutrino adapter? |
 | [Proofs and Lightning](proofs.md) | What exactly can the wallet verify? |

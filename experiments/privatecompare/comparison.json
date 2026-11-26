@@ -1,0 +1,800 @@
+{
+  "epochs": 27,
+  "watched": 41,
+  "shards": 5037,
+  "roots_broadcast_bytes": 4351968,
+  "directory_slots": 1601,
+  "directory_rounds": 11,
+  "body_slots": 16,
+  "peak_script_events": 11,
+  "peak_epoch_bodies": 10,
+  "controls": {
+    "bip157_bytes": 1162062927,
+    "progressive_bytes": 679426601,
+    "cached_filters_body_bytes": 85628120
+  },
+  "cases": [
+    {
+      "directory": "full",
+      "page_slots": 2,
+      "skrrt": {
+        "upload": 662059008,
+        "download": 297603072,
+        "batches": 1053,
+        "table_plans": {
+          "authenticated locator records": [
+            {
+              "columns": 6,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated directory",
+                  "repetitions": 11,
+                  "targets": 246,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 492,
+                  "batches32": 0,
+                  "batches256": 2,
+                  "up": 1257472,
+                  "down": 565248,
+                  "paper_answer_seconds": 316.8
+                }
+              ]
+            },
+            {
+              "columns": 6,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated directory",
+                  "repetitions": 11,
+                  "targets": 246,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 492,
+                  "batches32": 0,
+                  "batches256": 2,
+                  "up": 1257472,
+                  "down": 565248,
+                  "paper_answer_seconds": 316.8
+                }
+              ]
+            },
+            {
+              "columns": 2,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated directory",
+                  "repetitions": 11,
+                  "targets": 82,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 164,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                }
+              ]
+            }
+          ],
+          "transaction bodies and Bitcoin proofs": [
+            {
+              "columns": 16,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "bodies",
+                  "repetitions": 1,
+                  "targets": 256,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                }
+              ]
+            }
+          ]
+        },
+        "paper_answer_seconds_sum": 166795.2,
+        "paper_server_preprocess_seconds_sum": 28404,
+        "raw_striped_database_bytes": 927712935936
+      },
+      "duet": {
+        "tree_plans": {
+          "authenticated locator records": {
+            "tree": {
+              "height": 17,
+              "eviction_interval": 315,
+              "bucket_rows": 390
+            },
+            "capacity": 20643839,
+            "logical_rows": 20631552,
+            "block_bytes_with_id": 912,
+            "access_count": 14391,
+            "read_write_bytes": 255469032,
+            "evictions_clean_start": 27,
+            "evictions_amortized": "1599/35",
+            "pure_client_bytes_per_eviction": 40666128,
+            "split_online_client_bytes_per_eviction": 355728,
+            "split_offline_client_bytes_per_eviction": 1757059232,
+            "peer_bytes_per_eviction": 27031680,
+            "setup_upload_all_trees": 5123238907104,
+            "position_map_per_epoch": 990904320,
+            "client_metadata_per_epoch": 817886160
+          },
+          "transaction bodies and Bitcoin proofs": {
+            "tree": {
+              "height": 16,
+              "eviction_interval": 253,
+              "bucket_rows": 340
+            },
+            "capacity": 8290303,
+            "logical_rows": 8257537,
+            "block_bytes_with_id": 1040,
+            "access_count": 432,
+            "read_write_bytes": 6818688,
+            "evictions_clean_start": 0,
+            "evictions_amortized": "432/253",
+            "pure_client_bytes_per_eviction": 38286768,
+            "split_online_client_bytes_per_eviction": 293808,
+            "split_offline_client_bytes_per_eviction": 1198540832,
+            "peer_bytes_per_eviction": 25459200,
+            "setup_upload_all_trees": 2541225520224,
+            "position_map_per_epoch": 397934592,
+            "client_metadata_per_epoch": 356513120
+          }
+        },
+        "transfer": {
+          "clean": {
+            "pure": 1360273176,
+            "split_online": 271892376,
+            "split_offline": 47440599264,
+            "peer": 729855360
+          },
+          "amortized": {
+            "pure": 2185523860,
+            "split_online": 279041088,
+            "split_offline": 82319026370,
+            "peer": 1278433445
+          }
+        },
+        "setup_upload": 7664464427328,
+        "position_map_bytes_all_epochs": 37498650624
+      },
+      "skrrt_client_bytes": 964014048,
+      "duet_pure_amortized_client_bytes": 2189875828
+    },
+    {
+      "directory": "full",
+      "page_slots": 11,
+      "skrrt": {
+        "upload": 1009912320,
+        "download": 451878912,
+        "batches": 1620,
+        "table_plans": {
+          "authenticated locator records": [
+            {
+              "columns": 5,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated directory",
+                  "repetitions": 11,
+                  "targets": 205,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 2255,
+                  "batches32": 0,
+                  "batches256": 9,
+                  "up": 5658624,
+                  "down": 2543616,
+                  "paper_answer_seconds": 1425.6000000000001
+                }
+              ]
+            },
+            {
+              "columns": 5,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated directory",
+                  "repetitions": 11,
+                  "targets": 205,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 2255,
+                  "batches32": 0,
+                  "batches256": 9,
+                  "up": 5658624,
+                  "down": 2543616,
+                  "paper_answer_seconds": 1425.6000000000001
+                }
+              ]
+            },
+            {
+              "columns": 4,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated directory",
+                  "repetitions": 11,
+                  "targets": 164,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 1804,
+                  "batches32": 1,
+                  "batches256": 7,
+                  "up": 4709888,
+                  "down": 2039808,
+                  "paper_answer_seconds": 1274.6
+                }
+              ]
+            }
+          ],
+          "transaction bodies and Bitcoin proofs": [
+            {
+              "columns": 16,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "bodies",
+                  "repetitions": 1,
+                  "targets": 256,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                }
+              ]
+            }
+          ]
+        },
+        "paper_answer_seconds_sum": 256807.8,
+        "paper_server_preprocess_seconds_sum": 37125,
+        "raw_striped_database_bytes": 927712935936
+      },
+      "duet": {
+        "tree_plans": {
+          "authenticated locator records": {
+            "tree": {
+              "height": 17,
+              "eviction_interval": 315,
+              "bucket_rows": 390
+            },
+            "capacity": 20643839,
+            "logical_rows": 20631552,
+            "block_bytes_with_id": 912,
+            "access_count": 24354,
+            "read_write_bytes": 432332208,
+            "evictions_clean_start": 54,
+            "evictions_amortized": "2706/35",
+            "pure_client_bytes_per_eviction": 40666128,
+            "split_online_client_bytes_per_eviction": 355728,
+            "split_offline_client_bytes_per_eviction": 1757059232,
+            "peer_bytes_per_eviction": 27031680,
+            "setup_upload_all_trees": 5123238907104,
+            "position_map_per_epoch": 990904320,
+            "client_metadata_per_epoch": 817886160
+          },
+          "transaction bodies and Bitcoin proofs": {
+            "tree": {
+              "height": 16,
+              "eviction_interval": 253,
+              "bucket_rows": 340
+            },
+            "capacity": 8290303,
+            "logical_rows": 8257537,
+            "block_bytes_with_id": 1040,
+            "access_count": 432,
+            "read_write_bytes": 6818688,
+            "evictions_clean_start": 0,
+            "evictions_amortized": "432/253",
+            "pure_client_bytes_per_eviction": 38286768,
+            "split_online_client_bytes_per_eviction": 293808,
+            "split_offline_client_bytes_per_eviction": 1198540832,
+            "peer_bytes_per_eviction": 25459200,
+            "setup_upload_all_trees": 2541225520224,
+            "position_map_per_epoch": 397934592,
+            "client_metadata_per_epoch": 356513120
+          }
+        },
+        "transfer": {
+          "clean": {
+            "pure": 2635121808,
+            "split_online": 458360208,
+            "split_offline": 94881198528,
+            "peer": 1459710720
+          },
+          "amortized": {
+            "pure": 3648598570,
+            "split_online": 467155432,
+            "split_offline": 137892299794,
+            "peer": 2133406866
+          }
+        },
+        "setup_upload": 7664464427328,
+        "position_map_bytes_all_epochs": 37498650624
+      },
+      "skrrt_client_bytes": 1466143200,
+      "duet_pure_amortized_client_bytes": 3652950538
+    },
+    {
+      "directory": "boundaries",
+      "page_slots": 2,
+      "skrrt": {
+        "upload": 367386624,
+        "download": 120434688,
+        "batches": 891,
+        "table_plans": {
+          "routing keys": [
+            {
+              "columns": 1,
+              "paper_rows": 16777216,
+              "stages": [
+                {
+                  "stage": "routing",
+                  "repetitions": 11,
+                  "targets": 41,
+                  "batches32": 2,
+                  "batches256": 0,
+                  "up": 608256,
+                  "down": 122880,
+                  "paper_answer_seconds": 54.0
+                }
+              ]
+            }
+          ],
+          "authenticated locator records": [
+            {
+              "columns": 6,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated boundaries",
+                  "repetitions": 1,
+                  "targets": 492,
+                  "batches32": 0,
+                  "batches256": 2,
+                  "up": 1257472,
+                  "down": 565248,
+                  "paper_answer_seconds": 316.8
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 492,
+                  "batches32": 0,
+                  "batches256": 2,
+                  "up": 1257472,
+                  "down": 565248,
+                  "paper_answer_seconds": 316.8
+                }
+              ]
+            },
+            {
+              "columns": 6,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated boundaries",
+                  "repetitions": 1,
+                  "targets": 492,
+                  "batches32": 0,
+                  "batches256": 2,
+                  "up": 1257472,
+                  "down": 565248,
+                  "paper_answer_seconds": 316.8
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 492,
+                  "batches32": 0,
+                  "batches256": 2,
+                  "up": 1257472,
+                  "down": 565248,
+                  "paper_answer_seconds": 316.8
+                }
+              ]
+            },
+            {
+              "columns": 2,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated boundaries",
+                  "repetitions": 1,
+                  "targets": 164,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 164,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                }
+              ]
+            }
+          ],
+          "transaction bodies and Bitcoin proofs": [
+            {
+              "columns": 16,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "bodies",
+                  "repetitions": 1,
+                  "targets": 256,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                }
+              ]
+            }
+          ]
+        },
+        "paper_answer_seconds_sum": 63082.8,
+        "paper_server_preprocess_seconds_sum": 29511,
+        "raw_striped_database_bytes": 956703965184
+      },
+      "duet": {
+        "tree_plans": {
+          "routing keys": {
+            "tree": {
+              "height": 16,
+              "eviction_interval": 253,
+              "bucket_rows": 340
+            },
+            "capacity": 8290303,
+            "logical_rows": 8064237,
+            "block_bytes_with_id": 80,
+            "access_count": 12177,
+            "read_write_bytes": 145442088,
+            "evictions_clean_start": 27,
+            "evictions_amortized": "1107/23",
+            "pure_client_bytes_per_eviction": 3035568,
+            "split_online_client_bytes_per_eviction": 293808,
+            "split_offline_client_bytes_per_eviction": 1198540832,
+            "peer_bytes_per_eviction": 1958400,
+            "setup_upload_all_trees": 231020502624,
+            "position_map_per_epoch": 397934592,
+            "client_metadata_per_epoch": 356513120
+          },
+          "authenticated locator records": {
+            "tree": {
+              "height": 17,
+              "eviction_interval": 315,
+              "bucket_rows": 390
+            },
+            "capacity": 20643839,
+            "logical_rows": 20631552,
+            "block_bytes_with_id": 912,
+            "access_count": 4428,
+            "read_write_bytes": 78605856,
+            "evictions_clean_start": 0,
+            "evictions_amortized": "492/35",
+            "pure_client_bytes_per_eviction": 40666128,
+            "split_online_client_bytes_per_eviction": 355728,
+            "split_offline_client_bytes_per_eviction": 1757059232,
+            "peer_bytes_per_eviction": 27031680,
+            "setup_upload_all_trees": 5123238907104,
+            "position_map_per_epoch": 990904320,
+            "client_metadata_per_epoch": 817886160
+          },
+          "transaction bodies and Bitcoin proofs": {
+            "tree": {
+              "height": 16,
+              "eviction_interval": 253,
+              "bucket_rows": 340
+            },
+            "capacity": 8290303,
+            "logical_rows": 8257537,
+            "block_bytes_with_id": 1040,
+            "access_count": 432,
+            "read_write_bytes": 6818688,
+            "evictions_clean_start": 0,
+            "evictions_amortized": "432/253",
+            "pure_client_bytes_per_eviction": 38286768,
+            "split_online_client_bytes_per_eviction": 293808,
+            "split_offline_client_bytes_per_eviction": 1198540832,
+            "peer_bytes_per_eviction": 25459200,
+            "setup_upload_all_trees": 2541225520224,
+            "position_map_per_epoch": 397934592,
+            "client_metadata_per_epoch": 356513120
+          }
+        },
+        "transfer": {
+          "clean": {
+            "pure": 312826968,
+            "split_online": 238799448,
+            "split_offline": 32360602464,
+            "peer": 52876800
+          },
+          "amortized": {
+            "pure": 1013994445,
+            "split_online": 250509938,
+            "split_offline": 84432044295,
+            "peer": 517718666
+          }
+        },
+        "setup_upload": 7895484929952,
+        "position_map_bytes_all_epochs": 48242884608
+      },
+      "skrrt_client_bytes": 492173280,
+      "duet_pure_amortized_client_bytes": 1018346413
+    },
+    {
+      "directory": "boundaries",
+      "page_slots": 11,
+      "skrrt": {
+        "upload": 723879936,
+        "download": 280682496,
+        "batches": 1458,
+        "table_plans": {
+          "routing keys": [
+            {
+              "columns": 1,
+              "paper_rows": 16777216,
+              "stages": [
+                {
+                  "stage": "routing",
+                  "repetitions": 11,
+                  "targets": 41,
+                  "batches32": 2,
+                  "batches256": 0,
+                  "up": 608256,
+                  "down": 122880,
+                  "paper_answer_seconds": 54.0
+                }
+              ]
+            }
+          ],
+          "authenticated locator records": [
+            {
+              "columns": 6,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated boundaries",
+                  "repetitions": 1,
+                  "targets": 492,
+                  "batches32": 0,
+                  "batches256": 2,
+                  "up": 1257472,
+                  "down": 565248,
+                  "paper_answer_seconds": 316.8
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 2706,
+                  "batches32": 0,
+                  "batches256": 11,
+                  "up": 6916096,
+                  "down": 3108864,
+                  "paper_answer_seconds": 1742.4
+                }
+              ]
+            },
+            {
+              "columns": 6,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated boundaries",
+                  "repetitions": 1,
+                  "targets": 492,
+                  "batches32": 0,
+                  "batches256": 2,
+                  "up": 1257472,
+                  "down": 565248,
+                  "paper_answer_seconds": 316.8
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 2706,
+                  "batches32": 0,
+                  "batches256": 11,
+                  "up": 6916096,
+                  "down": 3108864,
+                  "paper_answer_seconds": 1742.4
+                }
+              ]
+            },
+            {
+              "columns": 2,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "authenticated boundaries",
+                  "repetitions": 1,
+                  "targets": 164,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                },
+                {
+                  "stage": "pages",
+                  "repetitions": 1,
+                  "targets": 902,
+                  "batches32": 0,
+                  "batches256": 4,
+                  "up": 2514944,
+                  "down": 1130496,
+                  "paper_answer_seconds": 633.6
+                }
+              ]
+            }
+          ],
+          "transaction bodies and Bitcoin proofs": [
+            {
+              "columns": 16,
+              "paper_rows": 134217728,
+              "stages": [
+                {
+                  "stage": "bodies",
+                  "repetitions": 1,
+                  "targets": 256,
+                  "batches32": 0,
+                  "batches256": 1,
+                  "up": 628736,
+                  "down": 282624,
+                  "paper_answer_seconds": 158.4
+                }
+              ]
+            }
+          ]
+        },
+        "paper_answer_seconds_sum": 152895.6,
+        "paper_server_preprocess_seconds_sum": 29511,
+        "raw_striped_database_bytes": 956703965184
+      },
+      "duet": {
+        "tree_plans": {
+          "routing keys": {
+            "tree": {
+              "height": 16,
+              "eviction_interval": 253,
+              "bucket_rows": 340
+            },
+            "capacity": 8290303,
+            "logical_rows": 8064237,
+            "block_bytes_with_id": 80,
+            "access_count": 12177,
+            "read_write_bytes": 145442088,
+            "evictions_clean_start": 27,
+            "evictions_amortized": "1107/23",
+            "pure_client_bytes_per_eviction": 3035568,
+            "split_online_client_bytes_per_eviction": 293808,
+            "split_offline_client_bytes_per_eviction": 1198540832,
+            "peer_bytes_per_eviction": 1958400,
+            "setup_upload_all_trees": 231020502624,
+            "position_map_per_epoch": 397934592,
+            "client_metadata_per_epoch": 356513120
+          },
+          "authenticated locator records": {
+            "tree": {
+              "height": 17,
+              "eviction_interval": 315,
+              "bucket_rows": 390
+            },
+            "capacity": 20643839,
+            "logical_rows": 20631552,
+            "block_bytes_with_id": 912,
+            "access_count": 14391,
+            "read_write_bytes": 255469032,
+            "evictions_clean_start": 27,
+            "evictions_amortized": "1599/35",
+            "pure_client_bytes_per_eviction": 40666128,
+            "split_online_client_bytes_per_eviction": 355728,
+            "split_offline_client_bytes_per_eviction": 1757059232,
+            "peer_bytes_per_eviction": 27031680,
+            "setup_upload_all_trees": 5123238907104,
+            "position_map_per_epoch": 990904320,
+            "client_metadata_per_epoch": 817886160
+          },
+          "transaction bodies and Bitcoin proofs": {
+            "tree": {
+              "height": 16,
+              "eviction_interval": 253,
+              "bucket_rows": 340
+            },
+            "capacity": 8290303,
+            "logical_rows": 8257537,
+            "block_bytes_with_id": 1040,
+            "access_count": 432,
+            "read_write_bytes": 6818688,
+            "evictions_clean_start": 0,
+            "evictions_amortized": "432/253",
+            "pure_client_bytes_per_eviction": 38286768,
+            "split_online_client_bytes_per_eviction": 293808,
+            "split_offline_client_bytes_per_eviction": 1198540832,
+            "peer_bytes_per_eviction": 25459200,
+            "setup_upload_all_trees": 2541225520224,
+            "position_map_per_epoch": 397934592,
+            "client_metadata_per_epoch": 356513120
+          }
+        },
+        "transfer": {
+          "clean": {
+            "pure": 1587675600,
+            "split_online": 425267280,
+            "split_offline": 79801201728,
+            "peer": 782732160
+          },
+          "amortized": {
+            "pure": 2477069155,
+            "split_online": 438624283,
+            "split_offline": 140005317719,
+            "peer": 1372692088
+          }
+        },
+        "setup_upload": 7895484929952,
+        "position_map_bytes_all_epochs": 48242884608
+      },
+      "skrrt_client_bytes": 1008914400,
+      "duet_pure_amortized_client_bytes": 2481421123
+    }
+  ]
+}

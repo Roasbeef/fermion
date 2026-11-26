@@ -56,6 +56,8 @@ M1 has a pinned real mainnet replay and a private lookup through the resulting a
 
 The wallet-scale study prices fixed page budgets, public routing, all-shard cover and clear body retrieval using mainnet-calibrated inputs. M3 still needs an equal-disclosure comparison with a physical archive, privately retrieved bodies and heavy-script overflow. For P2P validation, compare real mainnet refinement bytes against the staged and range projections on the same matched heights. [Wallet study](../simulations/walletscale/) · [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Peer validation #13](https://github.com/Roasbeef/fermion/issues/13)
 
+For private bodies, the compact DuetORAM fixture now retrieves complete verified transaction evidence. SkrrtPIR has a reproducible byte projection on the same padded schedule. An unsharded, independently verifiable real-block restore and a native single-server batch execution remain open. [Matched experiment](../experiments/privatecompare/) · [Bodies #8](https://github.com/Roasbeef/fermion/issues/8)
+
 ## Acceptance status
 
 The pinned locator reference, real-block extraction, matched backend comparison and replica admission have met the first two milestone gates. The remaining issues have runnable experiments and explicit next gates in the [current handoff](next.md). Closing later milestones requires live wallet integration, the stated proof and corpus assumptions, and representative measurements on the target hardware. [GitHub milestones](https://github.com/Roasbeef/fermion/milestones) · [Decision and experiment register](../wiki/experiments.md)

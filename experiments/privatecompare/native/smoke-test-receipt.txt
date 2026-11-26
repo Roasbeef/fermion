@@ -1,0 +1,75 @@
+Matching prefix (bytes): 16 / 64
+
+on-1024
+run-1795689756341888121
+Completed accesses: 67 (unique 67)
+Completed evictions: 1
+Client abort: True
+Client setup on disk: n=1 min=163.700 ms median=163.700 ms max=163.700 ms
+Setup tree sent to servers: n=1 min=234.047 ms median=234.047 ms max=234.047 ms
+PIR query build through shares received: n=67 min=1.519 ms median=2.342 ms max=10.299 ms
+Client pure-online eviction: n=1 min=194.596 ms median=194.596 ms max=194.596 ms
+Server eviction handler (both servers pooled): n=2 min=169.730 ms median=171.159 ms max=172.589 ms
+Client block reconstruction: n=68 min=0.011 ms median=0.013 ms max=0.178 ms
+
+on-2048
+run-1795689756333109208
+Completed accesses: 67 (unique 67)
+Completed evictions: 1
+Client abort: True
+Client setup on disk: n=1 min=391.149 ms median=391.149 ms max=391.149 ms
+Setup tree sent to servers: n=1 min=314.675 ms median=314.675 ms max=314.675 ms
+PIR query build through shares received: n=67 min=1.939 ms median=2.561 ms max=13.355 ms
+Client pure-online eviction: n=1 min=397.907 ms median=397.907 ms max=397.907 ms
+Server eviction handler (both servers pooled): n=2 min=376.642 ms median=376.654 ms max=376.665 ms
+Client block reconstruction: n=68 min=0.013 ms median=0.015 ms max=0.044 ms
+
+on-1024-compat
+run-1795689812687491101
+Completed accesses: 129 (unique 127)
+Completed evictions: 2
+Client abort: False
+Client setup on disk: n=1 min=186.052 ms median=186.052 ms max=186.052 ms
+Setup tree sent to servers: n=1 min=217.946 ms median=217.946 ms max=217.946 ms
+PIR query build through shares received: n=129 min=1.492 ms median=2.619 ms max=19.127 ms
+Client pure-online eviction: n=2 min=278.331 ms median=290.158 ms max=301.985 ms
+Server eviction handler (both servers pooled): n=4 min=269.644 ms median=280.513 ms max=292.096 ms
+Client block reconstruction: n=129 min=0.010 ms median=0.015 ms max=1.426 ms
+
+on-2048-compat
+run-1795689812390005031
+Completed accesses: 129 (unique 127)
+Completed evictions: 2
+Client abort: False
+Client setup on disk: n=1 min=302.279 ms median=302.279 ms max=302.279 ms
+Setup tree sent to servers: n=1 min=258.451 ms median=258.451 ms max=258.451 ms
+PIR query build through shares received: n=129 min=2.103 ms median=3.070 ms max=18.240 ms
+Client pure-online eviction: n=2 min=204.499 ms median=262.204 ms max=319.908 ms
+Server eviction handler (both servers pooled): n=4 min=181.682 ms median=214.544 ms max=246.237 ms
+Client block reconstruction: n=129 min=0.013 ms median=0.019 ms max=0.540 ms
+
+on-896
+run-1795689869455114767
+Completed accesses: 129 (unique 127)
+Completed evictions: 2
+Client abort: False
+Client setup on disk: n=1 min=149.235 ms median=149.235 ms max=149.235 ms
+Setup tree sent to servers: n=1 min=265.855 ms median=265.855 ms max=265.855 ms
+PIR query build through shares received: n=129 min=1.313 ms median=1.941 ms max=12.299 ms
+Client pure-online eviction: n=2 min=178.548 ms median=230.713 ms max=282.877 ms
+Server eviction handler (both servers pooled): n=4 min=168.022 ms median=220.689 ms max=272.843 ms
+Client block reconstruction: n=129 min=0.009 ms median=0.012 ms max=0.711 ms
+
+off-small-compat
+run-1795689812740881834
+Completed accesses: 19 (unique 18)
+Completed evictions: 1
+Client abort: False
+Client setup on disk: n=1 min=4.894 ms median=4.894 ms max=4.894 ms
+Setup tree sent to servers: n=1 min=16.111 ms median=16.111 ms max=16.111 ms
+PIR query build through shares received: n=19 min=1.147 ms median=1.478 ms max=2.011 ms
+Client matrix generation: n=1 min=3.408 ms median=3.408 ms max=3.408 ms
+Client matrix transmit and ACK: n=1 min=18.773 ms median=18.773 ms max=18.773 ms
+Client online eviction: n=1 min=234.690 ms median=234.690 ms max=234.690 ms
+Server eviction handler (both servers pooled): n=2 min=224.458 ms median=224.472 ms max=224.486 ms
+Client block reconstruction: n=19 min=0.008 ms median=0.011 ms max=0.035 ms

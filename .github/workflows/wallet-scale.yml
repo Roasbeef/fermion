@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'simulations/walletscale/**'
+      - 'experiments/privatecompare/**'
       - 'raw/wallet-fixtures.json'
       - 'experiments/ypir/wallet-receipt.json'
       - '.github/workflows/wallet-scale.yml'
@@ -12,6 +13,7 @@ on:
     branches: [main]
     paths:
       - 'simulations/walletscale/**'
+      - 'experiments/privatecompare/**'
       - 'raw/wallet-fixtures.json'
       - 'experiments/ypir/wallet-receipt.json'
       - '.github/workflows/wallet-scale.yml'
@@ -49,3 +51,9 @@ jobs:
           cmp "$output/era_thresholds.csv" "$dir/era_thresholds.csv"
           cmp "$output/history.csv" "$dir/history.csv"
           cmp "$output/skew.csv" "$dir/skew.csv"
+
+      - name: Verify private restore schedules, body proofs and backend cost tables
+        run: |
+          python -B -m unittest experiments.privatecompare.test_compare experiments.privatecompare.test_directory_fixture experiments.privatecompare.test_body_fixture
+          python -B -m experiments.privatecompare.body_fixture | cmp - experiments/privatecompare/body-oracle.json
+          python -B -m experiments.privatecompare.directory_fixture | cmp - experiments/privatecompare/directory-oracle.json
