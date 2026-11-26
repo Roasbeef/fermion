@@ -1,0 +1,791 @@
+{
+  "UpstreamRevision": "a73e550a469605c2fa23945a4d96c20fb2f4a839",
+  "CargoLockSHA256": "e362c29a07605593ff054baf8d04367fd63173a82a6db4c70b6bfabd44e91e35",
+  "RustVersion": [
+    "rustc 1.78.0-nightly (256b6fb19 2024-02-06)",
+    "binary: rustc",
+    "commit-hash: 256b6fb19a2c018eaad4806d2369d1f6a71fc6ec",
+    "commit-date: 2024-02-06",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.78.0-nightly",
+    "LLVM version: 17.0.6"
+  ],
+  "GoVersion": "go version go1.26.10 linux/amd64",
+  "CXXVersion": "c++ (Debian 14.2.0-19) 14.2.0",
+  "Host": {
+    "Kernel": "6.18.57",
+    "Architecture": "x86_64",
+    "CPU": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "PinnedLogicalCPU": 0,
+    "AVX512Flags": [
+      "avx512_bf16",
+      "avx512_bitalg",
+      "avx512_fp16",
+      "avx512_vbmi2",
+      "avx512_vnni",
+      "avx512_vpopcntdq",
+      "avx512bw",
+      "avx512cd",
+      "avx512dq",
+      "avx512f",
+      "avx512ifma",
+      "avx512vbmi",
+      "avx512vl"
+    ]
+  },
+  "ConcurrentClients": 1,
+  "WarmupRowsPerBackend": 1,
+  "Fixtures": {
+    "2048": {
+      "BIP157": {
+        "interval_blocks": 64,
+        "start_height": 100,
+        "stop_height": 163,
+        "filter_checkpoint": {
+          "upload_bytes": 57,
+          "download_bytes": 58
+        },
+        "filter_headers": {
+          "upload_bytes": 61,
+          "download_bytes": 2138
+        },
+        "filters": {
+          "upload_bytes": 61,
+          "download_bytes": 6477
+        },
+        "filter_payload_bytes": 2765,
+        "cases": [
+          {
+            "name": "empty-discovery",
+            "watch_count": 5,
+            "true_positive_blocks": 0,
+            "false_positive_blocks": 0,
+            "events": 0,
+            "block_transfers": {
+              "upload_bytes": 0,
+              "download_bytes": 0
+            },
+            "block_payload_bytes": 0,
+            "cold_total": {
+              "upload_bytes": 179,
+              "download_bytes": 8673
+            },
+            "warm_total": {
+              "upload_bytes": 61,
+              "download_bytes": 6477
+            },
+            "body_transactions": 0,
+            "body_transaction_bytes": 0,
+            "body_inclusion_hash_bytes": 0,
+            "clear_body_request_locator_bytes": 0
+          },
+          {
+            "name": "old-reused-script",
+            "watch_count": 1,
+            "true_positive_blocks": 64,
+            "false_positive_blocks": 0,
+            "events": 64,
+            "block_transfers": {
+              "upload_bytes": 3904,
+              "download_bytes": 85568
+            },
+            "block_payload_bytes": 84032,
+            "cold_total": {
+              "upload_bytes": 4083,
+              "download_bytes": 94241
+            },
+            "warm_total": {
+              "upload_bytes": 3965,
+              "download_bytes": 92045
+            },
+            "body_transactions": 64,
+            "body_transaction_bytes": 5248,
+            "body_inclusion_hash_bytes": 8192,
+            "clear_body_request_locator_bytes": 512
+          }
+        ]
+      },
+      "ypir": {
+        "ChildProcess": {
+          "PeakRSSKiB": 572684,
+          "SystemUS": 976359,
+          "UserUS": 10037899
+        },
+        "DirectoryCount": 930,
+        "EncodedDatabaseBytes": 7340032,
+        "EncodedPaddingBytes": 5724352,
+        "ImageSHA256": "459f50d9a6861dd9ca15925e598fd025a7d9fb7965ef8d423f91e18d2ba22abd",
+        "LogicalImageBytes": 1615680,
+        "LogicalRowBytes": 864,
+        "LogicalRows": 1870,
+        "OfflineClientDownloadBytes": 0,
+        "OfflineClientUploadBytes": 0,
+        "PageRounds": 11,
+        "Pin": "6486444d02185522dfafe8c64e7e5ba36081d5467b95026dc20e4cba57e4a491",
+        "Setup": {
+          "Rows": 2048,
+          "RowBytes": 3584,
+          "ResidentCoefficientBytes": 8388608,
+          "LoadUS": 52671,
+          "LoadCPUUS": 51662,
+          "PrecomputeUS": 1621320,
+          "PrecomputeCPUUS": 1621329
+        },
+        "TamperedProofRejected": true,
+        "Workloads": [
+          {
+            "Name": "empty-discovery",
+            "Scripts": 5,
+            "Events": 0,
+            "DirectoryRounds": 50,
+            "PageRounds": 55,
+            "Reads": 105,
+            "Padding": 55,
+            "EndpointQueries": 105,
+            "UploadBytes": 51179520,
+            "DownloadBytes": 1290240,
+            "HeaderBytes": 0,
+            "PaddingUploadBytes": 26808320,
+            "PaddingDownloadBytes": 675840,
+            "ServerScanBytes": 880803840,
+            "QueryUS": 5352272,
+            "ServerUS": 2424997,
+            "ServerCPUUS": 2424727,
+            "DecodeUS": 38069,
+            "WallUS": 7829527,
+            "ServerP50US": 22050,
+            "ServerP95US": 27289,
+            "ServerMaxUS": 30000,
+            "HistoriesSHA256": "9318536c7a8f9758f3329da9580904b7e529bae5172d5307049f3bb2fb782486"
+          },
+          {
+            "Name": "old-reused-script",
+            "Scripts": 1,
+            "Events": 64,
+            "DirectoryRounds": 10,
+            "PageRounds": 11,
+            "Reads": 21,
+            "Padding": 1,
+            "EndpointQueries": 21,
+            "UploadBytes": 10235904,
+            "DownloadBytes": 258048,
+            "HeaderBytes": 0,
+            "PaddingUploadBytes": 487424,
+            "PaddingDownloadBytes": 12288,
+            "ServerScanBytes": 176160768,
+            "QueryUS": 952433,
+            "ServerUS": 469720,
+            "ServerCPUUS": 469521,
+            "DecodeUS": 7526,
+            "WallUS": 1432446,
+            "ServerP50US": 22256,
+            "ServerP95US": 23614,
+            "ServerMaxUS": 23885,
+            "HistoriesSHA256": "811b988cb075abc4f8756f952aaf32cbbb7be7f6470e551d0f538c50c7d5b817"
+          }
+        ]
+      },
+      "xor": {
+        "DirectoryCount": 930,
+        "ImageSHA256": "459f50d9a6861dd9ca15925e598fd025a7d9fb7965ef8d423f91e18d2ba22abd",
+        "LogicalImageBytes": 1615680,
+        "LogicalRowBytes": 864,
+        "LogicalRows": 1870,
+        "OfflineClientDownloadBytes": 0,
+        "OfflineClientUploadBytes": 0,
+        "PageRounds": 11,
+        "Pin": "6486444d02185522dfafe8c64e7e5ba36081d5467b95026dc20e4cba57e4a491",
+        "ResidentReplicaImageBytes": 3231360,
+        "SetupUS": 2245,
+        "TamperedProofRejected": true,
+        "TestProcess": {
+          "PeakRSSKiB": 14464,
+          "SystemUS": 4569,
+          "UserUS": 230716
+        },
+        "Workloads": [
+          {
+            "Name": "empty-discovery",
+            "Scripts": 5,
+            "Events": 0,
+            "DirectoryRounds": 50,
+            "PageRounds": 55,
+            "Reads": 105,
+            "Padding": 55,
+            "EndpointQueries": 210,
+            "UploadBytes": 67830,
+            "DownloadBytes": 200130,
+            "HeaderBytes": 37380,
+            "PaddingUploadBytes": 35530,
+            "PaddingDownloadBytes": 104830,
+            "ServerScanBytes": 339292800,
+            "QueryUS": 0,
+            "ServerUS": 191248,
+            "ServerCPUUS": 0,
+            "DecodeUS": 0,
+            "WallUS": 199966,
+            "ServerP50US": 1214,
+            "ServerP95US": 3004,
+            "ServerMaxUS": 33047,
+            "HistoriesSHA256": "9318536c7a8f9758f3329da9580904b7e529bae5172d5307049f3bb2fb782486"
+          },
+          {
+            "Name": "old-reused-script",
+            "Scripts": 1,
+            "Events": 64,
+            "DirectoryRounds": 10,
+            "PageRounds": 11,
+            "Reads": 21,
+            "Padding": 1,
+            "EndpointQueries": 42,
+            "UploadBytes": 13566,
+            "DownloadBytes": 40026,
+            "HeaderBytes": 7476,
+            "PaddingUploadBytes": 646,
+            "PaddingDownloadBytes": 1906,
+            "ServerScanBytes": 67858560,
+            "QueryUS": 0,
+            "ServerUS": 24604,
+            "ServerCPUUS": 0,
+            "DecodeUS": 0,
+            "WallUS": 25030,
+            "ServerP50US": 1166,
+            "ServerP95US": 1231,
+            "ServerMaxUS": 1281,
+            "HistoriesSHA256": "811b988cb075abc4f8756f952aaf32cbbb7be7f6470e551d0f538c50c7d5b817"
+          }
+        ]
+      }
+    },
+    "4096": {
+      "BIP157": {
+        "interval_blocks": 64,
+        "start_height": 100,
+        "stop_height": 163,
+        "filter_checkpoint": {
+          "upload_bytes": 57,
+          "download_bytes": 58
+        },
+        "filter_headers": {
+          "upload_bytes": 61,
+          "download_bytes": 2138
+        },
+        "filters": {
+          "upload_bytes": 61,
+          "download_bytes": 9177
+        },
+        "filter_payload_bytes": 5465,
+        "cases": [
+          {
+            "name": "empty-discovery",
+            "watch_count": 5,
+            "true_positive_blocks": 0,
+            "false_positive_blocks": 0,
+            "events": 0,
+            "block_transfers": {
+              "upload_bytes": 0,
+              "download_bytes": 0
+            },
+            "block_payload_bytes": 0,
+            "cold_total": {
+              "upload_bytes": 179,
+              "download_bytes": 11373
+            },
+            "warm_total": {
+              "upload_bytes": 61,
+              "download_bytes": 9177
+            },
+            "body_transactions": 0,
+            "body_transaction_bytes": 0,
+            "body_inclusion_hash_bytes": 0,
+            "clear_body_request_locator_bytes": 0
+          },
+          {
+            "name": "old-reused-script",
+            "watch_count": 1,
+            "true_positive_blocks": 64,
+            "false_positive_blocks": 0,
+            "events": 64,
+            "block_transfers": {
+              "upload_bytes": 3904,
+              "download_bytes": 169536
+            },
+            "block_payload_bytes": 168000,
+            "cold_total": {
+              "upload_bytes": 4083,
+              "download_bytes": 180909
+            },
+            "warm_total": {
+              "upload_bytes": 3965,
+              "download_bytes": 178713
+            },
+            "body_transactions": 64,
+            "body_transaction_bytes": 5248,
+            "body_inclusion_hash_bytes": 10240,
+            "clear_body_request_locator_bytes": 512
+          }
+        ]
+      },
+      "ypir": {
+        "ChildProcess": {
+          "PeakRSSKiB": 580952,
+          "SystemUS": 538020,
+          "UserUS": 10323471
+        },
+        "DirectoryCount": 1954,
+        "EncodedDatabaseBytes": 14680064,
+        "EncodedPaddingBytes": 11169536,
+        "ImageSHA256": "00d50a2c04c2aa2fa577d92b9f8913c2f76f7a7a7b7ba8b9938ba27e523f3459",
+        "LogicalImageBytes": 3510528,
+        "LogicalRowBytes": 896,
+        "LogicalRows": 3918,
+        "OfflineClientDownloadBytes": 0,
+        "OfflineClientUploadBytes": 0,
+        "PageRounds": 11,
+        "Pin": "385eac88c2060c5ef9c95769c81047d52c440e417676a9966858cf893469dd32",
+        "Setup": {
+          "Rows": 4096,
+          "RowBytes": 3584,
+          "ResidentCoefficientBytes": 16777216,
+          "LoadUS": 116059,
+          "LoadCPUUS": 115785,
+          "PrecomputeUS": 1179766,
+          "PrecomputeCPUUS": 1179711
+        },
+        "TamperedProofRejected": true,
+        "Workloads": [
+          {
+            "Name": "empty-discovery",
+            "Scripts": 5,
+            "Events": 0,
+            "DirectoryRounds": 55,
+            "PageRounds": 55,
+            "Reads": 110,
+            "Padding": 56,
+            "EndpointQueries": 110,
+            "UploadBytes": 55193600,
+            "DownloadBytes": 1351680,
+            "HeaderBytes": 0,
+            "PaddingUploadBytes": 28098560,
+            "PaddingDownloadBytes": 688128,
+            "ServerScanBytes": 1845493760,
+            "QueryUS": 5111728,
+            "ServerUS": 2799973,
+            "ServerCPUUS": 2800193,
+            "DecodeUS": 37959,
+            "WallUS": 7967515,
+            "ServerP50US": 23771,
+            "ServerP95US": 31543,
+            "ServerMaxUS": 83853,
+            "HistoriesSHA256": "9318536c7a8f9758f3329da9580904b7e529bae5172d5307049f3bb2fb782486"
+          },
+          {
+            "Name": "old-reused-script",
+            "Scripts": 1,
+            "Events": 64,
+            "DirectoryRounds": 11,
+            "PageRounds": 11,
+            "Reads": 22,
+            "Padding": 0,
+            "EndpointQueries": 22,
+            "UploadBytes": 11038720,
+            "DownloadBytes": 270336,
+            "HeaderBytes": 0,
+            "PaddingUploadBytes": 0,
+            "PaddingDownloadBytes": 0,
+            "ServerScanBytes": 369098752,
+            "QueryUS": 1009771,
+            "ServerUS": 497403,
+            "ServerCPUUS": 497433,
+            "DecodeUS": 7247,
+            "WallUS": 1517669,
+            "ServerP50US": 22229,
+            "ServerP95US": 23854,
+            "ServerMaxUS": 26116,
+            "HistoriesSHA256": "b792da37c8c89d4548a159dfa61d90f486be759431c764a435a65c809764cde2"
+          }
+        ]
+      },
+      "xor": {
+        "DirectoryCount": 1954,
+        "ImageSHA256": "00d50a2c04c2aa2fa577d92b9f8913c2f76f7a7a7b7ba8b9938ba27e523f3459",
+        "LogicalImageBytes": 3510528,
+        "LogicalRowBytes": 896,
+        "LogicalRows": 3918,
+        "OfflineClientDownloadBytes": 0,
+        "OfflineClientUploadBytes": 0,
+        "PageRounds": 11,
+        "Pin": "385eac88c2060c5ef9c95769c81047d52c440e417676a9966858cf893469dd32",
+        "ResidentReplicaImageBytes": 7021056,
+        "SetupUS": 3152,
+        "TamperedProofRejected": true,
+        "TestProcess": {
+          "PeakRSSKiB": 20592,
+          "SystemUS": 11952,
+          "UserUS": 348489
+        },
+        "Workloads": [
+          {
+            "Name": "empty-discovery",
+            "Scripts": 5,
+            "Events": 0,
+            "DirectoryRounds": 55,
+            "PageRounds": 55,
+            "Reads": 110,
+            "Padding": 56,
+            "EndpointQueries": 220,
+            "UploadBytes": 127380,
+            "DownloadBytes": 216700,
+            "HeaderBytes": 39160,
+            "PaddingUploadBytes": 64848,
+            "PaddingDownloadBytes": 110320,
+            "ServerScanBytes": 772316160,
+            "QueryUS": 0,
+            "ServerUS": 282595,
+            "ServerCPUUS": 0,
+            "DecodeUS": 0,
+            "WallUS": 283936,
+            "ServerP50US": 2501,
+            "ServerP95US": 2877,
+            "ServerMaxUS": 3840,
+            "HistoriesSHA256": "9318536c7a8f9758f3329da9580904b7e529bae5172d5307049f3bb2fb782486"
+          },
+          {
+            "Name": "old-reused-script",
+            "Scripts": 1,
+            "Events": 64,
+            "DirectoryRounds": 11,
+            "PageRounds": 11,
+            "Reads": 22,
+            "Padding": 0,
+            "EndpointQueries": 44,
+            "UploadBytes": 25476,
+            "DownloadBytes": 43340,
+            "HeaderBytes": 7832,
+            "PaddingUploadBytes": 0,
+            "PaddingDownloadBytes": 0,
+            "ServerScanBytes": 154463232,
+            "QueryUS": 0,
+            "ServerUS": 58603,
+            "ServerCPUUS": 0,
+            "DecodeUS": 0,
+            "WallUS": 58946,
+            "ServerP50US": 2531,
+            "ServerP95US": 3122,
+            "ServerMaxUS": 3863,
+            "HistoriesSHA256": "b792da37c8c89d4548a159dfa61d90f486be759431c764a435a65c809764cde2"
+          }
+        ]
+      }
+    },
+    "replacement-2048": {
+      "BIP157": {
+        "interval_blocks": 64,
+        "start_height": 100,
+        "stop_height": 163,
+        "filter_checkpoint": {
+          "upload_bytes": 57,
+          "download_bytes": 58
+        },
+        "filter_headers": {
+          "upload_bytes": 61,
+          "download_bytes": 2138
+        },
+        "filters": {
+          "upload_bytes": 61,
+          "download_bytes": 6474
+        },
+        "filter_payload_bytes": 2762,
+        "cases": [
+          {
+            "name": "empty-discovery",
+            "watch_count": 5,
+            "true_positive_blocks": 0,
+            "false_positive_blocks": 0,
+            "events": 0,
+            "block_transfers": {
+              "upload_bytes": 0,
+              "download_bytes": 0
+            },
+            "block_payload_bytes": 0,
+            "cold_total": {
+              "upload_bytes": 179,
+              "download_bytes": 8670
+            },
+            "warm_total": {
+              "upload_bytes": 61,
+              "download_bytes": 6474
+            },
+            "body_transactions": 0,
+            "body_transaction_bytes": 0,
+            "body_inclusion_hash_bytes": 0,
+            "clear_body_request_locator_bytes": 0
+          },
+          {
+            "name": "old-reused-script",
+            "watch_count": 1,
+            "true_positive_blocks": 64,
+            "false_positive_blocks": 0,
+            "events": 64,
+            "block_transfers": {
+              "upload_bytes": 3904,
+              "download_bytes": 85568
+            },
+            "block_payload_bytes": 84032,
+            "cold_total": {
+              "upload_bytes": 4083,
+              "download_bytes": 94238
+            },
+            "warm_total": {
+              "upload_bytes": 3965,
+              "download_bytes": 92042
+            },
+            "body_transactions": 64,
+            "body_transaction_bytes": 5248,
+            "body_inclusion_hash_bytes": 8192,
+            "clear_body_request_locator_bytes": 512
+          }
+        ]
+      },
+      "ypir": {
+        "ChildProcess": {
+          "PeakRSSKiB": 572804,
+          "SystemUS": 485720,
+          "UserUS": 9587154
+        },
+        "DirectoryCount": 930,
+        "EncodedDatabaseBytes": 7340032,
+        "EncodedPaddingBytes": 5724352,
+        "ImageSHA256": "4a18f9eec9045d1f66166ba17d869d73489712bcfca659a7074c4ae1f29d5aa2",
+        "LogicalImageBytes": 1615680,
+        "LogicalRowBytes": 864,
+        "LogicalRows": 1870,
+        "OfflineClientDownloadBytes": 0,
+        "OfflineClientUploadBytes": 0,
+        "PageRounds": 11,
+        "Pin": "14f6e1f7cb698a92a24ed74921cd9ccb5aa05734e1be1d4679e407b7c204b20b",
+        "Setup": {
+          "Rows": 2048,
+          "RowBytes": 3584,
+          "ResidentCoefficientBytes": 8388608,
+          "LoadUS": 50930,
+          "LoadCPUUS": 50894,
+          "PrecomputeUS": 1201296,
+          "PrecomputeCPUUS": 1201300
+        },
+        "TamperedProofRejected": true,
+        "Workloads": [
+          {
+            "Name": "empty-discovery",
+            "Scripts": 5,
+            "Events": 0,
+            "DirectoryRounds": 50,
+            "PageRounds": 55,
+            "Reads": 105,
+            "Padding": 55,
+            "EndpointQueries": 105,
+            "UploadBytes": 51179520,
+            "DownloadBytes": 1290240,
+            "HeaderBytes": 0,
+            "PaddingUploadBytes": 26808320,
+            "PaddingDownloadBytes": 675840,
+            "ServerScanBytes": 880803840,
+            "QueryUS": 4908443,
+            "ServerUS": 2376274,
+            "ServerCPUUS": 2375957,
+            "DecodeUS": 35221,
+            "WallUS": 7334449,
+            "ServerP50US": 21977,
+            "ServerP95US": 26408,
+            "ServerMaxUS": 49642,
+            "HistoriesSHA256": "9318536c7a8f9758f3329da9580904b7e529bae5172d5307049f3bb2fb782486"
+          },
+          {
+            "Name": "old-reused-script",
+            "Scripts": 1,
+            "Events": 64,
+            "DirectoryRounds": 10,
+            "PageRounds": 11,
+            "Reads": 21,
+            "Padding": 1,
+            "EndpointQueries": 21,
+            "UploadBytes": 10235904,
+            "DownloadBytes": 258048,
+            "HeaderBytes": 0,
+            "PaddingUploadBytes": 487424,
+            "PaddingDownloadBytes": 12288,
+            "ServerScanBytes": 176160768,
+            "QueryUS": 944206,
+            "ServerUS": 447940,
+            "ServerCPUUS": 447971,
+            "DecodeUS": 6699,
+            "WallUS": 1401827,
+            "ServerP50US": 21339,
+            "ServerP95US": 22434,
+            "ServerMaxUS": 23390,
+            "HistoriesSHA256": "811b988cb075abc4f8756f952aaf32cbbb7be7f6470e551d0f538c50c7d5b817"
+          }
+        ]
+      },
+      "xor": {
+        "DirectoryCount": 930,
+        "ImageSHA256": "4a18f9eec9045d1f66166ba17d869d73489712bcfca659a7074c4ae1f29d5aa2",
+        "LogicalImageBytes": 1615680,
+        "LogicalRowBytes": 864,
+        "LogicalRows": 1870,
+        "OfflineClientDownloadBytes": 0,
+        "OfflineClientUploadBytes": 0,
+        "PageRounds": 11,
+        "Pin": "14f6e1f7cb698a92a24ed74921cd9ccb5aa05734e1be1d4679e407b7c204b20b",
+        "ResidentReplicaImageBytes": 3231360,
+        "SetupUS": 1874,
+        "TamperedProofRejected": true,
+        "TestProcess": {
+          "PeakRSSKiB": 16516,
+          "SystemUS": 4083,
+          "UserUS": 156231
+        },
+        "Workloads": [
+          {
+            "Name": "empty-discovery",
+            "Scripts": 5,
+            "Events": 0,
+            "DirectoryRounds": 50,
+            "PageRounds": 55,
+            "Reads": 105,
+            "Padding": 55,
+            "EndpointQueries": 210,
+            "UploadBytes": 67830,
+            "DownloadBytes": 200130,
+            "HeaderBytes": 37380,
+            "PaddingUploadBytes": 35530,
+            "PaddingDownloadBytes": 104830,
+            "ServerScanBytes": 339292800,
+            "QueryUS": 0,
+            "ServerUS": 124365,
+            "ServerCPUUS": 0,
+            "DecodeUS": 0,
+            "WallUS": 125300,
+            "ServerP50US": 1158,
+            "ServerP95US": 1416,
+            "ServerMaxUS": 1491,
+            "HistoriesSHA256": "9318536c7a8f9758f3329da9580904b7e529bae5172d5307049f3bb2fb782486"
+          },
+          {
+            "Name": "old-reused-script",
+            "Scripts": 1,
+            "Events": 64,
+            "DirectoryRounds": 10,
+            "PageRounds": 11,
+            "Reads": 21,
+            "Padding": 1,
+            "EndpointQueries": 42,
+            "UploadBytes": 13566,
+            "DownloadBytes": 40026,
+            "HeaderBytes": 7476,
+            "PaddingUploadBytes": 646,
+            "PaddingDownloadBytes": 1906,
+            "ServerScanBytes": 67858560,
+            "QueryUS": 0,
+            "ServerUS": 25043,
+            "ServerCPUUS": 0,
+            "DecodeUS": 0,
+            "WallUS": 25268,
+            "ServerP50US": 1155,
+            "ServerP95US": 1323,
+            "ServerMaxUS": 1404,
+            "HistoriesSHA256": "811b988cb075abc4f8756f952aaf32cbbb7be7f6470e551d0f538c50c7d5b817"
+          }
+        ]
+      }
+    }
+  },
+  "LargerStockRecords": [
+    {
+      "Arguments": [
+        "--is-simplepir",
+        "2048",
+        "65536",
+        "1",
+        "3"
+      ],
+      "RequestedRowBytes": 8192,
+      "PhysicalRowBytes": 10752,
+      "EncodedDatabaseBytes": 22020096,
+      "DatabaseConstructionUS": 135170,
+      "ExitStatus": 0,
+      "TimedOut": false,
+      "WallSeconds": 6.179579,
+      "PeakRSSKiB": 2299216,
+      "UserSeconds": 3.1198069999999998,
+      "SystemSeconds": 3.053722,
+      "UpstreamReport": {
+        "offline": {
+          "uploadBytes": 0,
+          "downloadBytes": 0,
+          "serverTimeMs": 3326,
+          "clientTimeMs": 0,
+          "simplepirPrepTimeMs": 544,
+          "simplepirHintBytes": 0,
+          "doublepirHintBytes": 0
+        },
+        "online": {
+          "uploadBytes": 487424,
+          "downloadBytes": 36864,
+          "simplepirQueryBytes": 0,
+          "doublepirQueryBytes": 0,
+          "simplepirRespBytes": 0,
+          "doublepirRespBytes": 0,
+          "serverTimeMs": 97,
+          "clientQueryGenTimeMs": 46,
+          "clientDecodeTimeMs": 0,
+          "firstPassTimeMs": 3,
+          "secondPassTimeMs": 0,
+          "ringPackingTimeMs": 90,
+          "sqrtNBytes": 0,
+          "allServerTimesMs": [
+            95,
+            98,
+            99
+          ],
+          "stdDevServerTimeMs": 1.699673171197595
+        }
+      },
+      "LastDebugLines": [
+        "                98,",
+        "                99,",
+        "            ],",
+        "            std_dev_server_time_ms: 1.699673171197595,",
+        "        },",
+        "    }"
+      ]
+    },
+    {
+      "Arguments": [
+        "--is-simplepir",
+        "2048",
+        "524288",
+        "1",
+        "3"
+      ],
+      "RequestedRowBytes": 65536,
+      "PhysicalRowBytes": 68096,
+      "EncodedDatabaseBytes": 139460608,
+      "DatabaseConstructionUS": 1292551,
+      "ExitStatus": -9,
+      "TimedOut": false,
+      "WallSeconds": 7.005353,
+      "PeakRSSKiB": 2765452,
+      "UserSeconds": 4.430362,
+      "SystemSeconds": 2.501914,
+      "UpstreamReport": null,
+      "LastDebugLines": [
+        "[2026-11-26T04:16:11Z DEBUG ypir::params] db_rows: 2048, db_cols: 19",
+        "[2026-11-26T04:16:11Z DEBUG ypir::params] chose nu_1: 0",
+        "[2026-11-26T04:16:12Z DEBUG ypir::scheme] Created server in 1292551 us",
+        "[2026-11-26T04:16:12Z DEBUG ypir::scheme] Database of 139460608 bytes",
+        "[2026-11-26T04:16:16Z DEBUG ypir::server] transpose in 554322 us"
+      ]
+    }
+  ]
+}

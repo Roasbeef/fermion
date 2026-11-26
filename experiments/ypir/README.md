@@ -111,3 +111,156 @@ and lists about 2.2 MB upload, 444 KB download and 5.24 seconds server time
 for its 32 GB case with 64 KB records. The numbers describe that setup.
 [Menon and Wu, USENIX Security 2024, §§4.4, 4.6](https://www.usenix.org/system/files/usenixsecurity24-menon.pdf) ·
 [Artifact version at the source pin](https://github.com/menonsamir/ypir/tree/a73e550a469605c2fa23945a4d96c20fb2f4a839)
+
+## Wallet workloads and backend decision
+
+The wallet benchmark replays five absent discovery scripts and one old reused
+script against each deterministic 64-block fixture. The reused script has 64
+ordered receive and spend events across 11 authenticated event pages. The
+fixture generator obtains the BIP157/BIP158 result by matching serialized
+filters and replaying the hits, with a full block scan as the event oracle.
+Both PIR backends recover the same ordered events or verified absences under
+the fixture's separately exported manifest pin. The Go client runs the same
+binary search, absence proof checks, page verification and fixed budgets with
+either backend. Each run recovers a known-answer directory row and rejects a
+mutated Merkle proof before measuring the workloads.
+[Fixture and BIP157 accounting](../comparison/README.md)
+
+```sh
+# Use the same prerequisites and pinned Rust nightly as the single-row run.
+ypir_work=$(mktemp -d)
+python3 experiments/ypir/run_workloads.py "$ypir_work/result" --larger-records
+```
+
+The runner saves a summary receipt, ordered per-query measurements, fixtures
+and logs under the new result directory. `--upstream-checkout` can use a local
+Git object store carrying the pinned upstream commit. `--toolchain-bin` can
+select an installed copy of the pinned compiler. `--larger-records` runs stock
+8 KiB and 64 KiB records in separate processes after the wallet workloads.
+Those cases can use several GiB of memory. Omit the flag for the proof-row
+wallet experiment alone.
+
+The adapter changes the upstream benchmark's input, keeps precomputed state
+resident, and takes one target at a time from the Go fixture driver. It calls
+the upstream client query/key generation, server preprocessing, database scan,
+ring packing and result decryption. The server function borrows its offline
+state unchanged. The original driver cloned that state inside each trial
+before starting its online timer. The adapter reuses it across queries and
+drops the staging copy after server construction. The subprocess carries the
+clear target and decrypted result on local pipes for this test. The measured
+upload and download are the upstream cryptographic payload sizes, counted
+inside the same process. XOR counts both replica messages with their demo
+headers. BIP157 counts serialized Bitcoin P2P messages, including message
+headers, and hashes checked against trusted fixture commitments. There are
+no network round trips in these measurements. All timings use one pinned
+logical CPU and one active wallet. XOR invokes the two replica handlers
+sequentially. Host contention, random keys and runtime noise can change
+timings between runs.
+
+### Transfer results
+
+Each upload/download pair uses bytes. BIP157 includes the cold checkpoint,
+filter headers, filters and matching blocks. PIR covers authenticated
+locators.
+
+| Native YPIR rows | Workload | Directory / page / dummy reads¹ | YPIR upload / download | XOR upload / download | BIP157 cold upload / download |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 2,048 | Empty discovery | 50 / 55 / 55 | 51,179,520 / 1,290,240 | 67,830 / 200,130 | 179 / 8,673 |
+| 2,048 | Reused script | 10 / 11 / 1 | 10,235,904 / 258,048 | 13,566 / 40,026 | 4,083 / 94,241 |
+| 4,096 | Empty discovery | 55 / 55 / 56 | 55,193,600 / 1,351,680 | 127,380 / 216,700 | 179 / 11,373 |
+| 4,096 | Reused script | 11 / 11 / 0 | 11,038,720 / 270,336 | 25,476 / 43,340 | 4,083 / 180,909 |
+
+¹ Dummy reads are included in the directory and page counts. Each script gets
+10 directory slots on the smaller table, 11 on the larger table and 11 page
+slots on either table.
+
+The proof-row image grows from 1,870 logical rows × 864 B to 3,918 rows ×
+896 B. YPIR rounds both widths to 3,584 B, so its encoded image grows from
+7,340,032 B to 14,680,064 B. Row tails plus filler are 5,724,352 B and
+11,169,536 B. The server holds 16-bit coefficients and visits 8,388,608 B
+or 16,777,216 B of coefficient storage per query, before ring packing. These
+values describe a full pass over coefficient storage. Hardware memory
+traffic was outside the instrumentation. XOR scans
+1,615,680 B or 3,510,528 B at each replica per read. The YPIR online query
+grows from 487,424 B to 501,760 B, including the packing key. The response
+stays 12,288 B. Client offline upload and download are zero for both PIR
+backends, excluding manifest and endpoint discovery. The receipt includes
+dummy upload and download as subsets of the online totals.
+
+### Compute, memory and larger records
+
+The recorded run used one logical CPU on a Xeon Platinum 8573C with the
+pinned nightly. Per-query p95 combines distinct adaptive query rounds in one
+wallet replay using the nearest-rank calculation. YPIR wall times include
+client query generation and decryption, Go verification and local pipe
+exchange. Server CPU timings enclose the upstream online computation.
+
+| Native YPIR rows | Workload | YPIR total wall | YPIR online server CPU | YPIR server p95 per query | XOR total wall |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 2,048 | Empty discovery | 7.830 s | 2.425 s | 27.29 ms | 200.0 ms |
+| 2,048 | Reused script | 1.432 s | 0.470 s | 23.61 ms | 25.0 ms |
+| 4,096 | Empty discovery | 7.968 s | 2.800 s | 31.54 ms | 283.9 ms |
+| 4,096 | Reused script | 1.518 s | 0.497 s | 23.85 ms | 58.9 ms |
+
+| Snapshot | Database construction | Offline YPIR precomputation | YPIR process peak RSS | XOR replica preparation | XOR process peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2,048 rows | 52.67 ms | 1,621.32 ms | 559.3 MiB | 2.25 ms | 14.1 MiB |
+| 4,096 rows | 116.06 ms | 1,179.77 ms | 567.3 MiB | 3.15 ms | 20.1 MiB |
+| Replacement, 2,048 rows | 50.93 ms | 1,201.30 ms | 559.4 MiB | 1.87 ms | 16.1 MiB |
+
+The stock 2,048-row run with requested 8 KiB rows rounds to 10,752 B per
+row. With random data and the stock equality check, it transferred 487,424 B
+up and 36,864 B down per query. Three post-warmup server times were
+95, 98 and 99 ms. Precomputation took 3.326 s and combined process peak
+RSS was 2,245 MiB. For requested 64 KiB rows (68,096 B physical), the
+stock process received SIGKILL after 7.01 s and produced no measurement
+report. The OS reported 2,701 MiB peak RSS at termination. The bounds
+describe these runs on a shared host. Peak RSS includes the upstream
+client and server, and the stock driver clones offline state before its
+online timing starts. The 8 KiB run exercises larger record parameters;
+the fixture's body follow-up accounting is separate.
+
+[Measured receipt](wallet-receipt.json) · [Per-round measurements](wallet-rounds.csv)
+
+### Body reads, refresh and deployment boundary
+
+Empty discovery has no body follow-up. The reused script produces 64
+distinct body locators in each fixture. A clear locator request costs at
+least 512 B for the locators and the bodies plus transaction-inclusion
+siblings cost 13,440 B on the small fixture and 15,488 B on the larger one.
+Those are measured fixture payload lengths. They exclude body framing,
+block headers already assumed available, and witness evidence. The fixture
+transactions are witness-free. A clear body request reveals the locators
+to its server. BIP157 fetches all 64 matching blocks in this workload and
+reveals that subset to the block peer. The two-server XOR privacy assumption
+requires independent, non-colluding operators. YPIR hides the target from
+one server under the scheme assumptions, while query count, timing, table
+choice and later clear requests are observable. The workload measures
+locator recovery and clear follow-up sizes. Private transaction-body
+storage, retrieval and witness verification need a separate authenticated
+store and receipt.
+
+Replacement changes an unrelated coinbase script and the committed archive
+and branch at the same dimensions. The runner constructs and preprocesses a
+fresh image and replays both workloads against the new pin. That measures
+full replacement preparation, including file load and preprocessing for
+YPIR and independent replica copies for XOR. Incremental updates,
+background rollout, simultaneous old and new resident snapshots, and pin
+distribution are outside the experiment. The receipt separates process CPU,
+peak RSS and wall latency from the timed server phases. XOR process CPU and
+RSS cover the client and both replicas together. Per-round XOR server time
+is the sum of the two handler wall durations. The zero values for XOR
+query generation, server CPU and decoding in the receipts denote
+uninstrumented phases. The successful runs needed zero retries.
+
+Keep XOR as the pure-Go authenticated locator reference and BIP157 as the
+wallet's authenticated filter and block fallback. Retain upstream YPIR as a
+research backend. On these fixtures it adds roughly 10–55 MB of upload per
+wallet workload and hundreds of MiB of peak process memory. A deployment
+decision needs representative large snapshots and a private-body result.
+The Go boundary is a fixed-width row read for a pinned manifest and table.
+Go owns version and shape validation, lookup, proof checks, page completeness
+and failure handling. Keep the YPIR client and server cryptography behind
+that boundary in the experiment. A production adapter would need an explicit
+protocol that binds encrypted requests and replies to the accepted manifest,
+table and suite. Standard Go builds and tests require neither Rust nor FFI.

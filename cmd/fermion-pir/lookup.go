@@ -15,6 +15,24 @@ import (
 func restore(t *transport, manifest archive.Manifest, pin archive.Hash,
 	script []byte, pageRounds uint32) ([]archive.Event, bool, error) {
 
+	return restoreRows(t.read, manifest, pin, script, pageRounds, func() error {
+		shape := t.domain.Shape
+		rowWidth := archive.RowSize + sha256.Size*manifest.ProofDepth()
+		if t.domain.SnapshotID != pin || shape.RowCount != manifest.RowCount ||
+			shape.RowSize != uint32(rowWidth) {
+
+			return fmt.Errorf("replicas do not match the pin")
+		}
+
+		return nil
+	})
+}
+
+type rowReader func(index uint32, padding bool) (archive.ProvenRow, error)
+
+func restoreRows(read rowReader, manifest archive.Manifest, pin archive.Hash,
+	script []byte, pageRounds uint32, checkShape func() error) ([]archive.Event, bool, error) {
+
 	if err := archive.VerifyManifest(manifest, pin); err != nil {
 		return nil, false, err
 	}
@@ -22,15 +40,12 @@ func restore(t *transport, manifest archive.Manifest, pin archive.Hash,
 		err := archive.VerifyAbsence(manifest, pin, script, nil, nil)
 		return nil, false, err
 	}
-	shape := t.domain.Shape
-	rowWidth := archive.RowSize + sha256.Size*manifest.ProofDepth()
-	if t.domain.SnapshotID != pin || shape.RowCount != manifest.RowCount ||
-		shape.RowSize != uint32(rowWidth) {
-
-		return nil, false, fmt.Errorf("replicas do not match the pin")
+	if checkShape != nil {
+		if err := checkShape(); err != nil {
+			return nil, false, err
+		}
 	}
-
-	directory, found, lookupErr := findDirectory(t, manifest, pin, script)
+	directory, found, lookupErr := findDirectory(read, manifest, pin, script)
 	first, count := directory.PageRange()
 	if lookupErr == nil && count > pageRounds {
 		lookupErr = fmt.Errorf("history needs %d pages, budget is %d",
@@ -43,7 +58,7 @@ func restore(t *transport, manifest archive.Manifest, pin archive.Hash,
 		if !padding {
 			index = first + ordinal
 		}
-		row, err := t.read(index, padding)
+		row, err := read(index, padding)
 		if lookupErr == nil && err != nil {
 			lookupErr = fmt.Errorf("fetch page %d: %w",
 				ordinal, err)
@@ -65,7 +80,7 @@ func restore(t *transport, manifest archive.Manifest, pin archive.Hash,
 // findDirectory privately probes authenticated rows. The search retains the
 // two bounds needed to prove absence, including nil at either end. Every
 // lookup uses the same public number of directory slots.
-func findDirectory(t *transport, manifest archive.Manifest, pin archive.Hash,
+func findDirectory(read rowReader, manifest archive.Manifest, pin archive.Hash,
 	script []byte) (archive.VerifiedDirectory, bool, error) {
 
 	var directory archive.VerifiedDirectory
@@ -79,7 +94,7 @@ func findDirectory(t *transport, manifest archive.Manifest, pin archive.Hash,
 		if !padding {
 			index = lo + (hi-lo)/2
 		}
-		row, err := t.read(index, padding)
+		row, err := read(index, padding)
 		if lookupErr == nil && err != nil {
 			lookupErr = fmt.Errorf("fetch directory row: %w", err)
 		}
