@@ -158,18 +158,18 @@ func run(logSlots, slotBytes, scripts, active int, backends []string) (
 		)
 		switch name {
 		case "clear":
-			b := &clearReader{idx: idx}
+			b := &clearReader{st: idx.store()}
 			r, cost = b, &b.cost
 		case "xor":
-			b := &selectorReader{idx: idx}
+			b := &selectorReader{st: idx.store()}
 			r, cost = b, &b.cost
 		case "dpf":
-			b := &selectorReader{idx: idx, compressed: true}
+			b := &selectorReader{st: idx.store(), compressed: true}
 			r, cost = b, &b.cost
 		case "batch":
 			var b *batchReader
 			timed(&prepare, func() {
-				b, err = newBatchReader(idx, batchBuckets(
+				b, err = newBatchReader(idx.store(), batchBuckets(
 					uint64(3*scripts),
 				))
 			})
@@ -178,13 +178,13 @@ func run(logSlots, slotBytes, scripts, active int, backends []string) (
 			}
 			r, cost = b, &b.cost
 		case "lwe":
-			b, err := newLWEReader(idx)
+			b, err := newLWEReader(idx.store())
 			if err != nil {
 				return nil, fmt.Errorf("lwe: %w", err)
 			}
 			r, cost, prepare = b, &b.cost, b.PrepareSeconds
 		case "oram":
-			b, err := newORAMReader(idx)
+			b, err := newORAMReader(idx.store())
 			if err != nil {
 				return nil, fmt.Errorf("oram: %w", err)
 			}
@@ -335,14 +335,33 @@ func main() {
 	backends := flag.String("backends", "clear,xor,dpf,batch,lwe,oram",
 		"comma-separated backends to run")
 	output := flag.String("out", "", "write the receipt to this file")
+	membership := flag.Bool("membership", false,
+		"compare direct and membership-first reads")
+	bound := flag.Int("bound", 8,
+		"second-tier reads in the membership experiment")
 	flag.Parse()
 
 	if *scripts < 1 || *active < 0 || *active > *scripts {
 		fmt.Fprintln(os.Stderr, "invalid wallet")
 		os.Exit(2)
 	}
-	result, err := run(*logSlots, *slotBytes, *scripts, *active,
-		strings.Split(*backends, ","))
+	var (
+		result any
+		err    error
+	)
+	if *membership {
+		// Only the two-replica and hint-based families have a
+		// membership-first form here.
+		families := []string{"dpf", "batch"}
+		if strings.Contains(*backends, "lwe") {
+			families = append(families, "lwe")
+		}
+		result, err = runMembership(*logSlots, *slotBytes, *scripts,
+			*active, *bound, families)
+	} else {
+		result, err = run(*logSlots, *slotBytes, *scripts, *active,
+			strings.Split(*backends, ","))
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

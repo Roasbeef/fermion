@@ -59,13 +59,13 @@ func timed(counter *float64, work func()) {
 // compressed set it sends DPF keys. Otherwise it sends the full-length
 // selectors of the pir/xor reference.
 type selectorReader struct {
-	idx        *index
+	st         *store
 	compressed bool
 	cost       transfer
 }
 
 func (r *selectorReader) read(slots []uint32) ([][]byte, error) {
-	table, root := r.idx.table, r.idx.table.Root()
+	table, root := r.st.table, r.st.table.Root()
 	r.cost.ServerResidentBytes = 2 * (table.ScanBytes() + twoserver.HashSize)
 	out := make([][]byte, len(slots))
 	for i, slot := range slots {
@@ -165,7 +165,7 @@ func readTable(table *twoserver.Table, root twoserver.Hash, row uint32,
 // replica holds every bucket as its own committed table and the client
 // sends one DPF read per bucket.
 type batchReader struct {
-	idx     *index
+	st      *store
 	layout  *cuckoo.Batch
 	buckets []*twoserver.Table
 	roots   []twoserver.Hash
@@ -186,23 +186,23 @@ func batchPin(roots []twoserver.Hash) [sha256.Size]byte {
 }
 
 // newBatchReader lays the table out for a fixed number of buckets.
-func newBatchReader(idx *index, buckets uint32) (*batchReader, error) {
+func newBatchReader(st *store, buckets uint32) (*batchReader, error) {
 	layout, err := cuckoo.NewBatch(
-		cuckoo.Seed{'b', 'a', 't', 'c', 'h'}, idx.slots, buckets,
+		cuckoo.Seed{'b', 'a', 't', 'c', 'h'}, st.rows, buckets,
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	r := &batchReader{idx: idx, layout: layout}
-	rows, size := int(layout.BucketRows()), idx.slotBytes
+	r := &batchReader{st: st, layout: layout}
+	rows, size := int(layout.BucketRows()), st.rowBytes
 	for bucket := range buckets {
 		image := make([]byte, rows*size)
 		for position := range rows {
 			source, ok := layout.Source(bucket, uint32(position))
 			if ok {
 				copy(image[position*size:],
-					idx.image[int(source)*size:][:size])
+					st.image[int(source)*size:][:size])
 			}
 		}
 		table, err := twoserver.NewTable(size, image)
@@ -279,7 +279,7 @@ func (r *batchReader) read(slots []uint32) ([][]byte, error) {
 // lweReader reads through one server. Each record is a slot followed by
 // its Merkle path, as the YPIR experiment lays out its rows.
 type lweReader struct {
-	idx    *index
+	st     *store
 	server *lwe.Server
 	client *lwe.Client
 	params lwe.Params
@@ -289,14 +289,14 @@ type lweReader struct {
 	PrepareSeconds float64
 }
 
-func newLWEReader(idx *index) (*lweReader, error) {
-	depth := idx.table.Depth()
-	width := idx.slotBytes + depth*twoserver.HashSize
-	image := make([]byte, 0, int(idx.slots)*width)
-	for slot := range idx.slots {
+func newLWEReader(st *store) (*lweReader, error) {
+	depth := st.table.Depth()
+	width := st.rowBytes + depth*twoserver.HashSize
+	image := make([]byte, 0, int(st.rows)*width)
+	for slot := range st.rows {
 		image = append(image,
-			idx.image[int(slot)*idx.slotBytes:][:idx.slotBytes]...)
-		path, err := idx.table.Path(slot)
+			st.image[int(slot)*st.rowBytes:][:st.rowBytes]...)
+		path, err := st.table.Path(slot)
 		if err != nil {
 			return nil, err
 		}
@@ -306,12 +306,12 @@ func newLWEReader(idx *index) (*lweReader, error) {
 	}
 
 	params, err := lwe.NewParams(
-		idx.slots, width, sha256.Sum256([]byte("retrieval lwe")),
+		st.rows, width, sha256.Sum256([]byte("retrieval lwe")),
 	)
 	if err != nil {
 		return nil, err
 	}
-	r := &lweReader{idx: idx, params: params}
+	r := &lweReader{st: st, params: params}
 	timed(&r.PrepareSeconds, func() {
 		r.server, err = lwe.NewServer(params, image)
 	})
@@ -330,7 +330,7 @@ func newLWEReader(idx *index) (*lweReader, error) {
 }
 
 func (r *lweReader) read(slots []uint32) ([][]byte, error) {
-	root, depth := r.idx.table.Root(), r.idx.table.Depth()
+	root, depth := r.st.table.Root(), r.st.table.Depth()
 	out := make([][]byte, len(slots))
 	for i, slot := range slots {
 		var (
@@ -362,10 +362,10 @@ func (r *lweReader) read(slots []uint32) ([][]byte, error) {
 			}
 			path := make([]twoserver.Hash, depth)
 			for d := range path {
-				at := r.idx.slotBytes + d*twoserver.HashSize
+				at := r.st.rowBytes + d*twoserver.HashSize
 				path[d] = twoserver.Hash(record[at:])
 			}
-			out[i] = record[:r.idx.slotBytes]
+			out[i] = record[:r.st.rowBytes]
 			err = twoserver.Verify(root, slot, out[i], path)
 		})
 		if err != nil {
@@ -381,7 +381,7 @@ func (r *lweReader) read(slots []uint32) ([][]byte, error) {
 // a private encrypted tree, because an ORAM server stores state that only
 // its one client can read and that every access rewrites.
 type oramReader struct {
-	idx    *index
+	st     *store
 	client *pathoram.Client
 	cost   transfer
 
@@ -389,15 +389,15 @@ type oramReader struct {
 	SetupSeconds float64
 }
 
-func newORAMReader(idx *index) (*oramReader, error) {
-	r := &oramReader{idx: idx}
+func newORAMReader(st *store) (*oramReader, error) {
+	r := &oramReader{st: st}
 	cfg := pathoram.Config{
-		Blocks: int(idx.slots), BlockSize: idx.slotBytes,
+		Blocks: int(st.rows), BlockSize: st.rowBytes,
 	}
 	var err error
 	timed(&r.SetupSeconds, func() {
 		r.client, _, err = pathoram.Setup(cfg, func(i int) []byte {
-			return idx.image[i*idx.slotBytes:][:idx.slotBytes]
+			return st.image[i*st.rowBytes:][:st.rowBytes]
 		}, rand.Reader)
 	})
 	if err != nil {
@@ -405,7 +405,7 @@ func newORAMReader(idx *index) (*oramReader, error) {
 	}
 
 	stats := r.client.Stats()
-	r.cost.OneTimeDownloadBytes = uint64(len(idx.image))
+	r.cost.OneTimeDownloadBytes = uint64(len(st.image))
 	r.cost.SetupUploadBytes = stats.SetupUploadBytes
 	r.cost.ServerResidentBytes = stats.TreeBytes
 
@@ -439,19 +439,19 @@ func (r *oramReader) read(slots []uint32) ([][]byte, error) {
 // clearReader is the address-index baseline: the client names each slot
 // and the server returns it with its path. The server learns every slot.
 type clearReader struct {
-	idx  *index
+	st   *store
 	cost transfer
 }
 
 func (r *clearReader) read(slots []uint32) ([][]byte, error) {
-	root := r.idx.table.Root()
+	root := r.st.table.Root()
 	out := make([][]byte, len(slots))
 	for i, slot := range slots {
-		path, err := r.idx.table.Path(slot)
+		path, err := r.st.table.Path(slot)
 		if err != nil {
 			return nil, err
 		}
-		row := r.idx.image[int(slot)*r.idx.slotBytes:][:r.idx.slotBytes]
+		row := r.st.image[int(slot)*r.st.rowBytes:][:r.st.rowBytes]
 		if err := twoserver.Verify(root, slot, row, path); err != nil {
 			return nil, err
 		}
@@ -462,7 +462,7 @@ func (r *clearReader) read(slots []uint32) ([][]byte, error) {
 			len(row) + len(path)*twoserver.HashSize,
 		)
 	}
-	r.cost.ServerResidentBytes = r.idx.table.ScanBytes()
+	r.cost.ServerResidentBytes = r.st.table.ScanBytes()
 
 	return out, nil
 }

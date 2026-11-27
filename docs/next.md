@@ -64,6 +64,7 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
 - Move the two-replica reference from full-length selectors to DPF keys with a batch code and hashed slots. Its remaining costs are a second independent operator and about three table copies in memory per replica.
 - Treat single-server retrieval as a tool for a few lookups on a small table. Published stateless reads cost 0.4 to 2.5 MiB each, and padding charges every unused lookahead script a full read.
 - Drop wallet-held ORAM, searchable-encryption tokens and PSI as candidates. An enclave that holds ORAM state is a separate trust tier.
+- Reading a two-byte tag table first is worth adopting for transfer, which fell 39% in the 41-script run and is projected to halve at 1,001. It does not reduce the batched scan. It cuts server time about tenfold for designs that scan per read. [Membership first](../experiments/retrieval/README.md#membership-first)
 - None of this supplies completeness of the index. That stays with the construction proof.
 
 [Which families fit, and the sources](../wiki/retrieval-families.md)
