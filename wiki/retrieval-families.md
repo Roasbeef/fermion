@@ -149,6 +149,29 @@ enclave therefore belongs beside the two-server profile as defence in depth,
 with results still verified against the manifest so a break costs privacy
 and never integrity.
 
+## How each cost scales
+
+Three wallet properties move the comparison: how far back the rescan reaches, how many scripts the wallet watches, and how often those scripts were used.
+
+| System | Rescan length | Watched scripts | Usage |
+| --- | --- | --- | --- |
+| BIP157 | 2.9 MB per day and 1.07 GB per year of filters and filter headers | No effect until false positives matter | 1.5 MB per distinct matched block |
+| Two-server DPF with a batch code | No effect | 16 to 18 kB per script at 128 GiB | Only through overflow pages, which are unmeasured |
+| Stateless single-server | No effect | 1.2 MB per script at InsPIRe-size reads over 16 GiB, 7.9 MB at YPIR-size reads over 32 GiB | The same |
+| Enclave-hosted ORAM | No effect | About 6 kB per script | The same |
+
+A long rescan favors retrieval and the margin widens with age. A small watch set favors retrieval linearly and does nothing for filters. Rarely used scripts favor filters, because fewer matched blocks leave only the filter download, while retrieval pads an unused script to the cost of a used one. A heavily reused script is the opposite case: a thousand matched blocks are 1.5 GB against a few pages of events.
+
+The rescan length at which each profile's cold transfer equals the filter download alone, before any matched block:
+
+| Scripts | Two-server batch, 128 GiB | Single server, InsPIRe-size reads, 16 GiB | Single server, YPIR-size reads, 32 GiB |
+| ---: | ---: | ---: | ---: |
+| 41 | 6 hours | 16 days | 110 days |
+| 201 | 1.2 days | 80 days | 1.5 years |
+| 1,001 | 5.5 days | 1.1 years | 7.4 years |
+
+The two-server column is projected from the Go run. The single-server columns price published read sizes on three reads per script and were not rerun. The retrieval totals cover locators. BIP157's total includes whole blocks, so a wallet that needs transaction bodies adds a clear fetch or a second table to the retrieval side. A wallet that already holds the filters pays only for matched blocks, 81 MB for 53 of them, which is level with the single-server read at 41 scripts and still far above the two-server batch. [Receipt](../experiments/retrieval/receipt.json) · [Published reads](../experiments/retrieval/README.md#projected-to-archive-scale)
+
 ## When each is the right tool
 
 | Wallet situation | Use | Why |
@@ -191,10 +214,23 @@ few hours behind the tip. The question is whether its preconditions hold.
 7. **What stays visible.** Batch size, timing, network origin, and whether a
    client reacts to a failure a replica induced.
 
+## Past this design point
+
+The batched two-replica read is close to a floor for its assumptions. Upload is one logarithmic key per bucket, download is the row and its path, and a stateless server without preprocessing has to touch the table at least once where this design scans three copies. Further gains come from changing an assumption.
+
+- **A smaller first table.** Most of a restore is unused lookahead, and for those scripts the wallet needs one fact: whether the script was ever used. A compact membership table read first, with history fetched only for hits under a public bound, would cut the scan by the ratio of the two tables. Nobody has measured it here.
+- **Returning clients.** The cold constraint binds the first contact only. A wallet that keeps state can use hint-based or offline-online reads with sublinear server time.
+- **An asymmetric second server.** A hint server beside one full replica would relax the cost of two operators each holding three copies.
+- **Stateless single-server batches.** A reviewed implementation at tens of gigabytes would remove the non-collusion assumption. This is the change that would move the best design.
+
+[PIANO, BTCAUTH and SKRRT](../raw/sources.md)
+
 ## Next measurements
 
 - Build the hashed directory from the bounded mainnet extraction and record
-  events per script, slot overflow and the page budget it implies.
+  events per script, slot overflow and the page budget it implies. Usage is
+  the one axis above with no data behind it.
+- Prototype the membership-first read and price it on the same wallet.
 - Run the batched read across cores at 16 GiB or more and record memory
   bandwidth, which the single-core rate cannot predict.
 - Put the two-replica read behind the admission and wallet handoff
