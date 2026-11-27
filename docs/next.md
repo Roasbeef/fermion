@@ -22,6 +22,7 @@ verify a real Bitcoin header-work receipt.
 | Transaction bodies | Compare a direct lookup with two fixed-shape XOR layouts. Verify stripped inclusion or check the entire block and witness commitment. [Body retrieval profiles](../rfc/private-body-retrieval.md) | Compact inclusion uses an independently trusted tree width. The clear body add-on in the YPIR comparison is a computed payload lower bound. |
 | Header work | An accelerated Go zkVM guest verifies mainnet headers 32,256–32,271 across a retarget. The checked-in 223,455-byte succinct receipt includes a 140-byte public journal. [Measured proof](../experiments/headerproof/measurement.json) · [Independent verification](../experiments/headerproof/README.md) | The verifier pins anchor, work and time context. A fresh verifier took 22 ms on the measured Xeon. Recursion across intervals, phone performance and index construction remain open. |
 | UTXO and Lightning | Verify a height-9 output before and after its spend, then exercise signed open, closed and omitted channel announcements against a pinned corpus and funding state. [UTXO profile](../rfc/utxo-proof.md) · [Channel profile](../rfc/channel-root-profile.md) | These native verifiers need an authenticated checkpoint and corpus. A succinct proof of construction and broader gossip coverage remain open. |
+| Modern P2P filter floor | Rebuild every basic and type-restricted filter of mainnet epoch 484 from raw blocks, equal to block-dn's bytes, and price strict, staged, flavored and range designs on a held-out week. [Experiment and receipt](../experiments/filterfloor/README.md) | One epoch and synthetic wallets. Tuned and flavored filters have no commitment chain. No peer protocol ran. |
 | Historical P2P filters | Replay classic filters, staged requests, grouped requests and range refinement on windows of up to 8,192 early mainnet blocks, after replaying 14,132 for prevouts. [Replay and break-even table](../experiments/filterreplay/README.md) · [Peer architecture](progressive-runtime-architecture.md) | Occupancy changes the result. The selective and range figures state their partial-negative and projection trust assumptions. Modern traces and physical arm64 measurements are outstanding. |
 
 ## Bandwidth decision
@@ -86,7 +87,12 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
 4. Prove construction of the announced open-channel root against a named
    corpus and tip. Retain the funding spentness check as a separate query.
    [Lightning #12](https://github.com/Roasbeef/fermion/issues/12)
-5. Extend the P2P replay to recent, denser mainnet blocks, count bytes for
+5. Specify a commitment for type-restricted and tuned filters, since a
+   taproot-only filter is 11% of the basic filter on a real epoch and has
+   no header chain. Repeat the floor measurement on a second epoch with
+   wallet traces that carry scripts.
+   [Filter floor](../experiments/filterfloor/README.md#limits)
+6. Extend the P2P replay to recent, denser mainnet blocks, count bytes for
    authenticating early negatives, and measure scalar and SIMD work on x86
    and physical arm64. [Filter validation #13](https://github.com/Roasbeef/fermion/issues/13)
 

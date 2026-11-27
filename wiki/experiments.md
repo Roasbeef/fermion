@@ -16,6 +16,7 @@
 | Measured | Staged transport never beats classic filters on early mainnet, where framing dominates. A 16-block union plus refinement does | Replay recent, dense blocks with the same watch sets. [Filter replay](../experiments/filterreplay/README.md) |
 | Measured | Replica admission, body evidence, the wallet journal with a Neutrino handoff, UTXO transitions and a corpus-scoped channel registry run on fixtures | A live descriptor and store, a physical phone, and a proved construction. [Handoff](../docs/next.md) |
 | Open | Header proof system and index proving budget | Receipt and witness benchmarks include SHA256d, prevout resolution, retarget boundaries and reorg rollback |
+| Measured | On one modern epoch BIP158 is within 23% of the floor for a single public filter per block. Script-class flavors and created-only sets are the large levers, staging the middle one, and range unions do not beat per-block staging | A second epoch, real wallet traces with scripts, or an authenticated flavor commitment changes the ranking. [Filter floor](../experiments/filterfloor/README.md) |
 | Open | Range size, per-block cascade and SIMD crossover | Compare GCS, flat Fuse, Fuse8→GCS and range-plus-leaf variants on identical watch sets. Record total authenticated bytes, p95 scan time, ARM energy, server build time and setup costs. [Benchmark evidence](filters.md#two-ways-to-combine-filters) |
 | Open | Filter object wire encoding and negotiation | Two implementations agree on bytes, error cases and authenticated negative vectors |
 
