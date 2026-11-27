@@ -34,6 +34,12 @@ M1 has a pinned real mainnet replay and a private lookup through the resulting a
   a pinned manifest check committed bytes. A separate construction proof must
   establish that those bytes were derived completely from the named chain and
   prior state. [Archive RFC](../rfc/0001-private-history.md)
+- Private retrieval fits this archive in three forms: two replicas with
+  DPF keys and a batch code, stateless single-server reads for a few
+  lookups on a small table, and an enclave as a separate trust tier.
+  Wallet-held ORAM, searchable-encryption tokens and PSI do not fit a
+  public archive with cold clients.
+  [Retrieval study](../wiki/retrieval-families.md)
 - The first PIR backend is a two-replica XOR reference for fixed-width rows
   under a non-collusion assumption. The archive, scope and record layout must
   agree at both replicas. Record query count and timing separately from the
@@ -54,9 +60,9 @@ M1 has a pinned real mainnet replay and a private lookup through the resulting a
   Bind each result to its scope and record which inputs remain trusted.
   [Proof research](../wiki/proofs.md) · [Lightning RFC](../rfc/0003-open-channels.md)
 
-The wallet-scale study prices fixed page budgets, public routing, all-shard cover and clear body retrieval using mainnet-calibrated inputs. M3 still needs an equal-disclosure comparison with a physical archive, privately retrieved bodies and heavy-script overflow. For P2P validation, compare real mainnet refinement bytes against the staged and range projections on the same matched heights. [Wallet study](../simulations/walletscale/) · [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Peer validation #13](https://github.com/Roasbeef/fermion/issues/13)
+The wallet-scale study prices fixed page budgets, public routing, all-shard cover and clear body retrieval using mainnet-calibrated inputs. M3 still needs an equal-disclosure comparison with a physical archive, privately retrieved bodies and heavy-script overflow. The early-mainnet replay delivered the first real-block comparison for P2P validation. Recent, dense blocks remain. Compare real mainnet refinement bytes against the staged and range projections on the same matched heights. [Wallet study](../simulations/walletscale/) · [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Peer validation #13](https://github.com/Roasbeef/fermion/issues/13)
 
-For private bodies, the compact DuetORAM fixture now retrieves complete verified transaction evidence. SkrrtPIR has a reproducible byte projection on the same padded schedule. An unsharded, independently verifiable real-block restore and a native single-server batch execution remain open. [Matched experiment](../experiments/privatecompare/) · [Bodies #8](https://github.com/Roasbeef/fermion/issues/8)
+For private bodies, the compact DuetORAM fixture now retrieves complete verified transaction evidence. SkrrtPIR has a reproducible byte projection on the same padded schedule. Those totals inherit the epoch and sorted-directory layout. The Go retrieval experiment measures hashed slots, DPF keys and a batch code on one table and projects a 41-script two-replica restore at 0.75 MB against 128 GiB. An unsharded, independently verifiable real-block restore, a multi-core run at archive scale and a native single-server batch execution remain open. [Matched experiment](../experiments/privatecompare/) · [Retrieval experiment](../experiments/retrieval/README.md) · [Bodies #8](https://github.com/Roasbeef/fermion/issues/8)
 
 ## Acceptance status
 

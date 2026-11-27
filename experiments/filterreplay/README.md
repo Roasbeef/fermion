@@ -59,7 +59,11 @@ determine density in the results.
   ordinary BIP157 hash. A warm wallet can choose classic instead.
 - **Range.** Each union costs its encoded object plus a modeled 24-byte
   v1 envelope. The modeled request is a 24-byte envelope, four-byte
-  start height and 32-byte stop hash. A positive range triggers a full
+  start height and 32-byte stop hash. The draft `getcfrange` instead
+  carries two 32-byte block hashes and `cfrange` adds a CompactSize
+  length, so the draft wire costs 28 more request bytes and at least
+  one more response byte per range than this model. A positive range
+  triggers a full
   BIP157 filter download for its 16 child blocks. An independent local
   projection verifies the union. The modeled total excludes provision
   of that projection or any substitute proof.

@@ -1,6 +1,6 @@
 # Private archive protocol architecture
 
-This is the target architecture for [RFC 0001](../rfc/0001-private-history.md). The [private locator reference](private-locator-recovery.md) implements a bounded directory, event pages and two-replica private reads. The [wallet baseline](wallet-recovery-architecture.md) describes the Neutrino actor and executable replay. The [issue plan](issue-plan.md) tracks block-derived snapshots, proof production and durable wallet integration.
+This is the target architecture for [RFC 0001](../rfc/0001-private-history.md). The [private locator reference](private-locator-recovery.md) implements a bounded directory, event pages and two-replica private reads. The [wallet baseline](wallet-recovery-architecture.md) describes the Neutrino actor and executable replay. A bounded [block extractor](../extract/README.md) derives snapshots from pinned mainnet blocks, and the [fixed-row profile](../archive/README.md) fixes the first byte-level layout. The [issue plan](issue-plan.md) tracks proof production, placement at archive scale and durable wallet integration.
 
 ## Components and ownership
 
@@ -101,4 +101,4 @@ Worker concurrency is a local implementation choice. Immutable snapshots allow a
 
 ## Open decisions
 
-The logical schema fixes the inputs a verifier must check. Byte-level dictionary placement, root construction, object bounds, suite security parameters, proof performance and measured failure recovery remain open. Each needs an interoperability vector or experiment before deployment.
+The logical schema fixes the inputs a verifier must check. The fixed-row profile gives one experimental answer for root construction and object bounds at 4,096 rows. Dictionary placement at archive scale, suite security parameters, proof performance and measured failure recovery remain open. The [retrieval study](../wiki/retrieval-families.md) compares a sorted directory with three-choice hashed slots for that placement. Each needs an interoperability vector or experiment before deployment.

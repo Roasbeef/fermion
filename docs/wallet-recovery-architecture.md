@@ -1,6 +1,6 @@
 # Wallet recovery architecture
 
-A wallet applies historical results through a block hash and then follows the next block. The implemented parts available for study are the [Neutrino rescan at 12dd53b](https://github.com/lightninglabs/neutrino/tree/12dd53b6a09a910bcc92f1d1882fcd2f63301ca8) and the [fixture replay](../simulations/wallet-restore.ipynb). This map describes those two executable paths. The archive and construction proof are proposals in [RFC 0001](../rfc/0001-private-history.md).
+A wallet applies historical results through a block hash and then follows the next block. The implemented parts available for study are the [Neutrino rescan at 12dd53b](https://github.com/lightninglabs/neutrino/tree/12dd53b6a09a910bcc92f1d1882fcd2f63301ca8) and the [fixture replay](../simulations/wallet-restore.ipynb). This map describes those two executable paths. The archive side now has its own reference: the [wallet archive handoff](wallet-archive-handoff.md) verifies archive evidence, commits a block-hash cursor and drives the same rescan actor across a reorg. The construction proof remains a proposal in [RFC 0001](../rfc/0001-private-history.md).
 
 ## Components
 
@@ -117,4 +117,4 @@ The SQL filter store at the pinned revision keys regular filters by block hash. 
 
 ## Known gaps
 
-The replay does not query a PIR server, verify a receipt or exercise a reorganization. It predicts bytes under explicit record and proof assumptions. A distinct implementation of [the proposed snapshot protocol](../rfc/0001-private-history.md) needs to demonstrate these behaviors and measure its actual archive.
+The notebook replay does not query a PIR server, verify a receipt or exercise a reorganization. It predicts bytes under explicit record and proof assumptions. The [wallet archive handoff](wallet-archive-handoff.md) demonstrates private row reads, authenticated absence and a reorg through the snapshot on fixture blocks. A live descriptor, wallet database and measured archive remain open under [Wallet #9](https://github.com/Roasbeef/fermion/issues/9).

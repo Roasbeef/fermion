@@ -6,12 +6,16 @@ on:
     paths:
       - docs/progressive-runtime-architecture.md
       - docs/private-locator-recovery.md
+      - docs/archive-protocol-architecture.md
+      - docs/wallet-recovery-architecture.md
       - .github/workflows/progressive-architecture.yml
   pull_request:
     branches: [main]
     paths:
       - docs/progressive-runtime-architecture.md
       - docs/private-locator-recovery.md
+      - docs/archive-protocol-architecture.md
+      - docs/wallet-recovery-architecture.md
       - .github/workflows/progressive-architecture.yml
 
 permissions:
@@ -21,7 +25,11 @@ jobs:
   render:
     strategy:
       matrix:
-        document: [progressive-runtime-architecture, private-locator-recovery]
+        document:
+          - progressive-runtime-architecture
+          - private-locator-recovery
+          - archive-protocol-architecture
+          - wallet-recovery-architecture
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
