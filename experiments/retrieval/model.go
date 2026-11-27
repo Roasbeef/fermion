@@ -100,16 +100,69 @@ func batchBuckets(reads uint64) uint32 {
 	return uint32(reads + (reads+1)/2)
 }
 
+// seconds converts scanned bytes and expanded selector rows to one-core
+// server time.
+func (r rates) seconds(scanned, expandedRows uint64) float64 {
+	return float64(scanned)/r.ScanBytesPerSecond +
+		float64(expandedRows)*r.ExpandSecondsPerRow
+}
+
+// dpfRead prices unbatched two-replica reads of a committed table. Each
+// read sends one key to each replica and scans both tables.
+func dpfRead(rows uint64, rowBytes int, reads uint64, r rates) projection {
+	depth := uint64(bits.Len64(rows - 1))
+	key, _ := dpf.KeySize(uint32(min(rows, dpf.MaxRows)))
+	scan := 2 * storedBytes(rows, rowBytes)
+
+	return projection{
+		Backend: "dpf", Reads: reads,
+		UploadBytes: 2 * uint64(key) * reads,
+		DownloadBytes: 2 * reads *
+			(uint64(rowBytes) + depth*twoserver.HashSize),
+		ServerScanBytes:     scan * reads,
+		ServerCoreSeconds:   r.seconds(scan*reads, 2*rows*reads),
+		ServerResidentBytes: scan,
+		Discloses:           "read count, unless both operators collude",
+	}
+}
+
+// batchRead prices one batch that wants the given number of rows. The
+// batch code stores three copies of the table across buckets and answers
+// one read per bucket, so the scan does not depend on the batch size.
+func batchRead(rows uint64, rowBytes int, wanted uint64,
+	r rates) projection {
+
+	buckets := uint64(batchBuckets(wanted))
+	bucketRows := cuckoo.Choices * ((rows + buckets - 1) / buckets)
+	if layout, err := cuckoo.NewBatch(
+		cuckoo.Seed{}, uint32(min(rows, math.MaxUint32)),
+		uint32(buckets),
+	); err == nil {
+		// The layout rounds the row count up to a prime.
+		bucketRows = uint64(layout.BucketRows())
+	}
+	depth := uint64(bits.Len64(bucketRows - 1))
+	key, _ := dpf.KeySize(uint32(min(bucketRows, dpf.MaxRows)))
+	scan := 2 * buckets * storedBytes(bucketRows, rowBytes)
+
+	return projection{
+		Backend: "dpf batch", Reads: buckets,
+		UploadBytes: 2 * uint64(key) * buckets,
+		DownloadBytes: 2 * buckets *
+			(uint64(rowBytes) + depth*twoserver.HashSize),
+		OneTimeDownloadBytes: buckets * twoserver.HashSize,
+		ServerScanBytes:      scan,
+		ServerCoreSeconds:    r.seconds(scan, 2*buckets*bucketRows),
+		ServerResidentBytes:  scan,
+		Discloses:            "batch size, unless both operators collude",
+	}
+}
+
 // project prices every backend for one shape with the measured rates.
 func project(s shape, r rates) []projection {
 	slots, reads := s.slots(), s.reads()
 	share := uint64(s.SlotBytes) + s.proofBytes()
-	key, _ := dpf.KeySize(uint32(min(slots, dpf.MaxRows)))
 	scan := 2 * s.tableBytes()
-	seconds := func(scanned uint64, expandedRows uint64) float64 {
-		return float64(scanned)/r.ScanBytesPerSecond +
-			float64(expandedRows)*r.ExpandSecondsPerRow
-	}
 
 	out := []projection{{
 		Backend: "clear index", Reads: reads,
@@ -121,40 +174,13 @@ func project(s shape, r rates) []projection {
 		UploadBytes:         2 * ((slots + 7) / 8) * reads,
 		DownloadBytes:       2 * share * reads,
 		ServerScanBytes:     scan * reads,
-		ServerCoreSeconds:   seconds(scan*reads, 0),
+		ServerCoreSeconds:   r.seconds(scan*reads, 0),
 		ServerResidentBytes: scan,
 		Discloses:           "read count, unless both operators collude",
-	}, {
-		Backend: "dpf", Reads: reads,
-		UploadBytes:         2 * uint64(key) * reads,
-		DownloadBytes:       2 * share * reads,
-		ServerScanBytes:     scan * reads,
-		ServerCoreSeconds:   seconds(scan*reads, 2*slots*reads),
-		ServerResidentBytes: scan,
-		Discloses:           "read count, unless both operators collude",
-	}}
-
-	// The batch code stores three copies of the table across buckets
-	// and answers one read per bucket.
-	buckets := uint64(batchBuckets(reads))
-	sub := (slots + buckets - 1) / buckets
-	bucketRows := cuckoo.Choices * sub
-	bucketDepth := uint64(bits.Len64(bucketRows - 1))
-	bucketKey, _ := dpf.KeySize(uint32(min(bucketRows, dpf.MaxRows)))
-	bucketScan := 2 * buckets * storedBytes(bucketRows, s.SlotBytes)
-	out = append(out, projection{
-		Backend: "dpf batch", Reads: buckets,
-		UploadBytes: 2 * uint64(bucketKey) * buckets,
-		DownloadBytes: 2 * buckets *
-			(uint64(s.SlotBytes) + bucketDepth*twoserver.HashSize),
-		OneTimeDownloadBytes: buckets * twoserver.HashSize,
-		ServerScanBytes:      bucketScan,
-		ServerCoreSeconds: seconds(
-			bucketScan, 2*buckets*bucketRows,
-		),
-		ServerResidentBytes: bucketScan,
-		Discloses:           "batch size, unless both operators collude",
-	})
+	},
+		dpfRead(slots, s.SlotBytes, reads, r),
+		batchRead(slots, s.SlotBytes, reads, r),
+	}
 
 	// The hint-based single-server read carries the path in the record.
 	if params, err := lwe.NewParams(
@@ -286,4 +312,142 @@ func (p published) walletBytes(scripts int) uint64 {
 	reads := cuckoo.Choices * uint64(scripts)
 
 	return p.SetupUploadBytes + reads*(p.UploadBytes+p.DownloadBytes)
+}
+
+// tieredProjection is the modeled cost of one family read directly and
+// membership first.
+type tieredProjection struct {
+	Family string
+	shape
+
+	// EntriesPerSlot is the number of directory entries, and so of
+	// tags, that one keyword slot holds. Bound is the public number of
+	// second-tier reads.
+	EntriesPerSlot int
+	Bound          int
+
+	// TagTableBytes is one replica's first-tier rows and tree.
+	TagTableBytes uint64
+
+	Direct          projection
+	Tier1           projection
+	Tier2           projection
+	MembershipFirst projection
+
+	// ExpectedFalseMatches is the expected number of tag matches from
+	// scripts with no history, each of which uses one second-tier
+	// read.
+	ExpectedFalseMatches float64
+}
+
+// combine sums two tiers into one restore.
+func combine(a, b projection) projection {
+	a.Backend = "membership first"
+	a.Reads += b.Reads
+	a.UploadBytes += b.UploadBytes
+	a.DownloadBytes += b.DownloadBytes
+	a.OneTimeDownloadBytes += b.OneTimeDownloadBytes
+	a.ServerScanBytes += b.ServerScanBytes
+	a.ServerCoreSeconds += b.ServerCoreSeconds
+	a.ServerResidentBytes += b.ServerResidentBytes
+	a.ColdClientBytes = a.UploadBytes + a.DownloadBytes +
+		a.OneTimeDownloadBytes
+
+	return a
+}
+
+// withCold fills the cold transfer of one tier.
+func withCold(p projection) projection {
+	p.ColdClientBytes = p.UploadBytes + p.DownloadBytes +
+		p.OneTimeDownloadBytes
+
+	return p
+}
+
+// projectMembership prices the two-replica families for one keyword
+// table read directly and membership first. The first tier holds one tag
+// per directory entry in rows of tagRowBytes.
+func projectMembership(s shape, entriesPerSlot, bound int,
+	r rates) []tieredProjection {
+
+	slots, reads := s.slots(), s.reads()
+	tagRows := (slots*uint64(entriesPerSlot)*tagBytes + tagRowBytes - 1) /
+		tagRowBytes
+
+	// Every tag in a candidate slot is compared, and an occupied one
+	// matches an unrelated script with probability 1/65,535.
+	falseMatches := float64(reads) * float64(entriesPerSlot) *
+		loadFactor / 65535
+
+	base := tieredProjection{
+		shape: s, EntriesPerSlot: entriesPerSlot, Bound: bound,
+		TagTableBytes:        storedBytes(tagRows, tagRowBytes),
+		ExpectedFalseMatches: falseMatches,
+	}
+
+	unbatched := base
+	unbatched.Family = "dpf"
+	unbatched.Direct = withCold(dpfRead(slots, s.SlotBytes, reads, r))
+	unbatched.Tier1 = withCold(dpfRead(tagRows, tagRowBytes, reads, r))
+	unbatched.Tier2 = withCold(
+		dpfRead(slots, s.SlotBytes, uint64(bound), r),
+	)
+	unbatched.MembershipFirst = combine(unbatched.Tier1, unbatched.Tier2)
+
+	batched := base
+	batched.Family = "batch"
+	batched.Direct = withCold(batchRead(slots, s.SlotBytes, reads, r))
+	batched.Tier1 = withCold(batchRead(tagRows, tagRowBytes, reads, r))
+	batched.Tier2 = withCold(
+		batchRead(slots, s.SlotBytes, uint64(bound), r),
+	)
+	batched.MembershipFirst = combine(batched.Tier1, batched.Tier2)
+
+	return []tieredProjection{unbatched, batched}
+}
+
+// publishedTiered prices a stateless single-server restore read directly
+// and membership first, from published positional read sizes.
+type publishedTiered struct {
+	Source  string
+	Scheme  string
+	Scripts int
+	Bound   int
+
+	// Tier1DatabaseBytes and Tier2DatabaseBytes are the sizes the
+	// published reads were measured at.
+	Tier1DatabaseBytes uint64
+	Tier2DatabaseBytes uint64
+
+	DirectBytes          uint64
+	DirectServerSeconds  float64
+	MembershipBytes      uint64
+	MembershipServerSecs float64
+}
+
+// publishedMembership uses YPIR Table 1, whose one-bit-record sizes
+// depend on the database size alone: 846 KB up and 12 KB down at 1 GB
+// and 7.8 GB/s, 2.5 MB up and 12 KB down at 32 GB and 12.1 GB/s. A
+// two-byte tag per 64-byte entry makes the first tier one thirty-second
+// of the second, which is that pair of sizes. Records that carry a
+// Merkle path need a larger response than these.
+func publishedMembership(scripts, bound int) publishedTiered {
+	const (
+		smallRead = (846 + 12) << 10
+		largeRead = 2560<<10 + 12<<10
+		smallSecs = 1 / 7.8
+		largeSecs = 32 / 12.1
+	)
+	reads := cuckoo.Choices * uint64(scripts)
+
+	return publishedTiered{
+		Source: "YPIR", Scheme: "YPIR, 1-bit records",
+		Scripts: scripts, Bound: bound,
+		Tier1DatabaseBytes: 1 << 30, Tier2DatabaseBytes: 32 << 30,
+		DirectBytes:         reads * largeRead,
+		DirectServerSeconds: float64(reads) * largeSecs,
+		MembershipBytes:     reads*smallRead + uint64(bound)*largeRead,
+		MembershipServerSecs: float64(reads)*smallSecs +
+			float64(bound)*largeSecs,
+	}
 }

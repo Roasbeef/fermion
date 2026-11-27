@@ -61,3 +61,7 @@ Implemented a distributed point function, a selector-folding Merkle read, a thre
 ## [2026-11-27] query | Which retrieval system is best, and for which wallet
 
 Filed the scaling of each system against rescan length, watch-set size and usage, with the rescan length at which each retrieval profile equals a filter download. The batched two-replica read passes filters after six hours at 41 scripts and 5.5 days at 1,001. A stateless single server passes them after 16 days to 7.4 years depending on read size and watch set. Recorded why the batched read sits near a floor for its assumptions and which changed assumptions would pass it. [Scaling and break-even](retrieval-families.md#how-each-cost-scales) · [Past this design point](retrieval-families.md#past-this-design-point)
+
+## [2026-11-27] experiment | Membership first
+
+Read a two-byte tag table before the keyword table, with a fixed eight second-tier reads, through unbatched DPF, batched DPF and the hint-based single server on 2^20 slots. Every variant matches the clear lookup and sends the same traffic with and without history. Server time falls from 11.4 s to 0.87 s for unbatched DPF and from 85.8 s to 7.8 s for the single server. The batched restore goes from 0.25 s to 0.30 s and from 342 kB to 207 kB. This corrects the study, which had expected the split to shrink the batched scan. [Membership first](../experiments/retrieval/README.md#membership-first) · [Receipt](../experiments/retrieval/membership-receipt.json)

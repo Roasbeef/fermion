@@ -133,7 +133,8 @@ per supported batch size. [LIGHTWEB](../raw/sources.md)
 **Single-server retrieval is bounded by upload and by one scan per read.**
 A stateless read costs 0.4 to 2.5 MiB and grows with the table. Unused
 lookahead scripts cost exactly as much as used ones, because the schedule is
-padded. A filter scan pays nothing extra for them. At InsPIRe-size queries a
+padded. Reading a tag table first lowers that to the price of a read on a
+table one thirty-second the size, which is two to three times less. A filter scan pays nothing extra for them. At InsPIRe-size queries a
 one-year filter scan is cheaper beyond roughly a thousand scripts, and at
 YPIR-size queries beyond roughly 150. Batched stateless schemes would change
 this. The one candidate is a recent preprint without code, and nothing
@@ -218,7 +219,7 @@ few hours behind the tip. The question is whether its preconditions hold.
 
 The batched two-replica read is close to a floor for its assumptions. Upload is one logarithmic key per bucket, download is the row and its path, and a stateless server without preprocessing has to touch the table at least once where this design scans three copies. Further gains come from changing an assumption.
 
-- **A smaller first table.** Most of a restore is unused lookahead, and for those scripts the wallet needs one fact: whether the script was ever used. A compact membership table read first, with history fetched only for hits under a public bound, would cut the scan by the ratio of the two tables. Nobody has measured it here.
+- **A smaller first table.** Most of a restore is unused lookahead, and for those scripts the wallet needs one fact: whether the script was ever used. A two-byte tag table read first, with keyword slots fetched only for tag matches under a public bound, was measured in Go. It cuts server time 13 times for unbatched DPF reads and 11 times for the hint-based single server, where the server pays per read. It does not cut the batched scan, which already reads the keyword table a fixed three times: there transfer falls 39% and server time rises a fifth. An earlier version of this page expected the scan itself to shrink. Priced with published stateless reads, a single-server restore becomes two to three times cheaper to talk to and six to nineteen times cheaper to run, and a thousand-script restore is still 2.7 GB. [Membership first](../experiments/retrieval/README.md#membership-first)
 - **Returning clients.** The cold constraint binds the first contact only. A wallet that keeps state can use hint-based or offline-online reads with sublinear server time.
 - **An asymmetric second server.** A hint server beside one full replica would relax the cost of two operators each holding three copies.
 - **Stateless single-server batches.** A reviewed implementation at tens of gigabytes would remove the non-collusion assumption. This is the change that would move the best design.
@@ -230,7 +231,6 @@ The batched two-replica read is close to a floor for its assumptions. Upload is 
 - Build the hashed directory from the bounded mainnet extraction and record
   events per script, slot overflow and the page budget it implies. Usage is
   the one axis above with no data behind it.
-- Prototype the membership-first read and price it on the same wallet.
 - Run the batched read across cores at 16 GiB or more and record memory
   bandwidth, which the single-core rate cannot predict.
 - Put the two-replica read behind the admission and wallet handoff

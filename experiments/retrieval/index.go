@@ -35,6 +35,22 @@ type index struct {
 	table     *twoserver.Table
 }
 
+// store is a committed table of fixed-size rows that a reader serves.
+type store struct {
+	rows     uint32
+	rowBytes int
+	image    []byte
+	table    *twoserver.Table
+}
+
+// store returns the keyword table as a readable store.
+func (idx *index) store() *store {
+	return &store{
+		rows: idx.slots, rowBytes: idx.slotBytes,
+		image: idx.image, table: idx.table,
+	}
+}
+
 // scriptKey derives the lookup key for a synthetic script. Identifiers
 // below the present count have history. All others are absent.
 func scriptKey(id uint64) []byte {

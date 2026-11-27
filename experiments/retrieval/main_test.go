@@ -103,7 +103,7 @@ func TestReadersRejectCorruptRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	watch := wallet(idx, 5, 2)
-	lwe, err := newLWEReader(idx)
+	lwe, err := newLWEReader(idx.store())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,9 +118,9 @@ func TestReadersRejectCorruptRows(t *testing.T) {
 		}
 	}
 	for name, r := range map[string]reader{
-		"clear": &clearReader{idx: idx},
-		"xor":   &selectorReader{idx: idx},
-		"dpf":   &selectorReader{idx: idx, compressed: true},
+		"clear": &clearReader{st: idx.store()},
+		"xor":   &selectorReader{st: idx.store()},
+		"dpf":   &selectorReader{st: idx.store(), compressed: true},
 	} {
 		if _, err := restore(idx, r, watch); !errors.Is(
 			err, twoserver.ErrProof,
@@ -212,5 +212,166 @@ func TestPublishedWalletBytes(t *testing.T) {
 	}
 	if batchBuckets(123) != 185 || batchBuckets(3) != 5 {
 		t.Fatal("batch size changed")
+	}
+}
+
+// TestMembershipFirstMatchesOracle runs each family directly and
+// membership first on a small table and compares both with the clear
+// lookup.
+func TestMembershipFirstMatchesOracle(t *testing.T) {
+	for _, wallet := range [][2]int{{1, 1}, {7, 0}, {41, 3}} {
+		got, err := runMembership(
+			11, 96, wallet[0], wallet[1], 8,
+			[]string{"dpf", "batch", "lwe"},
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range got.Families {
+			if !f.DirectMatchesOracle || !f.MembershipMatchesOracle {
+				t.Fatalf("%v: %s differs from the oracle",
+					wallet, f.Family)
+			}
+			if f.TagMatches-f.FalsePositives != wallet[1] {
+				t.Fatalf("%v: %s found %d of %d scripts",
+					wallet, f.Family,
+					f.TagMatches-f.FalsePositives, wallet[1])
+			}
+		}
+	}
+}
+
+// TestMembershipScheduleIsFixed checks that both tiers send the same
+// traffic whether the wallet has history or not.
+func TestMembershipScheduleIsFixed(t *testing.T) {
+	var traffic [2][]uint64
+	for i, active := range []int{0, 5} {
+		got, err := runMembership(
+			11, 96, 20, active, 8, []string{"dpf", "batch"},
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range got.Families {
+			for _, tier := range []transfer{f.Tier1, f.Tier2} {
+				traffic[i] = append(traffic[i],
+					uint64(tier.Reads), tier.UploadBytes,
+					tier.DownloadBytes, tier.ServerScanBytes)
+			}
+		}
+	}
+	if len(traffic[0]) == 0 {
+		t.Fatal("no traffic recorded")
+	}
+	for j := range traffic[0] {
+		if traffic[0][j] != traffic[1][j] {
+			t.Fatalf("traffic differs with history: %v, %v",
+				traffic[0], traffic[1])
+		}
+	}
+}
+
+// TestMembershipBound rejects a wallet with more hits than the public
+// second-tier budget.
+func TestMembershipBound(t *testing.T) {
+	if _, err := runMembership(
+		11, 96, 20, 9, 8, []string{"dpf"},
+	); !errors.Is(err, errBound) {
+		t.Fatalf("exceeded the bound: %v", err)
+	}
+}
+
+// TestMembershipTableTracksKeywordTable checks every tag against its
+// slot and that a corrupted tag row is rejected.
+func TestMembershipTableTracksKeywordTable(t *testing.T) {
+	idx, err := buildIndex(10, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tags, err := buildMembership(idx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	occupied := uint64(0)
+	for slot := range idx.slots {
+		tag := uint16(tags.image[2*slot])<<8 | uint16(tags.image[2*slot+1])
+		key := idx.image[int(slot)*idx.slotBytes:][:keyBytes]
+		if tag == emptyTag {
+			if string(key) != string(make([]byte, keyBytes)) {
+				t.Fatalf("slot %d: occupied without a tag", slot)
+			}
+			continue
+		}
+		occupied++
+		if tag != tagOf(key) {
+			t.Fatalf("slot %d: wrong tag", slot)
+		}
+	}
+	if occupied != idx.present {
+		t.Fatalf("%d tags for %d scripts", occupied, idx.present)
+	}
+
+	// Clear the tag of an active script after the tree is built.
+	watch := wallet(idx, 5, 2)
+	for slot := range idx.slots {
+		key := idx.image[int(slot)*idx.slotBytes:][:keyBytes]
+		if string(key) == string(watch[0]) {
+			tags.image[2*slot] ^= 0xff
+		}
+	}
+	tier1 := &selectorReader{st: tags, compressed: true}
+	tier2 := &selectorReader{st: idx.store(), compressed: true}
+	if _, _, err := restoreMembershipFirst(
+		idx, tier1, tier2, watch, 8,
+	); !errors.Is(err, twoserver.ErrProof) {
+		t.Fatalf("accepted a corrupt tag row: %v", err)
+	}
+}
+
+// TestMembershipModelMatchesMeasuredTraffic requires the two-replica
+// tier formulas to equal what the tiers sent.
+func TestMembershipModelMatchesMeasuredTraffic(t *testing.T) {
+	got, err := runMembership(
+		12, 128, 41, 3, 8, []string{"dpf", "batch"},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, f := range got.Families {
+		p := got.ModelCheck[i]
+		if p.Family != f.Family {
+			t.Fatalf("model order differs: %s, %s", p.Family, f.Family)
+		}
+		for name, pair := range map[string]struct {
+			measured transfer
+			modeled  projection
+		}{
+			"direct": {f.Direct, p.Direct},
+			"tier 1": {f.Tier1, p.Tier1},
+			"tier 2": {f.Tier2, p.Tier2},
+			"tiers":  {f.MembershipFirst, p.MembershipFirst},
+		} {
+			m, want := pair.measured, pair.modeled
+			if uint64(m.Reads) != want.Reads ||
+				m.UploadBytes != want.UploadBytes ||
+				m.DownloadBytes != want.DownloadBytes ||
+				m.OneTimeDownloadBytes != want.OneTimeDownloadBytes ||
+				m.ServerScanBytes != want.ServerScanBytes ||
+				m.cold() != want.ColdClientBytes {
+
+				t.Fatalf("%s %s: measured %+v, modeled %+v",
+					f.Family, name, m, want)
+			}
+		}
+	}
+}
+
+// TestPublishedMembership pins the single-server arithmetic.
+func TestPublishedMembership(t *testing.T) {
+	got := publishedMembership(41, 16)
+	if got.DirectBytes != 123*(2572<<10) ||
+		got.MembershipBytes != 123*(858<<10)+16*(2572<<10) {
+
+		t.Fatalf("unexpected totals: %+v", got)
 	}
 }

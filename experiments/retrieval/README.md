@@ -135,6 +135,74 @@ schedule at the database size each source measured:
 
 [ETH, YPIR, RESP and PIRO](../../raw/sources.md)
 
+## Membership first
+
+A second mode reads a small tag table before the keyword table. The tag
+table holds a two-byte tag for every slot, 32 to a 64-byte row, under its own
+root. The wallet reads the tag row of each script's three candidate slots.
+It then reads exactly eight keyword slots: one for each tag match and
+dummies for the rest. Both schedules depend only on the number of scripts
+and the public bound of eight. The tests check that traffic is identical
+with and without history, that a wallet over the bound is refused, and that
+a corrupted tag row is rejected. [Tiers](membership.go) · [Receipt](membership-receipt.json)
+
+```sh
+go run -mod=readonly ./experiments/retrieval -membership -log-slots 20 \
+  -out experiments/retrieval/membership-receipt.json
+```
+
+Measured on the same 2^20 slots and 41-script wallet. The tag table is
+2 MiB of rows against 256 MiB. Each pair is direct, then membership first.
+
+| Family | Cold transfer | Server bytes read | Server time, one core |
+| --- | ---: | ---: | ---: |
+| DPF, unbatched | 283,884 B → 194,846 B | 82.5 GB → 6.4 GB | 11.4 s → 0.87 s |
+| DPF batch | 342,250 B → 207,464 B | 2.39 GB → 2.45 GB | 0.25 s → 0.30 s |
+| LWE hint | 146.0 MB → 137.4 MB | 205.6 GB → 16.9 GB | 85.8 s → 7.8 s |
+
+- **It helps where the server pays per read.** Unbatched reads scan the
+  whole table each time. Moving 123 of them to a table 80 times smaller and
+  keeping eight on the large one cuts server time 13 times for DPF and 11
+  times for the single server.
+- **It does not help the batched scan.** A batch scans three copies of the
+  keyword table whatever it wants from them, and the padded second tier is
+  still a batch. Server time rises by a fifth for the extra tag scan.
+  Transfer falls by 39%, because most buckets now return a 64-byte row.
+- **The single server still ships a hint per table.** Online traffic falls
+  from 28.4 MB to 5.6 MB. The two hints total 131.8 MB, more than the
+  117.5 MB of the one.
+
+Projected to 128 GiB with sixteen 64-byte entries per slot and a bound of
+sixteen. The tag table is 4 GiB of rows, 8 GiB with its tree. This receipt
+timed the scan once at 5.3 GB/s, so its core-seconds run about a quarter
+above the main receipt's. Compare within a row.
+
+| Scripts | DPF batch, transfer | DPF batch, core-seconds | DPF unbatched, core-seconds | Expected false tag matches |
+| ---: | ---: | ---: | ---: | ---: |
+| 41 | 0.75 MB → 0.49 MB | 175 → 190 | 6,808 → 1,300 | 0.02 |
+| 201 | 3.42 MB → 1.70 MB | 168 → 187 | 33,375 → 2,917 | 0.12 |
+| 1,001 | 16.1 MB → 7.2 MB | 171 → 188 | 166,212 → 11,002 | 0.59 |
+
+The same split priced with published stateless single-server reads, a 1 GB
+tag table before a 32 GB keyword table:
+
+| Scripts | Transfer | Server time |
+| ---: | ---: | ---: |
+| 41 | 324 MB → 150 MB | 325 s → 58 s |
+| 201 | 1,588 MB → 572 MB | 1,595 s → 120 s |
+| 1,001 | 7,909 MB → 2,681 MB | 7,942 s → 427 s |
+
+Those sizes are YPIR's for one-bit records at each database size. A record
+that carries a Merkle path needs a larger response. The split makes a
+single server two to three times cheaper to talk to and six to nineteen
+times cheaper to run. A thousand-script restore is still 2.7 GB, more than
+two years of filters. [YPIR](../../raw/sources.md)
+
+The split adds a round trip, a second committed table and a public bound. A
+wallet with more hits than the bound needs a fixed policy, since a visible
+retry reveals that it exceeded the bound. A false tag match uses one
+second-tier read and is resolved by the key in the slot.
+
 ## What tokens and buckets disclose
 
 A deterministic search token is the query shape of searchable encryption and
