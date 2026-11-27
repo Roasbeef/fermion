@@ -60,3 +60,9 @@ forks, the upstream PIR artifacts and the formal tools are not available
 unless the environment provides them. The simnet suite, the YPIR and DuetORAM
 native runs, the zkVM prover and the formal checks therefore stay unrun in
 most sessions. Say so in the report instead of inferring their result.
+
+Counting guest cycles is the exception. On 2026-11-27 a cloud session built
+a Go guest and ran it in the RISC Zero executor from public release
+archives, with no prover and no Git LFS. The commands are in
+[the proof wave brief](docs/proof-wave.md#toolchain). Proving belongs on a
+machine with a GPU.

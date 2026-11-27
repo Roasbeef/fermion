@@ -1,0 +1,311 @@
+# Proof wave brief
+
+This brief hands the proof work to a machine with a GPU. It records what a
+recursive receipt would replace in a light client, what has been measured,
+and the ordered steps that turn the 16-header receipt into a proof of the
+whole header chain and then of filter derivation. Nothing in it is adopted
+by an RFC. [Handoff](next.md) · [Proof notes](../wiki/proofs.md) ·
+[Proofs #10](https://github.com/Roasbeef/fermion/issues/10)
+
+Start at [step 1](#steps). The base revision is the commit that added this
+file on branch `ccr-4ec326b5-9lkz6z`.
+
+## The question
+
+Can a succinct proof remove the header chain from a light client? There are
+two chains, and the answer differs.
+
+| | Block headers | BIP157 filter headers |
+| --- | --- | --- |
+| Download at height 977,759 | 78,220,800 B | 31,288,320 B |
+| What the chain gives the client | Proof of work, so it can pick the most-work tip | A way to notice that two peers disagree about a filter |
+| What a receipt gives instead | The same claim, checked once by the prover | A stronger claim: the filter was derived from the block |
+| Guest work per block | About 2,650 cycles, measured on a reduced statement | About 40 million cycles, modeled |
+
+The two downloads are arithmetic on the tip height. Together they are
+109.5 MB. A year of taproot created-only filters is 67 MB and the projected
+two-replica restore is 0.75 MB, so after the earlier waves the header chains
+are the largest fixed cost a cold wallet pays.
+[Filter floor](../experiments/filterfloor/README.md) ·
+[Retrieval study](../wiki/retrieval-families.md)
+
+## What a receipt replaces and what it leaves
+
+A header-chain receipt carries a journal with the tip hash, height,
+chainwork and a root over every block hash. A client that verifies it has
+what 78 MB of headers gave it, with these differences.
+
+- **Tip selection stays with peers.** The receipt shows a chain is valid by
+  proof of work. It does not show that no heavier chain exists. The client
+  still asks several peers for their best tip and receipt and keeps the one
+  with the most work. Eclipse resistance is unchanged.
+- **The tail stays raw.** A receipt lags the tip by its proving time. The
+  client fetches the few 80-byte headers past the proven tip and checks them
+  itself.
+- **Single headers come with a path.** To check a transaction against a
+  block, the client fetches that header and a Merkle path to the root. An
+  opening under an epoch root is at most 352 bytes.
+  [Opening test](../experiments/chainproof/chainproof_test.go)
+- **The wall clock stays with the client.** The guest can check median time
+  past. The rule that a block is not too far in the future needs the
+  verifier's clock, so the journal reports the largest timestamp it saw.
+- **The guest becomes consensus code.** The image ID pins the header rules.
+  A guest bug is a consensus bug, and a rule change needs a new image ID
+  shipped like a release.
+- **Soundness is a new assumption.** The client trusts the proof system at
+  its stated security level in place of rechecking 978 thousand hashes.
+
+A filter receipt changes more. BIP157 filter headers are not committed by
+consensus. They let a client detect disagreement and then download the block
+to settle it, which needs one honest peer. A derivation proof removes that
+assumption and the 31 MB chain. It also supplies the commitment that tuned
+and type-restricted filters lacked: one 32-byte root per filter kind in a
+shared journal. A client scanning a contiguous range hashes the filters it
+downloaded and compares one root, so the commitment adds no bytes per block.
+
+## Evidence so far
+
+| Grade | Result | Where |
+| --- | --- | --- |
+| Measured, proved | 16 headers across a retarget: 223,455 B succinct receipt, 270.1 s on four CPU cores, 22.0 ms to verify, 162,751 user cycles in 3 segments. go-zkvm `8f399329df5f`, older hash path | [Receipt](../experiments/headerproof/measurement.json) |
+| Measured, executed | One epoch of 2,016 modern headers: 1,566 cycles per header to hash, link and target-check, 994 per Merkle node, 5,346,254 in total. go-zkvm `b301a319944e`, `accel/sha256` | [Receipt](../experiments/chainproof/cycles.json) |
+| Session, not reproduced by a checked-in command | The 16-header guest rebuilt at go-zkvm `b301a319944e`: 154,425 cycles on the old `zkvm.SumSHA256` path, 83,953 with `accel/sha256`, 77,822 with `accel/sha256` and `-opt=2` | [Below](#session-measurements) |
+| Session, not reproduced by a checked-in command | Per block of epoch 484: 4,199 transactions, 743,119 B stripped, 18,012 compressions for txids, 4,203 Merkle nodes, 6,821 distinct previous transactions of which 2,562 are in the same block | [Below](#session-measurements) |
+| Projected | 2.6 billion cycles for the reduced header statement over 977,760 headers | [Chain proof probe](../experiments/chainproof/README.md#projection) |
+| Modeled | About 40 million cycles of hashing per block to derive a basic filter with authenticated spent scripts, about 16 million for a created-only filter | [Below](#filter-derivation-model) |
+
+The 16-header receipt's proving rate is 1,456 segment cycles per second on
+four cores of a Xeon Platinum 8573C. At that rate the reduced header
+statement takes about an hour per epoch and three weeks for the chain,
+before recursion. A basic-filter derivation takes about eight hours per
+block. Following the tip with filter proofs therefore needs roughly 70,000
+cycles per second sustained, fifty times that CPU. Both figures are
+projections from one small proof.
+
+## Statements
+
+These are proposals for the guests to build. Each one is written as native
+Go first, with a build-tagged hash, as the probe does.
+[Probe statement](../experiments/chainproof/chainproof.go)
+
+**Header step.** The input is the previous journal and a run of headers.
+The guest calls `zkvm.Verify` on its own image ID and the previous journal,
+checks the run and commits the next journal. The journal holds what the
+next step needs and nothing else.
+
+| Journal field | Why |
+| --- | --- |
+| Network tag and anchor hash | Domain separation and the starting point |
+| Tip hash and height | The claim |
+| Chainwork, 32 bytes | Tip selection. The pinned experiment's 64-bit work encoding does not reach modern heights |
+| Compact target and epoch start time | The next retarget |
+| Last eleven timestamps | Median time past for the next header |
+| Largest timestamp seen | The client's clock check |
+| Header commitment | Single-header openings. A root of per-epoch roots, appended as a Merkle mountain range |
+| Step image ID | The verifier pins one ID for every step |
+
+**Filter step.** The input adds the stripped block and, for a basic filter,
+each previous transaction a block input spends from another block. The
+guest hashes every transaction to its txid, rebuilds the block's Merkle root
+and compares it with the header. It hashes each supplied previous
+transaction and matches the txid in the outpoint, which authenticates the
+spent script without a UTXO commitment. It then builds each filter kind,
+hashes it and appends the hash to that kind's commitment. A created-only
+filter needs no previous transactions.
+
+**Order.** Prove the header step alone first. It is cheap and is the base
+case for composition. The filter step composes on top by verifying the
+header journal for the same block.
+
+## Steps
+
+Each step ends with a receipt beside its experiment and a row in the
+[register](../wiki/experiments.md). Report proving figures with the machine,
+the GPU, the backend and the segment size.
+
+1. **Reproduce the probe.** Run `experiments/chainproof/cycles.sh` on the
+   laptop and compare the cycle fields with the checked-in receipt. They
+   are deterministic for a given guest binary. A difference means a
+   different TinyGo or go-zkvm revision.
+   *Failure case:* flip a byte in the fixture and confirm the guest halts
+   with status 1 and no journal.
+2. **Find the GPU backend.** In the fork's `risc0/zkvm/Cargo.toml` the
+   `cuda` feature enables the GPU circuits and `metal` enables nothing
+   beyond `prove`. `host-core/Cargo.toml` in go-zkvm asks for `prove` only.
+   Confirm what the laptop's GPU can use before planning around it, then
+   prove the probe guest as a succinct receipt and record seconds, peak
+   memory, segment count and cycles per second.
+   *Acceptance:* the receipt verifies in a fresh process against the image
+   ID, and a changed journal field is rejected.
+3. **Move the 16-header guest to the accelerator.** Change
+   `hash_zkvm.go` to `accel/sha256`, pin go-zkvm `b301a319944e`, and
+   prove again. The image ID and the receipt change. Keep the old receipt
+   and measurement as the before row.
+   *Acceptance:* the same 140-byte journal, the same six rejected witnesses
+   and seven rejected claims, and a cycle count near 84,000.
+4. **Write the full header step.** Extend the probe statement with the
+   retarget, median time past, 256-bit chainwork and the journal above.
+   Test it natively on epoch 484 with its eleven context headers and the
+   first timestamp of epoch 483, which the fixture does not hold yet.
+   *Failure cases:* the six witnesses the pinned experiment rejects, plus a
+   wrong retarget at a real modern boundary.
+5. **Compose two epochs.** Prove epochs 483 and 484 separately, then a
+   step that verifies the first and extends it. Record the added recursion
+   time and confirm the receipt size does not grow.
+   *Acceptance:* a 223 kB-class receipt whose journal names height 977,759
+   and binds the anchor at the start of epoch 483.
+6. **Prove the chain.** Fetch all headers, prove 485 epochs in parallel and
+   fold them. Record total GPU time and the peak. Publish the tip journal
+   and receipt as a fixture.
+7. **Client accounting in Go.** Verify a tip receipt, a raw tail and
+   openings for a wallet's blocks, and count bytes against the 78 MB
+   baseline with the 6 and 435 true blocks of the filter floor replays.
+8. **Created-only filter step.** Write the block parser, SipHash and the
+   Golomb-coded set without btcd, test them natively against the filters
+   the filter floor experiment rebuilt, and count cycles on real blocks.
+   Prove one block.
+   *Judge:* block-dn serves no created-only filter, so compare with btcd's
+   builder over the same elements, as the filter floor digest does.
+9. **Basic filter step.** Add previous-transaction authentication. Fetch
+   the previous transactions for a handful of blocks, since the raw data
+   holds spent outputs and not the transactions that created them.
+   *Judge:* byte equality with block-dn's basic filter.
+10. **Decide.** With cycles per block and cycles per second in hand, state
+    whether filter proofs can follow the tip on the hardware available,
+    and at what lag.
+
+## Proving infrastructure questions
+
+The answers shape the later work and none is known yet.
+
+- **Throughput.** Cycles per second per GPU at the largest segment size
+  that fits its memory, for the composite and the succinct receipt.
+- **Parallelism.** Epochs are independent until the fold. How many provers
+  fit one GPU, and how the fold depth affects total time.
+- **Following the tip.** One header step is a few thousand cycles, so its
+  cost is the fixed overhead of a segment plus one recursion step. Measure
+  that floor.
+- **Receipt kind.** The succinct receipt is transparent and hash-based. A
+  Groth16 wrap is a few hundred bytes, a size not checked in this wave, and
+  adds a trusted setup and pairings. Decide whether a wallet would accept it
+  before measuring it.
+- **Verifier on a phone.** 22 ms on a Xeon is the only figure. The verifier
+  is a Rust library behind FFI today.
+- **Other proof systems.** Every system prices SHA-256 compressions, so the
+  counts in this brief carry over. A comparison with Magnetar and
+  BinarySpartan was planned and not started. A literature check of current
+  provers and of Bitcoin chain proofs was begun and stopped. Redo it before
+  choosing a system.
+
+## Toolchain
+
+These commands produced the checked-in probe receipt in a Linux x86-64
+container on 2026-11-27. On a machine where `rzup` works, the two direct
+downloads are `rzup install rust 1.97.0` and `rzup install r0vm 3.1.0`.
+
+```sh
+# Sibling checkouts.
+git clone https://github.com/Roasbeef/go-zkvm && git -C go-zkvm checkout b301a319944e48a6498f8f84ddf680a6f4b23a1f
+GIT_LFS_SKIP_SMUDGE=1 git clone --branch release/v3.1.0-go --single-branch https://github.com/Roasbeef/risc0
+git -C risc0 checkout 2da8bf6dff33cbb6e148d5f3b9b639929a582d7c
+git clone https://github.com/Roasbeef/tinygo-zkvm && git -C tinygo-zkvm checkout 3a9a23f2679af76883390e73f6f362d6785e829e
+
+# Executor and guest Rust toolchain, from the upstream releases.
+curl -fsSLO https://github.com/risc0/risc0/releases/download/v3.1.0/cargo-risczero-x86_64-unknown-linux-gnu.tgz
+curl -fsSLO https://github.com/risc0/rust/releases/download/r0.1.97.0/rust-toolchain-x86_64-unknown-linux-gnu.tar.gz
+mkdir -p r0vm rust-risc0
+tar xzf cargo-risczero-x86_64-unknown-linux-gnu.tgz -C r0vm
+tar xzf rust-toolchain-x86_64-unknown-linux-gnu.tar.gz -C rust-risc0
+rustup toolchain link risc0 "$PWD/rust-risc0"
+
+# Platform archive, from the fork's own script.
+make -C risc0/examples/c-guest platform-standalone
+
+# TinyGo 0.40.1 release with the fork's zkVM target and runtime copied in.
+curl -fsSLO https://github.com/tinygo-org/tinygo/releases/download/v0.40.1/tinygo0.40.1.linux-amd64.tar.gz
+tar xzf tinygo0.40.1.linux-amd64.tar.gz
+cp -r tinygo-zkvm/src/. tinygo/src/
+cp tinygo-zkvm/targets/zkvm.json tinygo-zkvm/targets/zkvm-platform.json \
+   tinygo-zkvm/targets/riscv32im-risc0-zkvm-elf.ld tinygo/targets/
+
+# Go 1.24.4 on PATH, then count cycles.
+fermion/experiments/chainproof/cycles.sh go-zkvm tinygo/bin/tinygo \
+  risc0/examples/c-guest/guest/out/platform/riscv32im-risc0-zkvm-elf/release/libzkvm_platform.a \
+  risc0/risc0/zkos/v1compat/elfs/v1compat.elf r0vm/r0vm out
+```
+
+The archive hashes were
+`415ca205d4408f5d768b9e4d623f2aac6b869329a6cf965f0c57a88a6dbb5871` for the
+executor, `100b597d605b706bec94e1d32bfaaf5851df8d75173f986d4b56a3e90916be53`
+for the Rust toolchain and
+`064fc0c07f4d71f7369b168c337caa88ef32a6b00b16449cea44790ccadfc2b4` for
+TinyGo. Executing a guest needs no proving circuits. Proving through
+go-zkvm's host library needs the fork's circuits from Git LFS, as its run
+guide says. The prebuilt `r0vm` carries its own and proves with
+`RISC0_DEV_MODE=0 r0vm --elf GUEST --initial-input INPUT --receipt OUT
+--receipt-kind succinct`, which no run here tried.
+
+## Session measurements
+
+These ran in the same container and have no checked-in command yet. Steps 3
+and 8 replace them.
+
+**The 16-header guest at go-zkvm `b301a319944e`.** A copy of the pinned
+experiment was built with a guest that prints `zkvm.CycleCount()` before it
+commits, and run in `r0vm` with the witness the host builds from the hex
+fixture.
+
+| Hash path | Build | Cycles |
+| --- | --- | ---: |
+| `zkvm.SumSHA256`, as pinned | `-opt=z` | 154,425 |
+| `accel/sha256` | `-opt=z` | 83,953 |
+| `accel/sha256` | `-opt=2` | 77,822 |
+
+The pinned measurement recorded 162,751 user cycles for the first row at the
+earlier revision, counted by the host after the commit and halt.
+
+**The accelerator self-test.** `make accel-selftest` in go-zkvm, run in
+`r0vm`: 1,123 cycles for an empty input, 1,367 at 55 bytes, 1,586 at 56,
+1,638 at 64, 1,694 at 119, 1,913 at 120 and 5,512 at 1,000. BIP-340
+verification took 226,493 to 234,357 cycles on valid signatures and an
+x-only tweak 90,958 to 94,868. These include the cost of reading the cycle
+counter around each call, which is why a 64-byte hash reads 1,638 here and
+994 inside the probe's tree.
+
+**Hashing per block of epoch 484.** A throwaway program over the 2,016 raw
+blocks the filter floor experiment fetched.
+
+| Per block, mean | Count |
+| --- | ---: |
+| Transactions | 4,199 |
+| Stripped bytes | 743,119 |
+| Compressions to hash every txid | 18,012 |
+| Merkle nodes | 4,203 |
+| Inputs | 7,719 |
+| Distinct previous transactions | 6,821 |
+| of which in the same block | 2,562 |
+| of which earlier in the two-week window | 2,899 |
+| Mean stripped size of those, with a 99,005 B maximum | 970 B |
+
+In the second week, 3,135 of 4,318 previous transactions outside the block
+were inside the window, at a mean of 1,056 B and 18.1 compressions each.
+Older ones are not in the raw data.
+
+## Filter derivation model
+
+The probe gives 994 cycles for a call of two compressions, and the self-test
+gives 273 cycles for each further compression in a long input. Take a call
+of k compressions as 450 + 273k cycles.
+
+| Work per block | Calls | Compressions | Cycles |
+| --- | ---: | ---: | ---: |
+| Txids, two calls each | 8,398 | 18,012 | 8.7 million |
+| Merkle nodes, two calls each | 8,406 | 12,609 | 7.2 million |
+| Previous transactions, two calls each, assuming older ones match the window | 8,600 | 77,000 | 24.9 million |
+| Filter hash and filter header | 4 | 295 | 0.1 million |
+| Basic filter, total | 25,400 | 108,000 | 40.9 million |
+| Created-only filter, total | 16,800 | 30,900 | 16.0 million |
+
+Parsing, 6,986 SipHash calls, the sort and the Golomb coding are not in the
+model. Step 8 measures them. The assumption that would change the total
+first is the size of previous transactions older than two weeks.
