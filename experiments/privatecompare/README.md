@@ -2,6 +2,8 @@
 
 A sparse 41-script restore projects to **492 MB with single-server SkrrtPIR** and **1,018 MB with the pure-online DuetORAM implementation**. Both totals cover script discovery, authenticated absence, history pages, padded transaction retrieval and Bitcoin inclusion branches. They also include a 4.35 MB public catalog. Progressive filters cost 679 MB on this trace. SkrrtPIR's communication advantage depends on how many pages the wallet reserves and where it verifies the search. Its best configuration still adds up to 17.5 hours of published per-batch server answer times. These results support further work on a sparse restore service. [Machine-readable comparison](comparison.json) · [Control study](../../simulations/walletscale/)
 
+Read the DuetORAM column as a lower bound for a model that cannot serve this workload. DuetORAM is a single-client scheme: one trusted client builds both trees and holds the position map, and every read rewrites server state. A wallet restoring from seed has neither the trees nor the map. The stateless two-server baseline for a public archive is a distributed point function read, which the later [retrieval experiment](../retrieval/README.md) measures in Go. Both totals here also inherit the epoch and binary-search layout of the control study. [Which families fit](../../wiki/retrieval-families.md)
+
 ## Client transfer
 
 Decimal MB, upload plus download. Duet's pure-online column includes read, write-back and amortized evictions for both servers, starting with a provisioned client and tree. SkrrtPIR includes all per-batch evaluation keys. Every case queries all public byte stripes, conceals the shard selected within them, and fetches 16 private body slots per epoch. The schedules reveal the interval, tier and watch-set size class. They assume independent epoch root pins, existing block headers and an authenticated, complete directory construction.
@@ -35,7 +37,7 @@ The wallet scans 52,560 blocks over 27 height-aligned epochs. It has one active 
 
 ## Reproduce
 
-From the repository root with Python 3.12, the schedule, proof checks and paper-based accounting run offline. The native artifact uses a separate Linux build.
+From the repository root with Python 3.12 or newer, the schedule, proof checks and paper-based accounting run offline. The native artifact uses a separate Linux build.
 
 ```sh
 python -B -m unittest experiments.privatecompare.test_compare experiments.privatecompare.test_directory_fixture experiments.privatecompare.test_body_fixture
@@ -43,4 +45,15 @@ python -B -m experiments.privatecompare.compare --output /tmp/fermion-comparison
 cmp /tmp/fermion-comparison.json experiments/privatecompare/comparison.json
 python -B -m experiments.privatecompare.body_fixture
 python -B -m experiments.privatecompare.directory_fixture
+go test -mod=readonly ./experiments/privatecompare
 ```
+
+The Go package in this directory ports the SkrrtPIR and DuetORAM accounting. Its test recomputes every field of `comparison.json` from the pinned geometry of 27 epochs, 41 scripts, 5,037 shards, 1,601 directory slots and 16 body slots. The wallet generator, fixtures and native runs remain in Python. [Go port](doc.go)
+
+## Known limits of the accounting
+
+- **Tree selection.** `duet.py` gives the narrow tree to any table of at most 10,000,000 rows, but that tree holds 8,290,303. A table between those sizes raises a capacity error instead of using the wide tree. The pinned body table has 8,257,537 rows and is unaffected. The Go port reproduces the rule and a test pins it.
+- **Client metadata.** The position arrays total 48.24 GB. The per-bucket client metadata the artifact also keeps is computed per epoch and never totalled. Over 27 epochs it adds 41.33 GB in the final-boundary cases and 31.71 GB in the per-probe cases.
+- **Selector encoding.** The artifact sends one byte per path slot where the paper counts one bit. Bit packing would lower the 1,018 MB total to about 830 MB.
+- **Published range.** DuetORAM's measurements stop at 2^17 blocks of at most 128 bytes. The byte counts here follow the artifact's formulas at 8 to 20 million blocks of about 1 KB. Latency at that size is unmeasured.
+- **SkrrtPIR tables.** The four shapes come from a preprint dated October 2026 with no public implementation. A second literature pass could reach its abstract only.
