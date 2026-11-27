@@ -1,0 +1,33 @@
+{
+  "Statement": "linked headers at one compact target, with a Merkle root",
+  "FirstHeight": 975744,
+  "LastHeight": 977759,
+  "Headers": 2016,
+  "Journal": "d8d0cab226457cc80a9c4fdc0aa45c33090948b566d001000000000000000000bfddb3ed4ce890a6cd46f25dfc6c8b324096898e894c0100000000000000000073160217e00700004c092bd05a140c61b1b7cef9a21e3f326c38b8fb4e924b32cd7a0c41cc12db17",
+  "Executor": "risc0-r0vm 3.1.0",
+  "GoZKVM": "b301a319944e48a6498f8f84ddf680a6f4b23a1f",
+  "TinyGo": "tinygo version 0.40.1 linux/amd64 (using go version go1.24.4 and LLVM version 20.1.1)",
+  "Proved": false,
+  "Runs": [
+    {
+      "Build": "opt-z",
+      "GuestBytes": 116864,
+      "ReadCycles": 184728,
+      "HeaderCycles": 3157928,
+      "RootCycles": 2003598,
+      "TotalCycles": 5346254,
+      "CyclesPerHead": 1566.4325396825398,
+      "CyclesPerNode": 994.3414392059553
+    },
+    {
+      "Build": "opt-2",
+      "GuestBytes": 126944,
+      "ReadCycles": 184728,
+      "HeaderCycles": 3073223,
+      "RootCycles": 1926821,
+      "TotalCycles": 5184772,
+      "CyclesPerHead": 1524.4161706349207,
+      "CyclesPerNode": 956.2387096774194
+    }
+  ]
+}
