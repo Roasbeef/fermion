@@ -106,7 +106,7 @@ encoded bytes each in the artifact. The encoded database alone would be
 133 MiB before preprocessing allocations. This experiment has no local 64 KiB
 latency or throughput result.
 
-Table 7 in the paper reports larger-record results on the authors' machine
+Table 5 in the paper reports larger-record results on the authors' machine
 and lists about 2.2 MB upload, 444 KB download and 5.24 seconds server time
 for its 32 GB case with 64 KB records. The numbers describe that setup.
 [Menon and Wu, USENIX Security 2024, §§4.4, 4.6](https://www.usenix.org/system/files/usenixsecurity24-menon.pdf) ·

@@ -2,6 +2,8 @@
 
 A cold wallet looking up one known script across a year of modern-sized blocks transfers an estimated 1.95 MB with publicly routed two-server XOR, 305 MB with routed single-server YPIR, or 1.16 GB with BIP157. Add 20 unused scripts on each HD branch and the estimates become 78 MB, 12.52 GB and 1.16 GB. The routed results assume a new archive service that sees which shard each script selects. The body service sees each selected transaction. Querying every shard brings XOR to 389 GB in the 41-script case. These are client upload plus download, in decimal units.
 
+The PIR columns price one archive layout: 2,016-block epochs of 4,096-row shards, a sorted directory read in eleven probes, a fixed page budget and a full-length selector or native YPIR query per read. A later Go experiment replaces those with hashed slots, distributed point function keys and a batch code, and measures a two-replica restore of the same 41 scripts at 0.34 MB on a 256 MiB table with no shard named. Read the PIR columns as the cost of this layout. The filter columns do not depend on it. [Retrieval experiment](../../experiments/retrieval/README.md) · [Which families fit](../../wiki/retrieval-families.md)
+
 ## Where each approach wins
 
 The one-year example holds the same 53 distinct matched heights, 64 unique transactions and 27 archive epochs fixed. All candidate blocks, including expected false positives, are fetched for the filter protocols. Both PIR backends use the same fixed read schedule. The second-to-last column fetches a full block for every true hit. The last queries every shard for each script, then uses direct body retrieval. [All 80 chart cells](results/chart.csv)
@@ -66,7 +68,7 @@ The simulator reproduces all eight upload/download pairs in the matched small-ar
 
 ## Reproduce
 
-Run from the repository root with Python 3.12. The sweep, trace reconstruction, historical estimates, skew cases and tests work offline using the standard library. The plot requires Matplotlib.
+Run from the repository root with Python 3.12 or newer. These commands rewrite the checked-in results in place. To check a change, pass `--out` or `--output` with a temporary path and compare, as the [workflow](../../.github/workflows/wallet-scale.yml) does. The sweep, trace reconstruction, historical estimates, skew cases and tests work offline using the standard library. The plot requires Matplotlib.
 
 ```sh
 python -B -m unittest discover -s simulations/walletscale -p '*test*.py'

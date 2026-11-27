@@ -11,3 +11,7 @@ Start with the [current handoff](next.md). It records the latest working path, t
 | What do the backends cost on the same wallet? | [Measured comparison](../experiments/ypir/README.md), [BIP157 fixture](../experiments/comparison/README.md) and [real mainnet filter replay](../experiments/filterreplay/README.md) |
 | Which claims can I verify today? | [Header receipt](../experiments/headerproof/README.md), [UTXO openings](../rfc/utxo-proof.md) and [open-channel registry](../rfc/channel-root-profile.md) |
 | What evidence supports a design choice? | [Research wiki](../wiki/index.md), [source catalog](../raw/sources.md) and [formal checks](../formal/README.md) |
+| When is private retrieval worth its cost? | [Retrieval study](../wiki/retrieval-families.md), [Go measurements](../experiments/retrieval/README.md), [wallet-scale model](../simulations/walletscale/README.md) and [backend projection](../experiments/privatecompare/README.md) |
+| How does a wallet choose replicas and survive a snapshot rollover? | [Admission and rollover](../rfc/archive-discovery.md) |
+| How is a snapshot derived from blocks, and what is the target design? | [Bounded extractor](../extract/README.md) and [archive protocol architecture](archive-protocol-architecture.md) |
+| How do I run the peer extensions against a real node? | [Simnet harness](../integration/README.md) and [range tool](../cmd/fermion-range/README.md) |

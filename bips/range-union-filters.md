@@ -22,7 +22,7 @@ Wallet restore can involve testing many historical heights. A range filter lets 
 
 A source projection gives, for every block in order, its height, block hash, previous-block hash, every raw output script, and the resolved raw previous-output script spent by each non-coinbase input. A verifier MUST independently establish that the projection is complete and authentic for the requested interval. For sources built from full blocks, obtain spent scripts from independently validated transaction and prevout data for the branch. A transaction Merkle root alone leaves those prevouts unresolved.
 
-The block sequence MUST contain one to 16 consecutive heights. Every block after the first MUST name the preceding block hash as its parent. Check height arithmetic for overflow. A single-block interval has identical height and hash at both ends. The endpoint hashes and heights MUST agree with the verifier's selected chain at use time.
+The block sequence MUST contain one to 16 consecutive heights. This bound belongs to profile version 0. The 64- and 256-block ranges discussed in [RFC 0002](../rfc/0002-filter-flavors.md) are experiments that need a new profile version or a composition of 16-block objects. Every block after the first MUST name the preceding block hash as its parent. Check height arithmetic for overflow. A single-block interval has identical height and hash at both ends. The endpoint hashes and heights MUST agree with the verifier's selected chain at use time.
 
 ## Construction
 

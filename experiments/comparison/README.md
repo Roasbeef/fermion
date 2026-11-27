@@ -23,7 +23,7 @@ physical padding.
 | --- | ---: | ---: | ---: | --- |
 | 2,048 | 1,870 | 930 | 864 | `6486444d02185522dfafe8c64e7e5ba36081d5467b95026dc20e4cba57e4a491` |
 | 4,096 | 3,918 | 1,954 | 896 | `385eac88c2060c5ef9c95769c81047d52c440e417676a9966858cf893469dd32` |
-| 2,048 replacement | 1,870 | 930 | 864 | `14f6e1f7cb698a92a24ed74921cd9ccb5aa05734e1d4679e407b7c204b20b` |
+| 2,048 replacement | 1,870 | 930 | 864 | `14f6e1f7cb698a92a24ed74921cd9ccb5aa05734e1be1d4679e407b7c204b20b` |
 
 The two sizes have one coinbase and respectively 14 or 30 one-input spends
 per block. The builder resolves outpoints starting with one synthetic

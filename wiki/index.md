@@ -9,8 +9,12 @@
 | [Wallet-scale simulation](../simulations/walletscale/) | How do wallet age, watch sets, HD lookahead, reuse, cache state and observable shard selection change the bandwidth crossover? |
 | [Wallet workload comparison](../docs/system-design.md#what-the-wallet-traces-support) | How do the published Pi 5 measurements, range occupancy and modeled PIR bytes affect the recovery plan? |
 | [DuetORAM vs SkrrtPIR](../experiments/privatecompare/) | How much does the same restore cost with hidden shard selection and authenticated private body reads? |
+| [When private retrieval pays](retrieval-families.md) | Which of PIR, ORAM, MPC, searchable encryption, enclaves and filters fit a public archive with cold wallets, and for which wallets? |
+| [Retrieval families in Go](../experiments/retrieval/) | What does one wallet lookup cost through two-server, batched, single-server and ORAM backends on the same table? |
 | [Private reads and archive layout](private-retrieval.md) | Which PIR schemes belong in each benchmark? |
 | [Mainnet extraction and wallet replay](../docs/next.md) | What actually ran on Bitcoin blocks, matched wallet queries and the Neutrino adapter? |
+| [Early mainnet filter replay](../experiments/filterreplay/) | What do staged, grouped and range filters cost on real blocks? |
+| [Admission, bodies, UTXO and channel profiles](../rfc/archive-discovery.md) | How are replicas admitted, and what do the [body](../rfc/private-body-retrieval.md), [UTXO](../rfc/utxo-proof.md) and [channel registry](../rfc/channel-root-profile.md) verifiers check? |
 | [Proofs and Lightning](proofs.md) | What exactly can the wallet verify? |
 | [Decision and experiment register](experiments.md) | Which choices are provisional and what would change them? |
 | [Source catalog](../raw/sources.md) | Where is the primary evidence? |

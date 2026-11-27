@@ -35,7 +35,7 @@ The Rice stream writes each delta's quotient as that many one bits followed by a
 
 The decoder MUST accept stages 0 through 3 in order for a given block, require the same `N` in all stages, and enforce `N ≤ 100,000` and each stage payload ≤ 262,144 bytes. It MUST reject a truncated Rice stream or refinement, a complete trailing byte, nonzero padding, and a refinement whose length differs from `ceil(N/2)`. Bound the quotient before shifting and the delta before adding. At stage `s`, each accumulated value MUST be at most `(F − 1) >> (12 − 4s)` for `N > 0`. Refinement computes `(prior << 4) | nibble` and MUST preserve nondecreasing order, including equal values. The empty filter has no value bounds to evaluate. Check the declared count against the available bits before allocating storage.
 
-After stage 3, encode the full sorted deltas using BIP158 `P = 19` and prepend canonical `CompactSize(N)`. Reject a reconstruction larger than the BIP157 limit of 262,144 bytes including the count. Filters outside the staged profile remain eligible for ordinary BIP157 if they satisfy its limits.
+After stage 3, encode the full sorted deltas using BIP158 `P = 19` and prepend canonical `CompactSize(N)`. Reject a reconstruction larger than 262,144 bytes including the count. That bound is this profile's, matching btcd's `wire.MaxCFilterDataSize`. BIP157 itself sets no filter size limit. Filters outside the staged profile remain eligible for ordinary BIP157 where the serving implementation accepts them.
 
 ## Peer messages
 

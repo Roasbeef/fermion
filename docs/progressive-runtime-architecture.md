@@ -58,7 +58,7 @@ An ordinary peer can ignore the experimental commands. The wallet can still requ
 
 ## CPU and access patterns
 
-Hash each watched script under the block key, reduce the hash to the BIP158 range with the high half of a 64-bit product, then compare prefixes. Different keys preclude reusing mapped values across blocks. Equal-length scripts can be mapped together in SIMD lanes. The Go experiment dispatches eligible amd64 batches to the experimental vector implementation and retains a scalar implementation for other machines and short or mixed batches. Cross-check every supported length, batch tail and architecture against scalar SipHash before enabling a fast path.
+Hash each watched script under the block key, reduce the hash to the BIP158 range with the high half of a 64-bit product, then compare prefixes. Different keys preclude reusing mapped values across blocks. Equal-length scripts can be mapped together in SIMD lanes. The Neutrino fork's Go experiment dispatches eligible amd64 batches to an experimental vector implementation and retains a scalar implementation for other machines and short or mixed batches. This repository carries only the scalar path. Cross-check every supported length, batch tail and architecture against scalar SipHash before enabling a fast path.
 
 For a small watch set, early negatives can avoid a large fraction of refinements. A wallet with hundreds of distinct scripts gives the coarse filter many opportunities for a false positive. A power user who reused one address has a small watch set but more genuine hits. Evaluate these cases independently. The PIR path is a separate archive design for historical queries. A locator exposes the subsequent transaction or block fetch to whichever peer serves it.
 
@@ -70,7 +70,7 @@ No service bit or BIP number is assigned. The current experimental commands, bou
 
 ## Reproduce the peer path
 
-Check out the btcd branch and Fermion PR #2 in sibling directories. From the Fermion checkout, build the pinned daemon and run the integration package.
+Check out the btcd branch and Fermion `main` in sibling directories. From the Fermion checkout, build the pinned daemon and run the integration package.
 
 ```sh
 git -C ../btcd switch --detach 6d0e227e43150c05b8723db3d2d68d88bf960248
