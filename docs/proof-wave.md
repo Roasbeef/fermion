@@ -1,14 +1,14 @@
 # Proof wave brief
 
-This brief hands the proof work to a machine with a GPU. It records what a
+This brief hands over the proof work. It records what a
 recursive receipt would replace in a light client, what has been measured,
 and the ordered steps that turn the 16-header receipt into a proof of the
 whole header chain and then of filter derivation. Nothing in it is adopted
 by an RFC. [Handoff](next.md) · [Proof notes](../wiki/proofs.md) ·
 [Proofs #10](https://github.com/Roasbeef/fermion/issues/10)
 
-Start at [step 1](#steps). The base revision is the commit that added this
-file on branch `ccr-4ec326b5-9lkz6z`.
+Steps 1 and 2 are done. Start at [step 3](#steps). The base revision is
+the commit on `main` that added this file.
 
 ## The question
 
@@ -69,18 +69,28 @@ downloaded and compares one root, so the commitment adds no bytes per block.
 | --- | --- | --- |
 | Measured, proved | 16 headers across a retarget: 223,455 B succinct receipt, 270.1 s on four CPU cores, 22.0 ms to verify, 162,751 user cycles in 3 segments. go-zkvm `8f399329df5f`, older hash path | [Receipt](../experiments/headerproof/measurement.json) |
 | Measured, executed | One epoch of 2,016 modern headers: 1,566 cycles per header to hash, link and target-check, 994 per Merkle node, 5,346,254 in total. go-zkvm `b301a319944e`, `accel/sha256` | [Receipt](../experiments/chainproof/cycles.json) |
+| Measured, proved | The same epoch guest as one succinct receipt: 430.5 s on the CPU of an Apple M4 Max, 12,455 user cycles per second, 6 segments, 10.7 GB peak, 223,383 B, 12.5 ms to verify. No GPU prover ran | [Receipt](../experiments/chainproof/proof.json) |
 | Session, not reproduced by a checked-in command | The 16-header guest rebuilt at go-zkvm `b301a319944e`: 154,425 cycles on the old `zkvm.SumSHA256` path, 83,953 with `accel/sha256`, 77,822 with `accel/sha256` and `-opt=2` | [Below](#session-measurements) |
 | Session, not reproduced by a checked-in command | Per block of epoch 484: 4,199 transactions, 743,119 B stripped, 18,012 compressions for txids, 4,203 Merkle nodes, 6,821 distinct previous transactions of which 2,562 are in the same block | [Below](#session-measurements) |
 | Projected | 2.6 billion cycles for the reduced header statement over 977,760 headers | [Chain proof probe](../experiments/chainproof/README.md#projection) |
 | Modeled | About 40 million cycles of hashing per block to derive a basic filter with authenticated spent scripts, about 16 million for a created-only filter | [Below](#filter-derivation-model) |
 
 The 16-header receipt's proving rate is 1,456 segment cycles per second on
-four cores of a Xeon Platinum 8573C. At that rate the reduced header
+four cores of a Xeon Platinum 8573C, or 603 user cycles per second. At that rate the reduced header
 statement takes about an hour per epoch and three weeks for the chain,
 before recursion. A basic-filter derivation takes about eight hours per
 block. Following the tip with filter proofs therefore needs roughly 70,000
 cycles per second sustained, fifty times that CPU. Both figures are
 projections from one small proof.
+
+The epoch proof on the M4 Max replaces those rates for this laptop. At
+12,455 user cycles per second the reduced header statement takes 7.2
+minutes per epoch and about 58 hours for 485 epochs, before recursion. A
+basic-filter derivation at the modeled 40.9 million cycles takes about 55
+minutes per block and a created-only one about 21 minutes. Following the
+tip needs 68,000 cycles per second for the basic filter and 27,000 for the
+created-only filter, which are 5.5 and 2.1 times this CPU. These are
+projections from one six-segment proof and a hashing model.
 
 ## Statements
 
@@ -129,6 +139,10 @@ the GPU, the backend and the segment size.
    different TinyGo or go-zkvm revision.
    *Failure case:* flip a byte in the fixture and confirm the guest halts
    with status 1 and no journal.
+   *Done 2026-11-27 on macOS arm64.* Every cycle field matches. The guest
+   binary is 8 bytes longer than the Linux build, so the image ID depends
+   on the build host. A changed nonce byte halts the guest with status 1
+   and an empty journal.
 2. **Find the GPU backend.** In the fork's `risc0/zkvm/Cargo.toml` the
    `cuda` feature enables the GPU circuits and `metal` enables nothing
    beyond `prove`. `host-core/Cargo.toml` in go-zkvm asks for `prove` only.
@@ -137,6 +151,10 @@ the GPU, the backend and the segment size.
    memory, segment count and cycles per second.
    *Acceptance:* the receipt verifies in a fresh process against the image
    ID, and a changed journal field is rejected.
+   *Done 2026-11-27, on the CPU.* The laptop has no GPU backend at this
+   revision. [What that leaves](#the-gpu-on-an-apple-laptop) The CPU
+   receipt meets the acceptance check and is the before row for any GPU
+   work. [Receipt](../experiments/chainproof/proof.json)
 3. **Move the 16-header guest to the accelerator.** Change
    `hash_zkvm.go` to `accel/sha256`, pin go-zkvm `b301a319944e`, and
    prove again. The image ID and the receipt change. Keep the old receipt
@@ -174,12 +192,58 @@ the GPU, the backend and the segment size.
     whether filter proofs can follow the tip on the hardware available,
     and at what lag.
 
+## The GPU on an Apple laptop
+
+RISC Zero 3.1.0 proves on the CPU on Apple Silicon. Step 2 established
+this by reading the pinned source and by a run.
+
+- **What the source says.** The segment prover and the recursion prover
+  select CUDA when built with that feature and the CPU otherwise. Their
+  Metal branches have been commented out since upstream replaced the rv32im
+  circuit in March 2025 and moved recursion witness generation to CUDA
+  kernels in April 2025. The `metal` cargo feature enables nothing beyond
+  `prove`. The rv32im circuit ships C++ and CUDA kernels only.
+  [Segment prover](https://github.com/Roasbeef/risc0/blob/2da8bf6dff33cbb6e148d5f3b9b639929a582d7c/risc0/circuit/rv32im/src/prove/mod.rs#L45-L58) ·
+  [Recursion prover](https://github.com/Roasbeef/risc0/blob/2da8bf6dff33cbb6e148d5f3b9b639929a582d7c/risc0/circuit/recursion/src/prove/mod.rs#L82-L95)
+- **What the run says.** The prover process opened no GPU client during the
+  430-second proof, sampled every two seconds. The prebuilt `r0vm` 3.1.0
+  opened none either and kept about 11 cores busy. The build compiles the
+  generic Metal kernels, and the linked host library then holds no symbol
+  from that layer against about 1,200 from the CPU layer.
+- **What go-zkvm says.** Its run guide states that Apple Silicon takes a
+  Metal path by default. That describes the fork's earlier base on the
+  retired line and is not true at the 3.1.0 pin.
+- **The branch that had Metal is retired.** Upstream re-enabled Metal in
+  January 2026 on its 5.0 development line, renamed that line `main-legacy`
+  and marked it unmaintained on 2026-11-10, the day 3.1.0 shipped. The
+  3.1.0 notes list soundness fixes and say earlier receipts do not verify,
+  so the retired line is not a place to prove from. The `r0vm` 4.0.0 that
+  was already installed on the laptop came from that line.
+  [R0REL and R0METAL](../raw/sources.md)
+
+Three routes remain. The hybrid lane comes first, by a decision on
+2026-11-27, because Metal constraint evaluation extends it and it yields a
+measured figure soonest.
+
+| Route | Work | Expected gain | Evidence |
+| --- | --- | --- | --- |
+| Hybrid Metal lane in the fork | Instantiate the generic Metal layer that still compiles in `risc0-zkp` for transforms, hashing and FRI, and call the C++ circuit kernels on the same shared-memory buffers. About 700 lines of Rust in the circuit crate, and a feature passthrough in go-zkvm | 1.7 times the CPU rate | Published by a third party for release 3.0 on an M4 Max. Not reproduced here |
+| Metal constraint evaluation | Translate the generated CUDA `eval_check` and witness kernels to Metal. Constraint evaluation is reported at about 83% of proof time once the generic work is on the GPU | Unknown. This is where the remaining time is | None |
+| A CUDA machine | Build the host library with `cuda` on an NVIDIA host. Needs the same feature passthrough in go-zkvm and a new pin in `prove.sh` | Unmeasured here | The supported upstream path |
+
+At its published 1.7 times the hybrid lane alone would not reach the 2.1
+times that a created-only filter proof needs to follow the tip, by the
+projection above. Measure each
+route against the CPU receipt before planning the chain proof around it.
+
 ## Proving infrastructure questions
 
 The answers shape the later work and none is known yet.
 
 - **Throughput.** Cycles per second per GPU at the largest segment size
-  that fits its memory, for the composite and the succinct receipt.
+  that fits its memory, for the composite and the succinct receipt. The CPU
+  figure on the M4 Max is 12,455 at the default segment size for a succinct
+  receipt.
 - **Parallelism.** Epochs are independent until the fold. How many provers
   fit one GPU, and how the fold depth affects total time.
 - **Following the tip.** One header step is a few thousand cycles, so its
@@ -189,7 +253,8 @@ The answers shape the later work and none is known yet.
   Groth16 wrap is a few hundred bytes, a size not checked in this wave, and
   adds a trusted setup and pairings. Decide whether a wallet would accept it
   before measuring it.
-- **Verifier on a phone.** 22 ms on a Xeon is the only figure. The verifier
+- **Verifier on a phone.** 22 ms on a Xeon and 12.5 ms on an M4 Max are the
+  only figures. The verifier
   is a Rust library behind FFI today.
 - **Other proof systems.** Every system prices SHA-256 compressions, so the
   counts in this brief carry over. A comparison with Magnetar and
@@ -243,7 +308,27 @@ TinyGo. Executing a guest needs no proving circuits. Proving through
 go-zkvm's host library needs the fork's circuits from Git LFS, as its run
 guide says. The prebuilt `r0vm` carries its own and proves with
 `RISC0_DEV_MODE=0 r0vm --elf GUEST --initial-input INPUT --receipt OUT
---receipt-kind succinct`, which no run here tried.
+--receipt-kind succinct`. On the M4 Max that took 554 seconds for the epoch
+guest while a build shared the machine. It writes a bincode receipt that
+go-zkvm's verifier does not read, so the checked-in receipt comes from the
+host library.
+
+On macOS arm64 the same three release archives exist under the names
+`cargo-risczero-aarch64-apple-darwin.tgz`,
+`rust-toolchain-aarch64-apple-darwin.tar.gz` and
+`tinygo0.40.1.darwin-arm64.tar.gz`. Their hashes on 2026-11-27 were
+`3b50b0393b8e4158e7129add4cfe0cbc536e994b5abc6a3a435e1e6b841c0990`,
+`85070d82aebbe8e1027e75f2cd0c781f5c82c0ae7e06697218be9d8b71dec15d` and
+`a20841a616de3b3403e52e3789cb60c147ab52b3fe6c33b31fdffba0164ae031`. Three
+things differ from the container.
+
+- Unset `GOROOT` if the shell exports one for another Go release.
+- The platform script calls `cargo +risc0`. Link the 1.97.0 toolchain under
+  that name, or under another name with a `cargo` wrapper first on `PATH`
+  if the machine already has a `risc0` toolchain.
+- Build the host library with `CARGO_PROFILE_RELEASE_STRIP=none make
+  host-ffi` and Rust 1.97.1. With Xcode 27.2 the default strip step writes
+  a library that macOS 27.2 refuses to load.
 
 ## Session measurements
 
