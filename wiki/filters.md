@@ -8,6 +8,24 @@ BIP158 pays the filter download once for all scripts in the wallet. The full-blo
 
 **Proposed.** Tune ranges to temporal sparsity and per-stage precision to watch-set size. A large watch set is more likely to open each coarse stage even when every script is absent. Range unions and per-block refinements can be benchmarked independently. Sparse single-script results from RANGE do not extrapolate to a wallet whose real activity touches most ranges. [Local draft BIP](../rfc/0002-filter-flavors.md) · [RANGE](../raw/sources.md)
 
+## Measured floor on modern blocks
+
+A replay of difficulty epoch 484, heights 975,744 through 977,759, prices every public-filter design from real scripts. The harness rebuilds each block's basic filter and four type-restricted filters and requires them to equal the bytes block-dn serves. All 10,080 matched. Precisions are tuned on the first week and reported on the second. [Experiment and receipt](../experiments/filterfloor/README.md) · [BULK](../raw/sources.md)
+
+**Measured.** A block holds 6,986 distinct filter elements, 3,989 created and 2,997 only spent. P2WPKH is 67% of them and taproot 10%. The basic filter averages 18,387 B and costs 21.06 bits per element. A 16-block union keeps 80.7% of its blocks' elements and a 2,016-block union 42.4%.
+
+**Modeled from those sizes, for 41 scripts and hits in 0.1% of blocks.** BIP158 costs 989 MB per year of blocks scanned. An ideal single filter per block costs 805 MB, so BIP158 is within 23% of its floor and tuning the precision to the watch set saves 11%. A coarse first filter with the full filter fetched on a match costs 581 MB and sends about 5,700 height requests a year, of which under 1% name a true block. A taproot-only filter costs 110 MB with no request at all, and 67 MB without spent scripts. Staging that flavor reaches 38 MB. Range unions do not beat per-block staging: 502 MB at 16 blocks and 525 MB at 144.
+
+| Lever | Effect on bytes | What it costs |
+| --- | --- | --- |
+| Precision tuned to the watch set | −11% at 41 scripts, −37% at one, none at 1,001 | A filter per precision class, each needing its own commitment |
+| A second stage on a match | −41% at 41 scripts, −67% at one, −17% at 1,001 | Height requests that are mostly cover. Loses when the wallet touches many blocks |
+| One script class | −89% for taproot, −33% for P2WPKH | Shrinks as the class grows |
+| Created outputs only | −43% | Spends that pay nothing back to the wallet are invisible |
+| Unions across blocks | Sets shrink to 81% at 16 blocks and 42% at 2,016 | A union names a range and each hit opens all of it |
+
+Every public-filter design stays linear in blocks scanned. A batched query between two peers over one table per epoch is priced at 15 MB per year for 41 scripts and 329 MB for 1,001, and over a single table at under 1 MB for 41 at any age. That family is linear in scripts instead. Matching a wallet against a year of full filters takes 12 to 15 seconds on one core, so bytes bound the rescan. [Two-peer pricing](../experiments/filterfloor/README.md#a-query-between-two-peers) · [Retrieval study](retrieval-families.md)
+
 ## Two ways to combine filters
 
 A range union changes *which blocks* a query covers. A same-block cascade changes *how much evidence* a client downloads for one block. In the latter, a cheap outer filter covers all eligible scripts. On a possible match, the wallet fetches a second filter for that block, then fetches the body on a surviving match. Purszki tested both Fuse→Fuse and Fuse→BIP158. The progressive proposal in RFC 0002 instead reveals successive bits of the same mapped values. Each has a different model for the probability and cost of the second request. [FUSE-BENCH, RANGE and B158](../raw/sources.md) · [RFC 0002](../rfc/0002-filter-flavors.md)
