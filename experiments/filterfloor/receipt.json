@@ -1,0 +1,1911 @@
+{
+  "GoVersion": "go1.26.10",
+  "GOOS": "linux",
+  "GOARCH": "amd64",
+  "CPUs": 4,
+  "CPUModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "Source": "https://block-dn.org",
+  "FirstHeight": 975744,
+  "LastHeight": 977759,
+  "FirstHash": "0000000000000000000123e2681e2f82acdcb9430a15eec24cc85b400691d479",
+  "LastHash": "000000000000000000014c898e899640328b6cfc5df246cda690e84cedb3ddbf",
+  "VerifiedBasicFilters": 2016,
+  "VerifiedFlavorFilters": 8064,
+  "Census": {
+    "Blocks": 2016,
+    "BlockBytes": 1676344.6190476206,
+    "Transactions": 4198.798115079358,
+    "Outputs": 7349.268353174612,
+    "Inputs": 7718.893353174598,
+    "Elements": 6985.935515873003,
+    "CreatedElements": 3989.08779756375,
+    "SpentOnlyElements": 2996.8477182131096,
+    "ElementsByKind": {
+      "other": 13.254960317457975,
+      "p2pkh": 862.8983134822577,
+      "p2sh": 491.9404761860685,
+      "p2tr": 690.0307539609637,
+      "p2wpkh": 4674.786706814545,
+      "p2wsh": 253.02430555462453
+    },
+    "CreatedByKind": {
+      "other": 0.4072420634920621,
+      "p2pkh": 397.99603174299114,
+      "p2sh": 262.234623014808,
+      "p2tr": 412.12053571103957,
+      "p2wpkh": 2776.3065475813983,
+      "p2wsh": 140.02281746103083
+    },
+    "BasicFilterBytes": 18387.023809523827,
+    "FlavorFilterBytes": {
+      "p2tr": 1818.5481150793623,
+      "p2wpkh": 12305.163194444396,
+      "p2wsh": 667.9315476190479,
+      "segwit": 14786.858630952389
+    }
+  },
+  "TuneCensus": {
+    "Blocks": 1008,
+    "BlockBytes": 1601663.1349206364,
+    "Transactions": 4511.60515873016,
+    "Outputs": 7526.812499999997,
+    "Inputs": 7899.249007936507,
+    "Elements": 6855.581349206342,
+    "CreatedElements": 3920.8095237579705,
+    "SpentOnlyElements": 2934.771825359621,
+    "ElementsByKind": {
+      "other": 24.464285714281495,
+      "p2pkh": 854.8898809454427,
+      "p2sh": 494.05555555386803,
+      "p2tr": 619.9811507901309,
+      "p2wpkh": 4605.544642795626,
+      "p2wsh": 256.6458333351006
+    },
+    "CreatedByKind": {
+      "other": 0.5575396825396807,
+      "p2pkh": 398.9126984123954,
+      "p2sh": 265.9910714302027,
+      "p2tr": 375.91567460320624,
+      "p2wpkh": 2740.1150793307074,
+      "p2wsh": 139.3174603175921
+    },
+    "BasicFilterBytes": 18043.956349206368,
+    "FlavorFilterBytes": {
+      "p2tr": 1634.183531746031,
+      "p2wpkh": 12122.974206349183,
+      "p2wsh": 677.486111111111,
+      "segwit": 14429.845238095226
+    }
+  },
+  "HeldOutCensus": {
+    "Blocks": 1008,
+    "BlockBytes": 1751026.1031746028,
+    "Transactions": 3885.9910714285734,
+    "Outputs": 7171.7242063491985,
+    "Inputs": 7538.537698412706,
+    "Elements": 7116.289682539685,
+    "CreatedElements": 4057.366071375031,
+    "SpentOnlyElements": 3058.9236110721,
+    "ElementsByKind": {
+      "other": 2.0456349206349236,
+      "p2pkh": 870.9067460245747,
+      "p2sh": 489.82539682377086,
+      "p2tr": 760.0803571372985,
+      "p2wpkh": 4744.028769777738,
+      "p2wsh": 249.40277777946145
+    },
+    "CreatedByKind": {
+      "other": 0.25694444444444364,
+      "p2pkh": 397.07936507908875,
+      "p2sh": 258.4781746049152,
+      "p2tr": 448.32539682437476,
+      "p2wpkh": 2812.4980158375906,
+      "p2wsh": 140.72817460332627
+    },
+    "BasicFilterBytes": 18730.091269841287,
+    "FlavorFilterBytes": {
+      "p2tr": 2002.9126984126988,
+      "p2wpkh": 12487.352182539678,
+      "p2wsh": 658.3769841269836,
+      "segwit": 15143.872023809527
+    }
+  },
+  "Dedup": [
+    {
+      "RangeBlocks": 1,
+      "AllRatio": 1,
+      "CreatedRatio": 1,
+      "DistinctAll": 6985.935515873016,
+      "DistinctCreated": 3989.0877976190477,
+      "RatioByKind": {
+        "other": 1,
+        "p2pkh": 1,
+        "p2sh": 1,
+        "p2tr": 1,
+        "p2wpkh": 1,
+        "p2wsh": 1
+      }
+    },
+    {
+      "RangeBlocks": 6,
+      "AllRatio": 0.891461557610863,
+      "CreatedRatio": 0.9342518112096728,
+      "DistinctAll": 37366.15773809524,
+      "DistinctCreated": 22360.875,
+      "RatioByKind": {
+        "other": 0.9914677045131353,
+        "p2pkh": 0.9055778818500543,
+        "p2sh": 0.8198380240221346,
+        "p2tr": 0.9253936806934359,
+        "p2wpkh": 0.8906017060026293,
+        "p2wsh": 0.9006835954730179
+      }
+    },
+    {
+      "RangeBlocks": 16,
+      "AllRatio": 0.8070892295929619,
+      "CreatedRatio": 0.8919872056718222,
+      "DistinctAll": 90212.37301587302,
+      "DistinctCreated": 56931.444444444445,
+      "RatioByKind": {
+        "other": 0.9275503330589028,
+        "p2pkh": 0.7983729621068715,
+        "p2sh": 0.7144548233832652,
+        "p2tr": 0.8627850437998076,
+        "p2wpkh": 0.8084254968767143,
+        "p2wsh": 0.8340296061337353
+      }
+    },
+    {
+      "RangeBlocks": 36,
+      "AllRatio": 0.737996112654351,
+      "CreatedRatio": 0.8587181225170203,
+      "DistinctAll": 185601.35714285713,
+      "DistinctCreated": 123318.07142857143,
+      "RatioByKind": {
+        "other": 0.8731382381558267,
+        "p2pkh": 0.7059495758515018,
+        "p2sh": 0.6508149214723036,
+        "p2tr": 0.7931855464229078,
+        "p2wpkh": 0.7421384134960746,
+        "p2wsh": 0.7826668261134647
+      }
+    },
+    {
+      "RangeBlocks": 144,
+      "AllRatio": 0.6260783606745015,
+      "CreatedRatio": 0.7981644120661014,
+      "DistinctAll": 629819,
+      "DistinctCreated": 458488.5,
+      "RatioByKind": {
+        "other": 0.7918194745902253,
+        "p2pkh": 0.5848046939445379,
+        "p2sh": 0.5617109922641951,
+        "p2tr": 0.6592780399999425,
+        "p2wpkh": 0.6313043736610511,
+        "p2wsh": 0.6962048394717083
+      }
+    },
+    {
+      "RangeBlocks": 504,
+      "AllRatio": 0.5179884527060677,
+      "CreatedRatio": 0.7102075714738161,
+      "DistinctAll": 1823791.5,
+      "DistinctCreated": 1427872.5,
+      "RatioByKind": {
+        "other": 0.7373699573385226,
+        "p2pkh": 0.45571259649471746,
+        "p2sh": 0.46955791367196636,
+        "p2tr": 0.5732268374281685,
+        "p2wpkh": 0.5211773306862952,
+        "p2wsh": 0.6034793382435105
+      }
+    },
+    {
+      "RangeBlocks": 1008,
+      "AllRatio": 0.4680821287328579,
+      "CreatedRatio": 0.6616568438626158,
+      "DistinctAll": 3296151.5,
+      "DistinctCreated": 2660522.5,
+      "RatioByKind": {
+        "other": 0.7370705785495097,
+        "p2pkh": 0.3925579571890828,
+        "p2sh": 0.42344255418693383,
+        "p2tr": 0.538404804248718,
+        "p2wpkh": 0.4707768264616096,
+        "p2wsh": 0.5567784166540873
+      }
+    },
+    {
+      "RangeBlocks": 2016,
+      "AllRatio": 0.42396549870679795,
+      "CreatedRatio": 0.6142987298807846,
+      "DistinctAll": 5970980,
+      "DistinctCreated": 4940191,
+      "RatioByKind": {
+        "other": 0.7369957338522566,
+        "p2pkh": 0.3354529740406288,
+        "p2sh": 0.3821076236801136,
+        "p2tr": 0.511938017485418,
+        "p2wpkh": 0.4256652699331626,
+        "p2wsh": 0.5194894304416611
+      }
+    }
+  ],
+  "Precisions": "BAYICgwOEBM=",
+  "Moduli": [
+    24,
+    96,
+    383,
+    1533,
+    6132,
+    24529,
+    98116,
+    784931
+  ],
+  "Filters": [
+    {
+      "Selector": "all scripts",
+      "Elements": 7116.289682539685,
+      "BytesPerBlock": [
+        5409.357142857154,
+        7173.489087301587,
+        8945.54067460317,
+        10724.551587301574,
+        12503.390873015876,
+        14282.472222222219,
+        16061.521825396814,
+        18730.134920634926
+      ],
+      "BitsPerElement": [
+        6.081098307315275,
+        8.064302502920581,
+        10.056409813166184,
+        12.056340667092305,
+        14.056078581167174,
+        16.05608861850047,
+        18.056062967537574,
+        21.056067986204244
+      ],
+      "TuneBytesPerBlock": [
+        5211.14384920635,
+        6910.751984126984,
+        8617.864087301588,
+        10331.702380952374,
+        12045.365079365083,
+        13759.260912698393,
+        15473.152777777796,
+        18043.991071428587
+      ]
+    },
+    {
+      "Selector": "created outputs only",
+      "Elements": 4057.366071428577,
+      "BytesPerBlock": [
+        3085.483134920639,
+        4091.334325396826,
+        5101.652777777782,
+        6115.9375,
+        7130.153769841275,
+        8144.4930555555575,
+        9158.829365079362,
+        10680.346230158739
+      ],
+      "BitsPerElement": [
+        6.083716540438771,
+        8.06697597085449,
+        10.059043602110108,
+        12.058931616878457,
+        14.058684662546677,
+        16.05868026138036,
+        18.058669991992293,
+        21.058679038834168
+      ],
+      "TuneBytesPerBlock": [
+        2981.6696428571454,
+        3953.6587301587356,
+        4930.017857142856,
+        5910.162698412687,
+        6890.24404761905,
+        7870.436507936507,
+        8850.639880952374,
+        10320.933531746032
+      ]
+    },
+    {
+      "Selector": "p2wpkh",
+      "Elements": 4744.028769841267,
+      "BytesPerBlock": [
+        3607.075396825399,
+        4783.166666666665,
+        5964.505952380954,
+        7150.436507936515,
+        8336.286706349203,
+        9522.306547619055,
+        10708.290674603188,
+        12487.314484126975
+      ],
+      "BitsPerElement": [
+        6.082720947657474,
+        8.065999425761,
+        10.05812779264494,
+        12.057998557501609,
+        14.057733813664257,
+        16.05775514373648,
+        18.057716247722475,
+        21.057738205149704
+      ],
+      "TuneBytesPerBlock": [
+        3502.0486111111104,
+        4643.744047619049,
+        5790.605158730155,
+        6941.935515873018,
+        8093.177579365071,
+        9244.569444444449,
+        10395.945436507938,
+        12123.023809523796
+      ]
+    },
+    {
+      "Selector": "p2wpkh, created only",
+      "Elements": 2812.4980158730136,
+      "BytesPerBlock": [
+        2139.785714285715,
+        2837.01984126984,
+        3537.3650793650813,
+        4240.448412698413,
+        4943.495039682533,
+        5646.624999999993,
+        6349.737103174605,
+        7404.443452380946
+      ],
+      "BitsPerElement": [
+        6.086505881132904,
+        8.069751019224707,
+        10.061845546275531,
+        12.061728438609139,
+        14.061506921697998,
+        16.061522441991134,
+        18.06148716859767,
+        21.061542900559363
+      ],
+      "TuneBytesPerBlock": [
+        2084.713293650796,
+        2764.035714285716,
+        3446.3263888888887,
+        4131.332341269839,
+        4816.258928571424,
+        5501.283730158731,
+        6186.3035714285725,
+        7213.8740079365125
+      ]
+    },
+    {
+      "Selector": "p2tr",
+      "Elements": 760.0803571428565,
+      "BytesPerBlock": [
+        580.1031746031739,
+        768.5486111111106,
+        957.7986111111097,
+        1147.818452380953,
+        1337.815476190477,
+        1527.844246031745,
+        1717.8541666666654,
+        2002.8948412698405
+      ],
+      "BitsPerElement": [
+        6.105703631482153,
+        8.089130091455974,
+        10.081024745451668,
+        12.081022135034297,
+        14.080779366216781,
+        16.080870730825506,
+        18.080763703712407,
+        21.080874646451605
+      ],
+      "TuneBytesPerBlock": [
+        473.62400793650835,
+        627.3174603174608,
+        781.7023809523807,
+        936.6775793650796,
+        1091.6329365079364,
+        1246.6428571428576,
+        1401.6349206349214,
+        1634.1448412698398
+      ]
+    },
+    {
+      "Selector": "p2tr, created only",
+      "Elements": 448.3253968253969,
+      "BytesPerBlock": [
+        343.06646825396854,
+        454.2063492063492,
+        565.853174603175,
+        677.9384920634924,
+        790.0019841269841,
+        902.0773809523815,
+        1014.1597222222218,
+        1182.2718253968258
+      ],
+      "BitsPerElement": [
+        6.121740515852648,
+        8.104940784931578,
+        10.097187062968016,
+        12.097257873214257,
+        14.096939227106159,
+        16.096833011736805,
+        18.09685071429835,
+        21.096673688682753
+      ],
+      "TuneBytesPerBlock": [
+        288.01587301587324,
+        381.20436507936523,
+        474.809523809524,
+        568.7996031746035,
+        662.7529761904765,
+        756.7400793650801,
+        850.7023809523803,
+        991.6825396825407
+      ]
+    }
+  ],
+  "Unions": [
+    {
+      "RangeBlocks": 16,
+      "Selector": "all scripts",
+      "BytesPerRange": [
+        69805.76190476191,
+        92583.6984126984,
+        115463.39682539682,
+        138432.5873015873,
+        161400.3015873016,
+        184370.66666666666,
+        207340.93650793648,
+        241796.492063492
+      ],
+      "ShareOfChildren": 0.8068431336988984
+    },
+    {
+      "RangeBlocks": 16,
+      "Selector": "created outputs only",
+      "BytesPerRange": [
+        44044.12698412699,
+        58415.19047619048,
+        72851.25396825395,
+        87343.53968253965,
+        101834.84126984129,
+        116327.93650793648,
+        130821.01587301584,
+        152560.66666666663
+      ],
+      "ShareOfChildren": 0.8927652213878602
+    },
+    {
+      "RangeBlocks": 144,
+      "Selector": "all scripts",
+      "BytesPerRange": [
+        486313.4285714286,
+        645014.2857142856,
+        804421,
+        964454.5714285715,
+        1124473,
+        1284513,
+        1444551.8571428573,
+        1684612.4285714286
+      ],
+      "ShareOfChildren": 0.6245922664308471
+    },
+    {
+      "RangeBlocks": 144,
+      "Selector": "created outputs only",
+      "BytesPerRange": [
+        355226.71428571426,
+        471139.85714285716,
+        587574.1428571428,
+        704465.4285714285,
+        821346.8571428572,
+        938243,
+        1055138.4285714286,
+        1230483.2857142857
+      ],
+      "ShareOfChildren": 0.8000698323179093
+    }
+  ],
+  "Wallets": [
+    {
+      "Scripts": 1,
+      "HitRate": 0.001,
+      "Designs": [
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "all scripts",
+          "Precision": 19,
+          "BytesPerBlock": 18732.36572321907,
+          "BytesPerYear": 984573142.4123944,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 10547.042534278076,
+          "OverFloor": 1.776077574574915
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "all scripts",
+          "Precision": 10,
+          "BytesPerBlock": 11866.773441949064,
+          "BytesPerYear": 623717612.1088428,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 10547.042534278076,
+          "OverFloor": 1.125128053990665
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "all scripts",
+          "Precision": 4,
+          "BytesPerBlock": 6210.740368721721,
+          "BytesPerYear": 326436513.7800137,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "all scripts",
+          "Precision": 4,
+          "BytesPerBlock": 5979.941130626483,
+          "BytesPerYear": 314305705.82572794,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "created outputs only",
+          "Precision": 19,
+          "BytesPerBlock": 10682.577032742882,
+          "BytesPerYear": 561476248.8409659,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 6424.519691679809,
+          "OverFloor": 1.6627822071395544
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "created outputs only",
+          "Precision": 10,
+          "BytesPerBlock": 7258.1593546474905,
+          "BytesPerYear": 381488855.6802721,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 6424.519691679809,
+          "OverFloor": 1.1297590641752258
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "created outputs only",
+          "Precision": 4,
+          "BytesPerBlock": 3543.4087099915555,
+          "BytesPerYear": 186241561.79715616,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "created outputs only",
+          "Precision": 4,
+          "BytesPerBlock": 3411.761429568275,
+          "BytesPerYear": 179322180.73810855,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2wpkh",
+          "Precision": 19,
+          "BytesPerBlock": 12489.545286711118,
+          "BytesPerYear": 656450500.2695364,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 7378.032608653615,
+          "OverFloor": 1.6928015839971031
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2wpkh",
+          "Precision": 10,
+          "BytesPerBlock": 8292.658362584005,
+          "BytesPerYear": 435862123.53741527,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 7378.032608653615,
+          "OverFloor": 1.1239660763843242
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2wpkh",
+          "Precision": 4,
+          "BytesPerBlock": 4142.098284065627,
+          "BytesPerYear": 217708685.81048936,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2wpkh",
+          "Precision": 4,
+          "BytesPerBlock": 3988.1964004677434,
+          "BytesPerYear": 209619602.8085846,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2wpkh, created only",
+          "Precision": 19,
+          "BytesPerBlock": 7406.67425496509,
+          "BytesPerYear": 389294798.84096515,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 4639.237085870463,
+          "OverFloor": 1.5965285062760208
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2wpkh, created only",
+          "Precision": 12,
+          "BytesPerBlock": 5229.050503344406,
+          "BytesPerYear": 274838894.455782,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 4639.237085870463,
+          "OverFloor": 1.127135864487356
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2wpkh, created only",
+          "Precision": 4,
+          "BytesPerBlock": 2457.9394375047796,
+          "BytesPerYear": 129189296.83525121,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2wpkh, created only",
+          "Precision": 4,
+          "BytesPerBlock": 2366.6419136952554,
+          "BytesPerYear": 124390698.98382263,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2tr",
+          "Precision": 19,
+          "BytesPerBlock": 2005.1256438539845,
+          "BytesPerYear": 105389403.84096542,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1433.1020305514671,
+          "OverFloor": 1.3991506543901824
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2tr",
+          "Precision": 14,
+          "BytesPerBlock": 1599.2302015608982,
+          "BytesPerYear": 84055539.39404081,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1433.1020305514671,
+          "OverFloor": 1.1159220819368345
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2tr",
+          "Precision": 4,
+          "BytesPerBlock": 667.7908237481643,
+          "BytesPerYear": 35099085.696203515,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2tr",
+          "Precision": 4,
+          "BytesPerBlock": 643.0397549650955,
+          "BytesPerYear": 33798169.52096542,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2tr, created only",
+          "Precision": 19,
+          "BytesPerBlock": 1184.5026279809697,
+          "BytesPerYear": 62257458.12667977,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 887.9810440866186,
+          "OverFloor": 1.3339278308574194
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2tr, created only",
+          "Precision": 14,
+          "BytesPerBlock": 973.463336481535,
+          "BytesPerYear": 51165232.96546948,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 887.9810440866186,
+          "OverFloor": 1.0962658977510538
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2tr, created only",
+          "Precision": 4,
+          "BytesPerBlock": 395.7408687217102,
+          "BytesPerYear": 20800140.06001309,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2tr, created only",
+          "Precision": 4,
+          "BytesPerBlock": 381.1033660762076,
+          "BytesPerYear": 20030792.92096547,
+          "RequestsPerYear": 2242.56,
+          "TrueShare": 0.0234375,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "all scripts, ranges of 16",
+          "Precision": 4,
+          "BytesPerBlock": 5445.195368721711,
+          "BytesPerYear": 286199468.58001316,
+          "RequestsPerYear": 189.435,
+          "TrueShare": 0.27745664739884396,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "created outputs only, ranges of 16",
+          "Precision": 4,
+          "BytesPerBlock": 3370.8887050312346,
+          "BytesPerYear": 177173910.3364417,
+          "RequestsPerYear": 189.435,
+          "TrueShare": 0.27745664739884396,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "all scripts, ranges of 144",
+          "Precision": 4,
+          "BytesPerBlock": 6856.9691068169495,
+          "BytesPerYear": 360402296.25429887,
+          "RequestsPerYear": 67.76833333333333,
+          "TrueShare": 0.7755834829443448,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "created outputs only, ranges of 144",
+          "Precision": 4,
+          "BytesPerBlock": 4452.067268523299,
+          "BytesPerYear": 234000655.63358462,
+          "RequestsPerYear": 67.76833333333333,
+          "TrueShare": 0.7755834829443448,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        }
+      ]
+    },
+    {
+      "Scripts": 41,
+      "HitRate": 0.001,
+      "Designs": [
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "all scripts",
+          "Precision": 19,
+          "BytesPerBlock": 18821.597826584824,
+          "BytesPerYear": 989263181.7652984,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 15312.77904104476,
+          "OverFloor": 1.2291431735633969
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "all scripts",
+          "Precision": 16,
+          "BytesPerBlock": 16793.227869570637,
+          "BytesPerYear": 882652056.8246326,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 15312.77904104476,
+          "OverFloor": 1.0966806106558218
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "all scripts",
+          "Precision": 8,
+          "BytesPerBlock": 11060.78732316569,
+          "BytesPerYear": 581354981.7055887,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "all scripts",
+          "Precision": 8,
+          "BytesPerBlock": 10094.225156750277,
+          "BytesPerYear": 530552474.23879457,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "created outputs only",
+          "Precision": 19,
+          "BytesPerBlock": 10771.809136108635,
+          "BytesPerYear": 566166288.1938698,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 9141.713407861254,
+          "OverFloor": 1.1783140266512413
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "created outputs only",
+          "Precision": 16,
+          "BytesPerBlock": 9890.535409253183,
+          "BytesPerYear": 519846541.11034733,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 9141.713407861254,
+          "OverFloor": 1.0819126533487686
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "created outputs only",
+          "Precision": 8,
+          "BytesPerBlock": 6347.122910993107,
+          "BytesPerYear": 333604780.2017977,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "created outputs only",
+          "Precision": 8,
+          "BytesPerBlock": 5795.891326390554,
+          "BytesPerYear": 304632048.1150875,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2wpkh",
+          "Precision": 19,
+          "BytesPerBlock": 12578.777390076872,
+          "BytesPerYear": 661140539.6224403,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 10555.080214382233,
+          "OverFloor": 1.1917273137287172
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2wpkh",
+          "Precision": 16,
+          "BytesPerBlock": 11439.996718777009,
+          "BytesPerYear": 601286227.5389196,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 10555.080214382233,
+          "OverFloor": 1.0838379705716494
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2wpkh",
+          "Precision": 8,
+          "BytesPerBlock": 7405.218297747631,
+          "BytesPerYear": 389218273.7296155,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2wpkh",
+          "Precision": 8,
+          "BytesPerBlock": 6760.755765561258,
+          "BytesPerYear": 355345323.03789973,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2wpkh, created only",
+          "Precision": 19,
+          "BytesPerBlock": 7495.906358330843,
+          "BytesPerYear": 393984838.1938691,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 6522.750133736068,
+          "OverFloor": 1.1491941596170534
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2wpkh, created only",
+          "Precision": 16,
+          "BytesPerBlock": 7081.443147348427,
+          "BytesPerYear": 372200651.82463336,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 6522.750133736068,
+          "OverFloor": 1.0856529841182732
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2wpkh, created only",
+          "Precision": 8,
+          "BytesPerBlock": 4428.87520043216,
+          "BytesPerYear": 232781680.53471434,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2wpkh, created only",
+          "Precision": 8,
+          "BytesPerBlock": 4046.6642889977866,
+          "BytesPerYear": 212692675.02972367,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2tr",
+          "Precision": 19,
+          "BytesPerBlock": 2094.3577472197376,
+          "BytesPerYear": 110079443.19386941,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1942.1232856866595,
+          "OverFloor": 1.0783855806966722
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2tr",
+          "Precision": 19,
+          "BytesPerBlock": 2094.3577472197376,
+          "BytesPerYear": 110079443.19386941,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1942.1232856866595,
+          "OverFloor": 1.0783855806966722
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2tr",
+          "Precision": 8,
+          "BytesPerBlock": 1265.673520236646,
+          "BytesPerYear": 66523800.22363812,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2tr",
+          "Precision": 8,
+          "BytesPerBlock": 1162.18375542304,
+          "BytesPerYear": 61084378.18503499,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2tr, created only",
+          "Precision": 19,
+          "BytesPerBlock": 1273.7347313467228,
+          "BytesPerYear": 66947497.47958375,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1188.2218726470062,
+          "OverFloor": 1.0719670801120833
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2tr, created only",
+          "Precision": 19,
+          "BytesPerBlock": 1273.7347313467228,
+          "BytesPerYear": 66947497.47958375,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1188.2218726470062,
+          "OverFloor": 1.0719670801120833
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2tr, created only",
+          "Precision": 8,
+          "BytesPerBlock": 785.0600882564582,
+          "BytesPerYear": 41262758.23875944,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2tr, created only",
+          "Precision": 8,
+          "BytesPerBlock": 723.9198743541,
+          "BytesPerYear": 38049228.59605149,
+          "RequestsPerYear": 5679.087415143603,
+          "TrueShare": 0.00925500809511152,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "all scripts, ranges of 16",
+          "Precision": 10,
+          "BytesPerBlock": 9544.11819095492,
+          "BytesPerYear": 501638852.11659056,
+          "RequestsPerYear": 140.41714285714286,
+          "TrueShare": 0.37431327066292275,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "created outputs only, ranges of 16",
+          "Precision": 8,
+          "BytesPerBlock": 5958.878699683579,
+          "BytesPerYear": 313198664.4553689,
+          "RequestsPerYear": 404.21796344647515,
+          "TrueShare": 0.13002885757935836,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "all scripts, ranges of 144",
+          "Precision": 10,
+          "BytesPerBlock": 9987.139944923174,
+          "BytesPerYear": 524924075.505162,
+          "RequestsPerYear": 62.32190476190476,
+          "TrueShare": 0.8433631834713775,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "created outputs only, ranges of 144",
+          "Precision": 10,
+          "BytesPerBlock": 6807.199062572975,
+          "BytesPerYear": 357786382.7288356,
+          "RequestsPerYear": 62.32190476190476,
+          "TrueShare": 0.8433631834713775,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        }
+      ]
+    },
+    {
+      "Scripts": 41,
+      "HitRate": 0.01,
+      "Designs": [
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "all scripts",
+          "Precision": 19,
+          "BytesPerBlock": 18821.597826584824,
+          "BytesPerYear": 989263181.7652984,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 15312.77904104476,
+          "OverFloor": 1.2291431735633969
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "all scripts",
+          "Precision": 16,
+          "BytesPerBlock": 16793.227869570637,
+          "BytesPerYear": 882652056.8246326,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 15312.77904104476,
+          "OverFloor": 1.0966806106558218
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "all scripts",
+          "Precision": 8,
+          "BytesPerBlock": 11229.358537451404,
+          "BytesPerYear": 590215084.7284458,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "all scripts",
+          "Precision": 8,
+          "BytesPerBlock": 10182.286504964564,
+          "BytesPerYear": 535180978.7009375,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "created outputs only",
+          "Precision": 19,
+          "BytesPerBlock": 10771.809136108635,
+          "BytesPerYear": 566166288.1938698,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 9141.713407861254,
+          "OverFloor": 1.1783140266512413
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "created outputs only",
+          "Precision": 16,
+          "BytesPerBlock": 9890.535409253183,
+          "BytesPerYear": 519846541.11034733,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 9141.713407861254,
+          "OverFloor": 1.0819126533487686
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "created outputs only",
+          "Precision": 8,
+          "BytesPerBlock": 6443.246027064536,
+          "BytesPerYear": 338657011.18251204,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "created outputs only",
+          "Precision": 8,
+          "BytesPerBlock": 5846.0995674619835,
+          "BytesPerYear": 307270993.26580185,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2wpkh",
+          "Precision": 19,
+          "BytesPerBlock": 12578.777390076872,
+          "BytesPerYear": 661140539.6224403,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 10555.080214382233,
+          "OverFloor": 1.1917273137287172
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2wpkh",
+          "Precision": 16,
+          "BytesPerBlock": 11439.996718777009,
+          "BytesPerYear": 601286227.5389196,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 10555.080214382233,
+          "OverFloor": 1.0838379705716494
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2wpkh",
+          "Precision": 8,
+          "BytesPerBlock": 7517.604128104774,
+          "BytesPerYear": 395125272.9731869,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2wpkh",
+          "Precision": 8,
+          "BytesPerBlock": 6819.461042346972,
+          "BytesPerYear": 358430872.38575685,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2wpkh, created only",
+          "Precision": 19,
+          "BytesPerBlock": 7495.906358330843,
+          "BytesPerYear": 393984838.1938691,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 6522.750133736068,
+          "OverFloor": 1.1491941596170534
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2wpkh, created only",
+          "Precision": 16,
+          "BytesPerBlock": 7081.443147348427,
+          "BytesPerYear": 372200651.82463336,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 6522.750133736068,
+          "OverFloor": 1.0856529841182732
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2wpkh, created only",
+          "Precision": 8,
+          "BytesPerBlock": 4495.515191503589,
+          "BytesPerYear": 236284278.46542865,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2wpkh, created only",
+          "Precision": 8,
+          "BytesPerBlock": 4081.4679943549295,
+          "BytesPerYear": 214521957.7832951,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2tr",
+          "Precision": 19,
+          "BytesPerBlock": 2094.3577472197376,
+          "BytesPerYear": 110079443.19386941,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1942.1232856866595,
+          "OverFloor": 1.0783855806966722
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2tr",
+          "Precision": 19,
+          "BytesPerBlock": 2094.3577472197376,
+          "BytesPerYear": 110079443.19386941,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1942.1232856866595,
+          "OverFloor": 1.0783855806966722
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2tr",
+          "Precision": 8,
+          "BytesPerBlock": 1283.6995738080745,
+          "BytesPerYear": 67471249.5993524,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2tr",
+          "Precision": 8,
+          "BytesPerBlock": 1171.5896214944687,
+          "BytesPerYear": 61578750.50574928,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2tr, created only",
+          "Precision": 19,
+          "BytesPerBlock": 1273.7347313467228,
+          "BytesPerYear": 66947497.47958375,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1188.2218726470062,
+          "OverFloor": 1.0719670801120833
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2tr, created only",
+          "Precision": 19,
+          "BytesPerBlock": 1273.7347313467228,
+          "BytesPerYear": 66947497.47958375,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1188.2218726470062,
+          "OverFloor": 1.0719670801120833
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2tr, created only",
+          "Precision": 8,
+          "BytesPerBlock": 795.7005346850297,
+          "BytesPerYear": 41822020.10304516,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2tr, created only",
+          "Precision": 8,
+          "BytesPerBlock": 729.4676422112428,
+          "BytesPerYear": 38340819.274622925,
+          "RequestsPerYear": 6152.127415143603,
+          "TrueShare": 0.08543386125362482,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "all scripts, ranges of 16",
+          "Precision": 10,
+          "BytesPerBlock": 12241.257619526348,
+          "BytesPerYear": 643400500.4823048,
+          "RequestsPerYear": 613.4571428571429,
+          "TrueShare": 0.856783568534302,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "created outputs only, ranges of 16",
+          "Precision": 8,
+          "BytesPerBlock": 7496.848556826438,
+          "BytesPerYear": 394034360.1467976,
+          "RequestsPerYear": 877.2579634464753,
+          "TrueShare": 0.5991396167383652,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "all scripts, ranges of 144",
+          "Precision": 10,
+          "BytesPerBlock": 26020.13543698667,
+          "BytesPerYear": 1367618318.5680194,
+          "RequestsPerYear": 374.76190476190476,
+          "TrueShare": 0.973951715374841,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "created outputs only, ranges of 144",
+          "Precision": 10,
+          "BytesPerBlock": 15949.575435588855,
+          "BytesPerYear": 838309684.8945502,
+          "RequestsPerYear": 374.76190476190476,
+          "TrueShare": 0.973951715374841,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        }
+      ]
+    },
+    {
+      "Scripts": 1001,
+      "HitRate": 0.001,
+      "Designs": [
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "all scripts",
+          "Precision": 19,
+          "BytesPerBlock": 20963.168307362903,
+          "BytesPerYear": 1101824126.2349942,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 19413.251207939727,
+          "OverFloor": 1.0798381004202575
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "all scripts",
+          "Precision": 19,
+          "BytesPerBlock": 20963.168307362903,
+          "BytesPerYear": 1101824126.2349942,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 19413.251207939727,
+          "OverFloor": 1.0798381004202575
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "all scripts",
+          "Precision": 14,
+          "BytesPerBlock": 17298.590795261247,
+          "BytesPerYear": 909213932.1989311,
+          "RequestsPerYear": 2197.472552488891,
+          "TrueShare": 0.023918387485873143,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "all scripts",
+          "Precision": 12,
+          "BytesPerBlock": 15759.117212478144,
+          "BytesPerYear": 828299200.6878513,
+          "RequestsPerYear": 8632.56,
+          "TrueShare": 0.006088576274013734,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "created outputs only",
+          "Precision": 19,
+          "BytesPerBlock": 12913.379616886716,
+          "BytesPerYear": 678727232.6635658,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 11479.605397786452,
+          "OverFloor": 1.124897517764568
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "created outputs only",
+          "Precision": 19,
+          "BytesPerBlock": 12913.379616886716,
+          "BytesPerYear": 678727232.6635658,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 11479.605397786452,
+          "OverFloor": 1.124897517764568
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "created outputs only",
+          "Precision": 14,
+          "BytesPerBlock": 10824.059313133079,
+          "BytesPerYear": 568912557.4982746,
+          "RequestsPerYear": 2197.472552488891,
+          "TrueShare": 0.023918387485873143,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "created outputs only",
+          "Precision": 12,
+          "BytesPerBlock": 9946.277899058561,
+          "BytesPerYear": 522776366.374518,
+          "RequestsPerYear": 8632.56,
+          "TrueShare": 0.006088576274013734,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2wpkh",
+          "Precision": 19,
+          "BytesPerBlock": 14720.347870854952,
+          "BytesPerYear": 773701484.0921363,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 13288.633624583026,
+          "OverFloor": 1.1077397636746757
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2wpkh",
+          "Precision": 19,
+          "BytesPerBlock": 14720.347870854952,
+          "BytesPerYear": 773701484.0921363,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 13288.633624583026,
+          "OverFloor": 1.1077397636746757
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2wpkh",
+          "Precision": 14,
+          "BytesPerBlock": 12277.420049133296,
+          "BytesPerYear": 645301197.782446,
+          "RequestsPerYear": 2197.472552488891,
+          "TrueShare": 0.023918387485873143,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2wpkh",
+          "Precision": 12,
+          "BytesPerBlock": 11251.093235263887,
+          "BytesPerYear": 591357460.4454699,
+          "RequestsPerYear": 8632.56,
+          "TrueShare": 0.006088576274013734,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2wpkh, created only",
+          "Precision": 19,
+          "BytesPerBlock": 9637.476839108924,
+          "BytesPerYear": 506545782.66356504,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 8143.337595462167,
+          "OverFloor": 1.183479958448408
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2wpkh, created only",
+          "Precision": 19,
+          "BytesPerBlock": 9637.476839108924,
+          "BytesPerYear": 506545782.66356504,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 8143.337595462167,
+          "OverFloor": 1.183479958448408
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2wpkh, created only",
+          "Precision": 14,
+          "BytesPerBlock": 8189.229567341806,
+          "BytesPerYear": 430425906.0594853,
+          "RequestsPerYear": 2197.472552488891,
+          "TrueShare": 0.023918387485873143,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2wpkh, created only",
+          "Precision": 12,
+          "BytesPerBlock": 7580.719538083337,
+          "BytesPerYear": 398442618.9216602,
+          "RequestsPerYear": 8632.56,
+          "TrueShare": 0.006088576274013734,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2tr",
+          "Precision": 19,
+          "BytesPerBlock": 4235.928227997818,
+          "BytesPerYear": 222640387.6635653,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 2380.088642368932,
+          "OverFloor": 1.7797354907680014
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2tr",
+          "Precision": 19,
+          "BytesPerBlock": 4235.928227997818,
+          "BytesPerYear": 222640387.6635653,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 2380.088642368932,
+          "OverFloor": 1.7797354907680014
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2tr",
+          "Precision": 14,
+          "BytesPerBlock": 3844.616339746253,
+          "BytesPerYear": 202073034.81706306,
+          "RequestsPerYear": 2197.472552488891,
+          "TrueShare": 0.023918387485873143,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2tr",
+          "Precision": 12,
+          "BytesPerBlock": 3680.082834071603,
+          "BytesPerYear": 193425153.75880346,
+          "RequestsPerYear": 8632.56,
+          "TrueShare": 0.006088576274013734,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "one filter per block at P=19",
+          "Selector": "p2tr, created only",
+          "Precision": 19,
+          "BytesPerBlock": 3415.305212124803,
+          "BytesPerYear": 179508441.94927964,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1446.5511275542638,
+          "OverFloor": 2.360998617379797
+        },
+        {
+          "Name": "one tuned filter per block",
+          "Selector": "p2tr, created only",
+          "Precision": 19,
+          "BytesPerBlock": 3415.305212124803,
+          "BytesPerYear": 179508441.94927964,
+          "RequestsPerYear": 0,
+          "TrueShare": 0,
+          "FloorBytesPerBlock": 1446.5511275542638,
+          "OverFloor": 2.360998617379797
+        },
+        {
+          "Name": "tuned filter, then the full filter on a match",
+          "Selector": "p2tr, created only",
+          "Precision": 14,
+          "BytesPerBlock": 3184.540179512369,
+          "BytesPerYear": 167379431.83517012,
+          "RequestsPerYear": 2197.472552488891,
+          "TrueShare": 0.023918387485873143,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned filter, then its remaining bits on a match",
+          "Selector": "p2tr, created only",
+          "Precision": 12,
+          "BytesPerBlock": 3087.462557707175,
+          "BytesPerYear": 162277032.03308913,
+          "RequestsPerYear": 8632.56,
+          "TrueShare": 0.006088576274013734,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "all scripts, ranges of 16",
+          "Precision": 14,
+          "BytesPerBlock": 14820.23726351522,
+          "BytesPerYear": 778951670.57036,
+          "RequestsPerYear": 186.61703453055569,
+          "TrueShare": 0.28164631450830446,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "created outputs only, ranges of 16",
+          "Precision": 14,
+          "BytesPerBlock": 10110.267482775933,
+          "BytesPerYear": 531395658.89470303,
+          "RequestsPerYear": 186.61703453055569,
+          "TrueShare": 0.28164631450830446,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "all scripts, ranges of 144",
+          "Precision": 14,
+          "BytesPerBlock": 14614.75703335649,
+          "BytesPerYear": 768151629.6732172,
+          "RequestsPerYear": 67.45522605895064,
+          "TrueShare": 0.7791835128395631,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        },
+        {
+          "Name": "tuned union per range, then its full filters",
+          "Selector": "created outputs only, ranges of 144",
+          "Precision": 14,
+          "BytesPerBlock": 10722.43215737911,
+          "BytesPerYear": 563571034.191846,
+          "RequestsPerYear": 67.45522605895064,
+          "TrueShare": 0.7791835128395631,
+          "FloorBytesPerBlock": 0,
+          "OverFloor": 0
+        }
+      ]
+    }
+  ],
+  "Replays": [
+    {
+      "Scripts": 41,
+      "ActiveScripts": 3,
+      "Blocks": 1008,
+      "TrueBlocks": 6,
+      "Results": [
+        {
+          "Design": "one filter per block at P=19",
+          "Precision": 19,
+          "FilterBytes": 18879976,
+          "SecondFetches": 0,
+          "BlocksFetched": 6,
+          "FalseBlocks": 0,
+          "MissedBlocks": 0,
+          "ExpectedFalse": 0.048799193814488155,
+          "ExpectedSecond": 0
+        },
+        {
+          "Design": "one tuned filter per block",
+          "Precision": 16,
+          "FilterBytes": 16190014,
+          "SecondFetches": 0,
+          "BlocksFetched": 6,
+          "FalseBlocks": 0,
+          "MissedBlocks": 0,
+          "ExpectedFalse": 0.39039504260263364,
+          "ExpectedSecond": 0
+        },
+        {
+          "Design": "tuned filter, then the full filter on a match",
+          "Precision": 8,
+          "FilterBytes": 11292402,
+          "SecondFetches": 123,
+          "BlocksFetched": 6,
+          "FalseBlocks": 0,
+          "MissedBlocks": 0,
+          "ExpectedFalse": 0.048799193814488155,
+          "ExpectedSecond": 106.01044386422976
+        },
+        {
+          "Design": "tuned union per range, then its full filters",
+          "Precision": 10,
+          "FilterBytes": 10439925,
+          "SecondFetches": 6,
+          "BlocksFetched": 6,
+          "FalseBlocks": 0,
+          "MissedBlocks": 0,
+          "ExpectedFalse": 0,
+          "ExpectedSecond": 0
+        }
+      ],
+      "MatchSeconds": 0.238909415,
+      "MatchSecondsPerYear": 12.457419496428573
+    },
+    {
+      "Scripts": 1001,
+      "ActiveScripts": 20,
+      "Blocks": 1008,
+      "TrueBlocks": 435,
+      "Results": [
+        {
+          "Design": "one filter per block at P=19",
+          "Precision": 19,
+          "FilterBytes": 18879976,
+          "SecondFetches": 0,
+          "BlocksFetched": 436,
+          "FalseBlocks": 1,
+          "MissedBlocks": 0,
+          "ExpectedFalse": 1.259789714000339,
+          "ExpectedSecond": 0
+        },
+        {
+          "Design": "one tuned filter per block",
+          "Precision": 19,
+          "FilterBytes": 18879976,
+          "SecondFetches": 0,
+          "BlocksFetched": 436,
+          "FalseBlocks": 1,
+          "MissedBlocks": 0,
+          "ExpectedFalse": 1.259789714000339,
+          "ExpectedSecond": 0
+        },
+        {
+          "Design": "tuned filter, then the full filter on a match",
+          "Precision": 14,
+          "FilterBytes": 25053774,
+          "SecondFetches": 459,
+          "BlocksFetched": 436,
+          "FalseBlocks": 1,
+          "MissedBlocks": 0,
+          "ExpectedFalse": 1.259789714000339,
+          "ExpectedSecond": 475.31342492559827
+        },
+        {
+          "Design": "tuned union per range, then its full filters",
+          "Precision": 14,
+          "FilterBytes": 30495328,
+          "SecondFetches": 63,
+          "BlocksFetched": 436,
+          "FalseBlocks": 1,
+          "MissedBlocks": 0,
+          "ExpectedFalse": 0,
+          "ExpectedSecond": 0
+        }
+      ],
+      "MatchSeconds": 0.287336793,
+      "MatchSecondsPerYear": 14.982561349285714
+    }
+  ],
+  "PeerQueries": [
+    {
+      "Scripts": 41,
+      "TableScripts": 5970980,
+      "TableBytes": 511232960,
+      "TransferBytes": 590150,
+      "PeerScanBytes": 3060568960,
+      "TablesPerYear": 26.071428571428573,
+      "BytesPerYear": 15386053.571428573
+    },
+    {
+      "Scripts": 201,
+      "TableScripts": 5970980,
+      "TableBytes": 511232960,
+      "TransferBytes": 2709570,
+      "PeerScanBytes": 3106249600,
+      "TablesPerYear": 26.071428571428573,
+      "BytesPerYear": 70642360.71428572
+    },
+    {
+      "Scripts": 1001,
+      "TableScripts": 5970980,
+      "TableBytes": 511232960,
+      "TransferBytes": 12604990,
+      "PeerScanBytes": 3173249920,
+      "TablesPerYear": 26.071428571428573,
+      "BytesPerYear": 328630096.42857146
+    }
+  ]
+}
