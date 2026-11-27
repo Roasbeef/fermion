@@ -103,8 +103,8 @@ result. [Execution guide](docs/execution.md#verify-the-claim)
 
 Regenerate a receipt with its command. Do not edit one by hand. When a
 document quotes a receipt, check the quote against the file. The comparison
-README carried a truncated manifest pin for two days because no gate read it
-back.
+README carried a truncated manifest pin until a lint pass regenerated the
+fixture, because no gate read it back.
 
 ## New experiments
 
