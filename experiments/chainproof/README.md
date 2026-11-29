@@ -11,6 +11,10 @@ added to the fork proves the same guest in **247.7 seconds**, 1.74 times
 the CPU rate, and in 253.5 to 261.4 seconds in three later runs. Moving the
 check polynomial to the GPU as well gave 205.7 to 254.1 seconds over three
 runs, so its gain over the hybrid lane is not stable on this laptop.
+The full header step, with the retarget, median time past and chainwork,
+costs **5.90 million cycles** for the same epoch and accepts every mainnet
+header from genesis natively. It is counted and not yet proved.
+[The full header step](#the-full-header-step)
 [Cycle receipt](cycles.json) · [CPU proof receipt](proof.json) ·
 [Hybrid Metal receipt](proof-metal-hybrid.json) ·
 [Back-to-back runs](backtoback) ·
@@ -32,17 +36,21 @@ last block hash, compact target, header count and root.
   a changed target on one header, an easier target on every header and a
   truncated input.
 - **Not checked.** The retarget, median time past, the timestamp ceiling and
-  chainwork. The journal is therefore not a header-validity claim. The pinned
-  16-header experiment checks those rules on an early interval.
+  chainwork. The journal is therefore not a header-validity claim. The
+  step below adds those rules, and the pinned 16-header experiment checks
+  them on an early interval.
   [Header work proof](../headerproof/README.md)
 
 ```sh
 go -C experiments/chainproof test -mod=readonly .
 experiments/chainproof/cycles.sh GO_ZKVM TINYGO PLATFORM_ARCHIVE KERNEL_ELF R0VM OUT_DIR
 diff OUT_DIR/cycles.json experiments/chainproof/cycles.json
+diff OUT_DIR/step-cycles.json experiments/chainproof/step-cycles.json
 ```
 
-The cycle fields matched on Linux x86-64 and macOS arm64. The `TinyGo` line
+The step receipt was written on macOS arm64 and has not been reproduced on
+another host. For the reduced run the cycle fields matched on Linux x86-64
+and macOS arm64. The `TinyGo` line
 and the two `GuestBytes` fields differ on another host: a macOS arm64 build of the
 guest is 8 and 16 bytes longer than the Linux x86-64 build in the receipt.
 The image ID therefore depends on the build host. Unset `GOROOT` first if
@@ -269,6 +277,155 @@ of the 16-header guest ran at the start of the gap before run 5.
 [3](backtoback/3-metal-hybrid.json) · [4](backtoback/4-metal.json) ·
 [5](backtoback/5-metal-hybrid.json) · [6](backtoback/6-metal.json)
 
+## The full header step
+
+The step is the statement a recursive proof of the chain would repeat. A
+state holds what the rules for the next header depend on, and `Extend`
+applies a run of headers to it. Each header has to link to the tip, carry
+the target the retarget rule gives, have a timestamp above the median of the
+last eleven, and hash at or below the target. The step adds each block's
+work to a 256-bit chainwork and appends each block hash to a Merkle
+commitment. The arithmetic is four 64-bit limbs with no `math/big`, so the
+guest does not link it.
+[State and rules](state.go) · [256-bit arithmetic](u256.go) ·
+[Tests](state_test.go)
+
+| State field | Bytes | Why the next header needs it |
+| --- | ---: | --- |
+| Tip hash and height | 36 | The link, and where the epoch boundary falls |
+| Chainwork, big-endian | 32 | Tip selection |
+| Compact target and the epoch's first timestamp | 8 | The next retarget |
+| Last eleven timestamps, one slot per height mod 11 | 44 | Median time past |
+| Largest timestamp applied | 4 | The verifier's clock check |
+| Leaf count and one peak per set bit of it | 4 + 32 each | The header commitment |
+
+A step journal is the eight-byte tag `BTCMAIN2`, the SHA-256 of the encoded
+starting state and the encoded ending state. For epoch 484 from the block
+before it that is 360 bytes. At height 977,759 from genesis the state is 608
+bytes with 15 peaks.
+
+- **The starting state is a witness.** The guest does not check it against
+  anything. A verifier accepts a journal for a starting digest it trusts, or
+  one that another journal ends at. Two steps over a split run end at the
+  state one step reaches, and the second names the digest of the first's
+  ending state. That equality is what a later step will check with a
+  receipt in place of trust.
+- **One commitment over all block hashes.** The peaks fold to the same root
+  `Root` gives for the same leaves, so the probe's openings work unchanged
+  with the leaf count. A step can end anywhere in an epoch. The brief had
+  proposed a root per epoch under a second structure. By the same
+  arithmetic both open a header with at most 20 siblings at the chain's
+  height, 640 bytes, and this one has a single structure to check.
+- **No timestamp ceiling in the guest.** The rule that a block is not too
+  far in the future needs a clock. The state reports the largest timestamp
+  it applied and the verifier compares that with its own.
+- **The median needs no sort.** Bitcoin Core takes the element at index
+  count/2 of the sorted timestamps. A timestamp is above it exactly when
+  more than count/2 of them are smaller, so the step counts. The test
+  compares that with a sort for every count from one to eleven.
+- **Not checked.** The header version floors of BIP 34, 66 and 65. The step
+  also rejects a compact target with a size below three bytes, which Bitcoin
+  Core would accept and mainnet has never used.
+
+### Every mainnet header, natively
+
+```sh
+go -C experiments/chainproof run ./chain -data /path/to/headers \
+  -out /tmp/chain.json -fixtures /tmp/fixtures
+diff /tmp/chain.json experiments/chainproof/chain.json
+```
+
+The command fetches block-dn's ten bulk header files, 78.2 MB, into the data
+directory when they are missing, and runs the step from the genesis header to
+height 977,759. It took 0.35 seconds on the M4 Max, a session measurement
+from the command's log that the receipt does not hold. Nothing in the files is
+trusted: the first header has to hash to the genesis hash and the last to
+the hash the filter floor experiment pins. [Receipt](chain.json) ·
+[Command](chain/main.go)
+
+- **Every retarget reproduces the chain's own target.** The step computes
+  the target at each of the 484 boundaries and compares it with the next
+  header. A wrong rule would stop at the first boundary it gets wrong.
+- **The chainwork equals Bitcoin Core's at three heights.** Releases 28.0, 29.0 and 30.0
+  each publish an assume-valid block and a minimum chainwork taken from
+  the same block. At heights 856,760, 886,157 and 912,683 the step's tip
+  hash and chainwork equal both values. The command also keeps a second sum
+  with `math/big` and its own target decoding, and compares it at each of
+  those heights, at the anchor and at the tip. Past height 912,683 the
+  chainwork rests on that second sum and on the retargets.
+  [Published values](../../raw/sources.md)
+- **The fixtures come from the same run.** `-fixtures` writes the eleven
+  headers that end at height 975,743, one 16-byte record per retarget
+  boundary and the first twelve headers of the chain. The native tests read
+  them and the receipt, so they need no download.
+
+### What the native tests reject
+
+The tests build the state at height 975,743 from its eleven context headers,
+the chainwork in the receipt and the first timestamp of epoch 483, then
+apply epoch 484. The retarget at 975,744 moves the target from `1701e5ac` to
+`17021673`.
+
+| Case | What changes | Headers intact |
+| --- | --- | --- |
+| Parent substitution | One byte of the first header's parent hash | No |
+| Retarget substitution | The first header's compact target | No |
+| Timestamp of one | The first header's timestamp | No |
+| Invalid proof of work | The first header's nonce | No |
+| Chainwork overflow | The starting chainwork is 2^256 - 1 | Yes |
+| Wrong retarget | The epoch's first timestamp moves ten minutes, either way | Yes |
+| Wrong retarget | The closing epoch's last timestamp moves ten minutes | Yes |
+| Wrong retarget | The previous target is replaced by the new one | Yes |
+| Median time past | The other ten timestamps equal the header's own | Yes |
+| Another tip | One byte of the starting tip hash | Yes |
+
+The first five are the witnesses the 16-header experiment rejects, less its
+timestamp ceiling, which moved to the verifier. Four of them change a
+header, which also changes its hash, so they cannot show which rule
+rejected. The cases with intact headers can: only the named rule sees a
+difference. A timestamp one above the median is accepted. One second of
+error in the epoch's first timestamp is not rejected at this boundary,
+because the compact encoding keeps only the top three bytes of the target
+and rounds it away.
+
+- **Each rule was removed once.** 23 hand-written changes to `state.go` and
+  `u256.go`, such as dropping the link check, halving a clamp or removing
+  the cap at the limit, were each run against the tests. 22 fail. The last
+  rewrites an index to an equal value. This was a session check with no
+  checked-in command.
+- **The arithmetic has a second implementation.** The tests compare the
+  retarget, the work per block and the compact encoding with `math/big`
+  versions on 45,000 random inputs, the 484 mainnet boundaries and both
+  clamps.
+
+### Cycles for the step
+
+`cycles.sh` builds a second guest that reads a starting state and a run,
+calls the same `CheckStep` and commits the journal. The host compares the
+journal with the native one. [Receipt](step-cycles.json) ·
+[Guest](stepguest/main.go)
+
+| Phase | TinyGo `-opt=z` | TinyGo `-opt=2` |
+| --- | ---: | ---: |
+| Read 128 bytes of state and 161,280 of headers | 137,454 | 137,446 |
+| The step over 2,016 headers | 5,901,846 | 6,263,517 |
+| per header | 2,928 | 3,107 |
+| Total | 6,039,300 | 6,400,963 |
+
+- **The missing rules cost 14%.** The reduced run spent 5,161,526 cycles on
+  the same hashing and commitment at `-opt=z`. The step adds 367 per
+  header for the median, the chainwork and the state.
+- **Optimizing for speed costs 6% here.** It saved 3% on the reduced run.
+  The cause was not examined.
+- **A sorted median cost 7% more.** The first version sorted the eleven
+  timestamps for each header and took 6,341,672 cycles. That figure is a
+  session measurement.
+- **Seven inputs halt without a journal.** The host runs the guest on seven
+  of the cases above, with each build. The executor exits cleanly when a
+  guest halts with status 1, so the host's evidence is an empty output. An
+  accepting guest prints its journal and a panicking one prints the panic,
+  and the host fails on either.
+
 ## Projection
 
 Multiplying 2,652 cycles per header by the 977,760 headers through height
@@ -279,6 +436,11 @@ carries. Folding the epochs into one receipt adds recursion work that no run
 here measured. At the measured CPU rate 485 epochs take about 58 hours on
 this laptop before any folding, and about 33 hours on the hybrid lane.
 Both are projections.
+
+The full step costs 2,996 cycles per header with its read, which projects
+to 2.9 billion cycles for the chain. No proof of the step has run. If it
+proves at the rates the reduced guest did, the chain takes about 65 hours
+on the CPU and about 38 on the hybrid lane before folding.
 
 An opening for one header under an epoch root is at most eleven siblings,
 352 bytes, checked by the native tests for every index.
@@ -300,7 +462,12 @@ An opening for one header under an epoch root is at most eleven siblings,
   build took them from RISC Zero's local kernel cache, compiled in August
   2025 and keyed by source hash. A machine without that cache needs the
   Xcode Metal toolchain to build either lane.
-- **Reduced statement.** See "Not checked" above.
+- **The receipts are for the reduced statement.** The full step is tested
+  natively and counted in the executor. It is not proved, and it does not
+  verify a previous receipt yet.
+- **One source for the chain.** The whole-chain run reads one server's
+  header files. The genesis hash, the tip hash and three published
+  chainwork values bound what that server could have changed.
 - **One epoch.** The fixture is the epoch the filter floor experiment
   fetched, from one source, pinned by its last hash.
 - **Unpinned build inputs.** The run used the TinyGo release compiler with

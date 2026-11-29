@@ -1,0 +1,48 @@
+{
+  "Statement": "header step: link, retarget, median time past, proof of work, chainwork and header commitment",
+  "AnchorHeight": 975743,
+  "LastHeight": 977759,
+  "Headers": 2016,
+  "StartDigest": "3f0a7dcda6fb3d2e0dc885be734ffe65b15dc4e78d0c1dafbc0b38e1011a7dc0",
+  "Journal": "4254434d41494e323f0a7dcda6fb3d2e0dc885be734ffe65b15dc4e78d0c1dafbc0b38e1011a7dc0bfddb3ed4ce890a6cd46f25dfc6c8b324096898e894c010000000000000000005feb0e0000000000000000000000000000000000000000015bec1c94e9c1b1584f886900731602177aebf76a540f096bd410096b2f12096b62fd086be3ff086b3904096b8307096b7b0d096b440d096b190e096b320f096b2f12096be0070000812196d051f1851b3a229dbecd5edb30085dba37851d5c5a9a70c1f8b74347ccf216ac4e581ba491d2a217e5d711d596566011ae50a93b7da3b5ed89c6db2410962584f3710c454bb241d04ddf79ad58267b0ed48f3a9a1b679c657c43777ebe906314132c1166af07719dafa39692d99ef43df462c2e8be980fb63553ef5d495497805188df4a60269464376f37de669be3ea45ea98f43e2f52b5a2110de728157cac1053c6b4b2f3f65e5d73e03a69f9f7b9436a4db97fd9366d468ea92300",
+  "Executor": "risc0-r0vm 3.1.0",
+  "GoZKVM": "b301a319944e48a6498f8f84ddf680a6f4b23a1f",
+  "TinyGo": "tinygo version 0.40.1 darwin/arm64 (using go version go1.24.4 and LLVM version 20.1.1)",
+  "Proved": false,
+  "Runs": [
+    {
+      "Build": "opt-z",
+      "GuestBytes": 155200,
+      "ReadCycles": 137454,
+      "StepCycles": 5901846,
+      "TotalCycles": 6039300,
+      "CyclesPerHeader": 2927.502976190476,
+      "HaltedWithoutJournal": [
+        "another tip",
+        "epoch start ten minutes late",
+        "median equal to the timestamp",
+        "chainwork overflow",
+        "invalid proof of work",
+        "retarget substitution",
+        "timestamp of one"
+      ]
+    },
+    {
+      "Build": "opt-2",
+      "GuestBytes": 173964,
+      "ReadCycles": 137446,
+      "StepCycles": 6263517,
+      "TotalCycles": 6400963,
+      "CyclesPerHeader": 3106.903273809524,
+      "HaltedWithoutJournal": [
+        "another tip",
+        "epoch start ten minutes late",
+        "median equal to the timestamp",
+        "chainwork overflow",
+        "invalid proof of work",
+        "retarget substitution",
+        "timestamp of one"
+      ]
+    }
+  ]
+}

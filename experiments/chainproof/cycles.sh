@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Count guest cycles for one epoch of headers in the RISC Zero executor.
-# Nothing is proved. See README.md for the inputs.
+# Count guest cycles for one epoch of headers in the RISC Zero executor, for
+# the reduced run and for the full header step. Nothing is proved. See
+# README.md for the inputs.
 set -euo pipefail
 
 if [[ $# != 6 ]]; then
@@ -23,6 +24,7 @@ if [[ $(git -C "$zkvm" rev-parse HEAD) != "$pin" ]] ||
     exit 1
 fi
 export GOTOOLCHAIN=local
+unset GOROOT
 if [[ $(go env GOVERSION) != go1.24.4 ]]; then
     echo "put Go 1.24.4 on PATH" >&2
     exit 1
@@ -35,15 +37,24 @@ export GOWORK="$work/go.work"
 go work init "$src" "$zkvm"
 cd "$src"
 go test .
-go vet . ./host
+go vet . ./host ./chain
 
 guests=()
+steps=()
 for opt in z 2; do
-    "$tinygo" build -target=zkvm-platform -scheduler=none -no-debug -opt="$opt" \
-        -ldflags="-extldflags=$platform" -o "$out/epoch-opt$opt.elf" ./guest
-    (cd "$zkvm" && go run ./convert_to_r0bf.go \
-        "$out/epoch-opt$opt.elf" "$kernel" "$out/epoch-opt$opt.bin" >/dev/null)
+    for name in epoch step; do
+        dir=guest
+        [[ $name == step ]] && dir=stepguest
+        "$tinygo" build -target=zkvm-platform -scheduler=none -no-debug \
+            -opt="$opt" -ldflags="-extldflags=$platform" \
+            -o "$out/$name-opt$opt.elf" "./$dir"
+        (cd "$zkvm" && go run ./convert_to_r0bf.go \
+            "$out/$name-opt$opt.elf" "$kernel" "$out/$name-opt$opt.bin" >/dev/null)
+    done
     guests+=("opt-$opt=$out/epoch-opt$opt.bin")
+    steps+=("opt-$opt=$out/step-opt$opt.bin")
 done
 go run ./host -r0vm "$r0vm" -go-zkvm "$pin" \
     -tinygo "$("$tinygo" version)" -out "$out/cycles.json" "${guests[@]}"
+go run ./host -step -r0vm "$r0vm" -go-zkvm "$pin" \
+    -tinygo "$("$tinygo" version)" -out "$out/step-cycles.json" "${steps[@]}"
