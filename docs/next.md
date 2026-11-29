@@ -3,9 +3,9 @@
 The baseline is `b232a5f` on `main`, which holds PRs #14 through #24. Later
 commits on `main` add the retrieval study, the documentation audit, the
 membership-first read, the filter floor, the header epoch probe and its CPU
-proof, all recorded on 2026-11-27. Commits through `ec85fcb` add two Metal
-proving lanes and the accelerated 16-header guest, recorded through
-2026-11-29. A new
+proof, all recorded on 2026-11-27. Commits through `a88bdc3` add two Metal
+proving lanes, the accelerated 16-header guest and the full header step,
+recorded through 2026-11-29. A new
 contributor can reproduce the historical wallet lookup, compare its bandwidth
 with filters, run one wallet through six private-retrieval families in Go, or
 verify a real Bitcoin header-work receipt.
@@ -27,9 +27,9 @@ headers at height 977,759, which is more than a year of taproot created-only
 filters and about 150 times the projected two-replica restore.
 
 - **Block headers: yes, and cheaply.** One epoch of 2,016 modern headers
-  costs a Go guest 5.35 million cycles with go-zkvm's new SHA-256
-  accelerator, measured in the executor. The whole chain projects to 2.6
-  billion cycles. The client keeps tip selection among peers, a short raw
+  costs a Go guest 5.35 million cycles on the reduced statement and 5.90
+  million under the full header rules, with go-zkvm's SHA-256 accelerator,
+  measured in the executor. The whole chain projects to 2.9 billion cycles. The client keeps tip selection among peers, a short raw
   tail, a Merkle path per header it needs and its own clock check.
 - **Filter headers: yes, at about ten thousand times the work per block.**
   Deriving a basic filter is modeled at 40 million cycles of hashing per
@@ -68,20 +68,71 @@ filters and about 150 times the projected two-replica restore.
   the values Bitcoin Core 28.0, 29.0 and 30.0 publish at three heights. A
   Go guest runs it over epoch 484 in 5.90 million cycles, 14% more than the
   reduced run's hashing and commitment, so the chain projects to 2.9
-  billion. It is not proved and
-  does not verify a previous receipt yet.
+  billion. It is not proved and does not verify a previous receipt yet.
   [Step](../experiments/chainproof/README.md#the-full-header-step) ·
   [Chain receipt](../experiments/chainproof/chain.json)
 
 The brief has the statements to build, ten ordered steps with acceptance
 checks, the toolchain commands that worked on Linux and macOS, and the
 session measurements that still need a checked-in command. Steps 1 to 4
-are done. Continue at step 5: prove the step guest for epochs 483 and 484,
-then compose them with `zkvm.Verify`. Before planning a long
-proof on the laptop's full Metal lane, sample power and GPU frequency
-during a run under the full-size charger and the high power mode.
-[Proof wave brief](proof-wave.md) ·
+are done. [Proof wave brief](proof-wave.md) ·
 [Probe and receipt](../experiments/chainproof/README.md)
+
+### Next: step 5, compose two epochs
+
+The goal is a succinct receipt whose journal names height 977,759 and starts
+from the state at the end of epoch 482. It needs four pieces that do not
+exist yet. The first three points below are my reading of the code and of
+go-zkvm's [composition notes](https://github.com/Roasbeef/go-zkvm/blob/b301a319944e48a6498f8f84ddf680a6f4b23a1f/docs/recursion-composition.md),
+not something a run has confirmed.
+
+1. **Epoch 484 has to start from epoch 483's end state.** The anchor-built
+   state the tests use has an empty commitment and a zero largest timestamp,
+   so its digest differs from the digest of a state that epoch 483 ended at.
+   A receipt for epoch 484 proved from that anchor cannot be composed. Prove
+   epoch 483 from the anchor at height 973,727, then epoch 484 from the end
+   state of the first.
+2. **The step image ID has to enter as data.** A guest cannot hold its own
+   image ID, since the ID is a hash of the binary. The journal should carry
+   the ID the step verified against, the first step needs a way to say it
+   has no predecessor, and the final verifier should compare that field with
+   the ID in the receipt. Settle this before writing the guest.
+3. **Composition goes through assumptions.** The guest calls
+   `zkvm.Verify(imageID, journal)` and the host passes the predecessor's
+   succinct receipt in `host.ProveRequest.Assumptions`. The pinned library
+   has the field, so no host change is expected. Resolving the assumption
+   runs in the recursion prover, which is CPU-only on this laptop.
+4. **Fixtures and a prove script.** `chain -fixtures` writes only the epoch
+   484 context, the retarget records and the first twelve headers. It needs
+   the eleven context headers ending at 973,727, the chainwork there and the
+   first timestamp of epoch 482, with a test that reads them. `prove.sh` is
+   written for the reduced epoch guest, so the step guest needs its own
+   script, receipts and checked-in measurement.
+
+*Acceptance:* a succinct receipt for epochs 483 and 484 that verifies in a
+fresh process against its image ID with development mode off, a journal
+that names height 977,759 and the epoch 482 starting digest, and a receipt
+the size of the earlier ones (223 kB class). *Failure cases:* a predecessor
+receipt for another image, a predecessor whose end digest differs from the
+start digest, and a missing predecessor on a step that claims one. Record
+the added recursion time. At the measured rates a 6 million cycle step is a
+projected 8 minutes on the CPU and 5 on the hybrid lane, per epoch.
+
+Before planning a long proof on the full Metal lane, sample power and GPU
+frequency during a run under the full-size charger and the high power mode.
+Two questions are open for the user: whether an NVIDIA machine is reachable
+for a measured CUDA row, and whether they can run `sudo powermetrics` during
+a full Metal proof to explain why that lane slowed from 205.7 to 254.1
+seconds.
+
+Left open on purpose: `origin/ccr-4ec326b5-9lkz6z` still holds
+cloud-authored commits with the old authorship, and commit `5a8ed0c`'s
+message repeats a GPU-client claim that the docs correct. The fork's generic
+Metal `dispatch` does not check command buffer status, which is upstream
+code. Precompiling the Metal constraint kernel with `metal-tt` would remove
+its 20 minute first run and has not been tried. Published CUDA rates and
+Boundless prices from the 2026-11-29 lookup are not yet in the source
+catalog.
 
 ## What works
 
@@ -154,7 +205,7 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
 2. Connect the body and wallet references to a live wallet descriptor and
    store, extend receive and change lookahead after an on-chain hit, and
    exercise a private body layout on block-derived history. [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Wallet #9](https://github.com/Roasbeef/fermion/issues/9)
-3. Run the proof wave from its step 5: prove the full header step, compose two epochs, prove
+3. Run the proof wave from its step 5: compose two epochs, prove
    the chain, then count and prove filter derivation on real blocks. Bind
    a separate extraction claim to the header commitment afterwards.
    Measure the folding alternative on the same workload and take the UTXO
