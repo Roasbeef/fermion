@@ -38,26 +38,33 @@ filters and about 150 times the projected two-replica restore.
   recursion and a basic-filter derivation to about 55 minutes per block.
 - **A hybrid Metal lane in the RISC Zero fork proves the same guest in
   247.7 seconds.** That is 21,651 user cycles per second, 1.74 times the
-  CPU, and the unmodified verifier accepts its receipt. The GPU does the
+  CPU, and the unmodified verifier accepts its receipt. Three later runs
+  took 253.5 to 261.4 seconds. The GPU does the
   generic STARK work and the CPU still runs the circuit kernels, which is
   most of the remaining time. The branch `metal-hybrid-v3.1.0` is published
   at `Roasbeef/risc0`.
   [Hybrid receipt](../experiments/chainproof/proof-metal-hybrid.json) ·
   [GPU routes](proof-wave.md#the-gpu-on-an-apple-laptop)
-- **Metal constraint evaluation is built, and its whole-proof gain is
-  unmeasured.** The translated `eval_check` kernel matches the CPU kernel
-  and runs the step in 13.2 seconds against 25.9. That step was 155 of the
-  hybrid proof's 246 seconds, so the proof projects to about 171 seconds.
-  The one whole-proof run took 267.3 seconds on a throttled laptop, on a
-  60 W charger at thermal state "fair", and is not comparable with the
-  hybrid figure.
-  [Details](../experiments/chainproof/README.md#check-polynomial-on-metal)
+- **Metal constraint evaluation is built, and its whole-proof gain is not
+  stable on this laptop.** The translated `eval_check` kernel matches the
+  CPU kernel and runs the step in 13.2 seconds against 25.9. Three whole
+  proofs took 205.7, 243.8 and 254.1 seconds, alternated with hybrid runs
+  of 255.1, 261.4 and 253.5 seconds. The first is 2.09 times the CPU proof
+  and the last equals the hybrid lane. The step-level projection was 171
+  seconds. The machine was on a 61 W adapter in the automatic power mode.
+  [Runs](../experiments/chainproof/README.md#both-lanes-back-to-back)
+- **The 16-header guest now uses the accelerator package.** At go-zkvm
+  `b301a319944e` it commits the same journal in 92,614 user cycles and one
+  segment, against 162,751 and three. It proves in 10.9 seconds on the
+  M4 Max CPU. Both receipts are checked in and verify with the unmodified
+  library. [Measurement](../experiments/headerproof/measurement-accel.json)
 
 The brief has the statements to build, ten ordered steps with acceptance
 checks, the toolchain commands that worked on Linux and macOS, and the
-session measurements that still need a checked-in command. Steps 1 and 2
-are done. Time the hybrid and full Metal lanes back to back on a cool,
-fully powered machine, then continue at step 3.
+session measurements that still need a checked-in command. Steps 1 to 3
+are done. Continue at step 4, the full header step. Before planning a long
+proof on the laptop's full Metal lane, sample power and GPU frequency
+during a run under the full-size charger and the high power mode.
 [Proof wave brief](proof-wave.md) ·
 [Probe and receipt](../experiments/chainproof/README.md)
 
@@ -131,8 +138,7 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
 2. Connect the body and wallet references to a live wallet descriptor and
    store, extend receive and change lookahead after an on-chain hit, and
    exercise a private body layout on block-derived history. [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Wallet #9](https://github.com/Roasbeef/fermion/issues/9)
-3. Run the proof wave from its step 3, which runs on the CPU: move the
-   16-header guest to the accelerator, write the full header step, compose two epochs, prove
+3. Run the proof wave from its step 4: write the full header step, compose two epochs, prove
    the chain, then count and prove filter derivation on real blocks. Bind
    a separate extraction claim to the header commitment afterwards.
    Measure the folding alternative on the same workload and take the UTXO

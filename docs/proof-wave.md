@@ -7,7 +7,7 @@ whole header chain and then of filter derivation. Nothing in it is adopted
 by an RFC. [Handoff](next.md) · [Proof notes](../wiki/proofs.md) ·
 [Proofs #10](https://github.com/Roasbeef/fermion/issues/10)
 
-Steps 1 and 2 are done. Start at [step 3](#steps). The base revision is
+Steps 1 to 3 are done. Start at [step 4](#steps). The base revision is
 the commit on `main` that added this file.
 
 ## The question
@@ -71,7 +71,9 @@ downloaded and compares one root, so the commitment adds no bytes per block.
 | Measured, executed | One epoch of 2,016 modern headers: 1,566 cycles per header to hash, link and target-check, 994 per Merkle node, 5,346,254 in total. go-zkvm `b301a319944e`, `accel/sha256` | [Receipt](../experiments/chainproof/cycles.json) |
 | Measured, proved | The same epoch guest as one succinct receipt: 430.5 s on the CPU of an Apple M4 Max, 12,455 user cycles per second, 6 segments, 10.7 GB peak, 223,383 B, 12.5 ms to verify. No GPU prover ran | [Receipt](../experiments/chainproof/proof.json) |
 | Measured, proved | The same guest on a hybrid Metal lane in the RISC Zero fork at `fad24fe19797`: 247.7 s, 21,651 user cycles per second, 8.5 GB peak. 1.74 times the CPU proof. The unmodified verifier accepts the receipt | [Receipt](../experiments/chainproof/proof-metal-hybrid.json) |
-| Session, not reproduced by a checked-in command | The 16-header guest rebuilt at go-zkvm `b301a319944e`: 154,425 cycles on the old `zkvm.SumSHA256` path, 83,953 with `accel/sha256`, 77,822 with `accel/sha256` and `-opt=2` | [Below](#session-measurements) |
+| Measured, proved | The 16-header guest on `accel/sha256` at go-zkvm `b301a319944e`: the same journal in 92,614 user cycles and one segment, a 223,455 B receipt in 10.9 s on the CPU of an Apple M4 Max and 7.4 s on the full Metal lane | [Receipt](../experiments/headerproof/measurement-accel.json) |
+| Measured, six alternated runs | The epoch guest with the check polynomial on Metal as well, fork at `8960149a0a03`: 205.7, 243.8 and 254.1 s against 255.1, 261.4 and 253.5 s for the hybrid lane in the same session. Only the full Metal lane slowed, and the cause was not measured | [Runs](../experiments/chainproof/README.md#both-lanes-back-to-back) |
+| Session, not reproduced by a checked-in command | The 16-header guest rebuilt at go-zkvm `b301a319944e` with the count taken inside the guest: 154,425 cycles on the old `zkvm.SumSHA256` path, 83,953 with `accel/sha256`, 77,822 with `accel/sha256` and `-opt=2` | [Below](#session-measurements) |
 | Session, not reproduced by a checked-in command | Per block of epoch 484: 4,199 transactions, 743,119 B stripped, 18,012 compressions for txids, 4,203 Merkle nodes, 6,821 distinct previous transactions of which 2,562 are in the same block | [Below](#session-measurements) |
 | Projected | 2.6 billion cycles for the reduced header statement over 977,760 headers | [Chain proof probe](../experiments/chainproof/README.md#projection) |
 | Modeled | About 40 million cycles of hashing per block to derive a basic filter with authenticated spent scripts, about 16 million for a created-only filter | [Below](#filter-derivation-model) |
@@ -94,7 +96,8 @@ created-only filter, which are 5.5 and 2.1 times this CPU. These are
 projections from one six-segment proof and a hashing model.
 
 The hybrid Metal lane measured afterwards runs at 21,651 user cycles per
-second. By the same arithmetic the chain takes about 33 hours before
+second in its fastest of four runs, and at 20,515 to 21,158 in the other
+three. By the same arithmetic the chain takes about 33 hours before
 recursion, a basic-filter derivation about 31 minutes per block and a
 created-only one about 12 minutes. Following the tip then needs 3.1 and 1.2
 times the hybrid rate.
@@ -168,6 +171,12 @@ the GPU, the backend and the segment size.
    and measurement as the before row.
    *Acceptance:* the same 140-byte journal, the same six rejected witnesses
    and seven rejected claims, and a cycle count near 84,000.
+   *Done 2026-11-29.* The journal is unchanged, the six witnesses halt and
+   the seven altered claims and the alternate image are rejected. The host
+   counts 92,614 user cycles, which is consistent with the 83,953 the guest
+   counted before its commit and halt in the session measurement. One segment,
+   10.9 s on the M4 Max CPU. `run.sh` now writes the measurement itself.
+   [Receipt](../experiments/headerproof/measurement-accel.json)
 4. **Write the full header step.** Extend the probe statement with the
    retarget, median time past, 256-bit chainwork and the journal above.
    Test it natively on epoch 484 with its eleven context headers and the
@@ -214,7 +223,7 @@ this by reading the pinned source and by a run.
   [Recursion prover](https://github.com/Roasbeef/risc0/blob/2da8bf6dff33cbb6e148d5f3b9b639929a582d7c/risc0/circuit/recursion/src/prove/mod.rs#L82-L95)
 - **What the run says.** GPU utilization for the whole machine stayed
   between 0 and 19% during the 430-second proof, sampled every two seconds,
-  which is the desktop alone. The build compiles the generic Metal kernels,
+  which is the desktop alone. The build links the generic Metal kernels,
   and the linked host library then holds no symbol from that layer against
   about 1,200 from the CPU layer. A later CPU run of the hybrid library,
   forced by `RISC0_FORCE_CPU_PROVER`, opened no GPU client in 203 samples
@@ -235,25 +244,34 @@ this by reading the pinned source and by a run.
 The hybrid lane came first, by a decision on 2026-11-27, because Metal
 constraint evaluation extends it and it yielded a measured figure soonest.
 It is built and measured. Metal constraint evaluation is built on top of
-it and measured as a step, and its effect on a whole proof is open.
+it. It halves its step, and over three whole proofs it ran between 24%
+faster than the hybrid lane and no faster.
 
 | Route | Work | Expected gain | Evidence |
 | --- | --- | --- | --- |
 | Hybrid Metal lane in the fork | Done on branch `metal-hybrid-v3.1.0` at `fad24fe19797`. It instantiates the generic Metal layer that still compiles in `risc0-zkp` for transforms, hashing and FRI, and calls the C++ circuit kernels on the same shared-memory buffers. About 130 lines in a new file and a refactor of the CPU circuit layer. go-zkvm needs no change, since the lane is selected by target | 1.74 times the CPU rate | Measured here on one epoch proof. A third party published 1.7 times for release 3.0 on an M4 Max |
-| Metal constraint evaluation | Done for `eval_check` on the same branch at `8960149a0a03`. The fork's build script translates the generated CUDA sources, which are straight-line field arithmetic in a chain of twenty tail calls, into one Metal kernel that the prover compiles at run time. The first compile takes about 20 minutes and the system caches it. Witness generation and accumulation stay on the CPU at under a second per segment | The step runs in 13.2 s against 25.9 s on the CPU at a 2^20 segment. It was 155 of the hybrid proof's 246 s, so the whole proof projects to about 171 s, 2.5 times the CPU proof | The step is measured with equal outputs. The one whole-proof run took 267.3 s on a throttled machine and settles nothing. [Details](../experiments/chainproof/README.md#check-polynomial-on-metal) |
-| A CUDA machine | Build the host library with `cuda` on an NVIDIA host. Needs the same feature passthrough in go-zkvm and a new pin in `prove.sh` | Unmeasured here | The supported upstream path |
+| Metal constraint evaluation | Done for `eval_check` on the same branch at `8960149a0a03`. The fork's build script translates the generated CUDA sources, which are straight-line field arithmetic in a chain of twenty tail calls, into one Metal kernel that the prover compiles at run time. The first compile takes about 20 minutes and the system caches it. Witness generation and accumulation stay on the CPU at under a second per segment | The step runs in 13.2 s against 25.9 s on the CPU at a 2^20 segment. Whole proofs took 205.7, 243.8 and 254.1 s, 2.09 to 1.69 times the CPU proof, against 253.5 to 261.4 s for the hybrid lane in the same session. The projection from the step was 171 s | Measured, six alternated runs on a laptop that slowed through the session. [Details](../experiments/chainproof/README.md#both-lanes-back-to-back) |
+| A CUDA machine | Build the host library with `cuda` on an NVIDIA host. Needs a `cuda` feature passed through go-zkvm's host crates and a new pin in `prove.sh` | Unmeasured here | The supported upstream path |
 
 At 1.74 times the hybrid lane alone does not reach the 2.1 times that a
 created-only filter proof needs to follow the tip, by the projection above.
+The best full Metal run comes within 3% of it and the other two do not.
 The fork branch is published at `Roasbeef/risc0`, so both Metal lanes can
-be rebuilt on another Apple Silicon machine.
+be rebuilt on another Apple Silicon machine that has the Xcode Metal
+toolchain. The builds here took the generic Metal kernels from RISC Zero's
+local kernel cache, compiled in August 2025.
 
-The laptop throttles under sustained proving as configured. Within one
-four-minute proof the Metal step slowed from 13.6 to 29.4 seconds per
-segment, with the machine on a 60 W charger at thermal state "fair". Time
-the lanes back to back on a cool, fully powered machine before quoting a
-whole-proof figure for Metal constraint evaluation, and before planning a
-chain proof of tens of hours on it.
+The full Metal lane does not hold its best rate on this laptop as
+configured, and the cause was not measured. On 2026-11-28 an instrumented
+run showed the Metal step slowing from 13.6 to 29.4 seconds per segment
+within one four-minute proof. On 2026-11-29 the full Metal proof went from
+205.7 to 254.1 seconds over an hour of alternated runs, with ten idle
+minutes before the last, on a 61 W adapter in the automatic power mode.
+The hybrid runs in that hour stayed within about 3% of each other. The
+operating system reported thermal state "nominal" before every run. Plan a
+chain proof of tens of hours on this machine at the hybrid rate, or sample
+power and GPU frequency under the full-size charger and the high power
+mode first.
 
 ## Proving infrastructure questions
 
@@ -351,8 +369,9 @@ things differ from the container.
 
 ## Session measurements
 
-These ran in the same container and have no checked-in command yet. Steps 3
-and 8 replace them.
+These ran in the same container and have no checked-in command yet. Step 3
+replaced the first with a proved run that counts cycles at the host, and
+step 8 replaces the last.
 
 **The 16-header guest at go-zkvm `b301a319944e`.** A copy of the pinned
 experiment was built with a guest that prints `zkvm.CycleCount()` before it
