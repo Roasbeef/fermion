@@ -3,7 +3,9 @@
 The baseline is `b232a5f` on `main`, which holds PRs #14 through #24. Later
 commits on `main` add the retrieval study, the documentation audit, the
 membership-first read, the filter floor, the header epoch probe and its CPU
-proof, all recorded on 2026-11-27. A new
+proof, all recorded on 2026-11-27. Commits through `ec85fcb` add two Metal
+proving lanes and the accelerated 16-header guest, recorded through
+2026-11-29. A new
 contributor can reproduce the historical wallet lookup, compare its bandwidth
 with filters, run one wallet through six private-retrieval families in Go, or
 verify a real Bitcoin header-work receipt.
@@ -16,8 +18,9 @@ verify a real Bitcoin header-work receipt.
 ## Pick up here: the proof wave
 
 The next work is proving. It moved to an Apple M4 Max, where the first
-finding is that RISC Zero 3.1.0 has no Metal prover. A hybrid Metal lane
-added to the fork now proves at 1.74 times the CPU rate. The question
+finding is that RISC Zero 3.1.0 has no Metal prover. Two Metal lanes added
+to the fork prove the epoch guest at 1.65 to 2.09 times the CPU rate across
+seven runs. The question
 is whether a recursive receipt can replace the two header chains a light
 client downloads. They are 78.2 MB of block headers and 31.3 MB of filter
 headers at height 977,759, which is more than a year of taproot created-only
@@ -58,11 +61,23 @@ filters and about 150 times the projected two-replica restore.
   segment, against 162,751 and three. It proves in 10.9 seconds on the
   M4 Max CPU. Both receipts are checked in and verify with the unmodified
   library. [Measurement](../experiments/headerproof/measurement-accel.json)
+- **The full header step is written and accepts the whole chain natively.**
+  It adds the retarget, median time past and 256-bit chainwork to the
+  probe statement and keeps one commitment over every block hash. Run from
+  genesis it accepts all 977,759 later headers, and its chainwork equals
+  the values Bitcoin Core 28.0, 29.0 and 30.0 publish at three heights. A
+  Go guest runs it over epoch 484 in 5.90 million cycles, 14% more than the
+  reduced run's hashing and commitment, so the chain projects to 2.9
+  billion. It is not proved and
+  does not verify a previous receipt yet.
+  [Step](../experiments/chainproof/README.md#the-full-header-step) ·
+  [Chain receipt](../experiments/chainproof/chain.json)
 
 The brief has the statements to build, ten ordered steps with acceptance
 checks, the toolchain commands that worked on Linux and macOS, and the
-session measurements that still need a checked-in command. Steps 1 to 3
-are done. Continue at step 4, the full header step. Before planning a long
+session measurements that still need a checked-in command. Steps 1 to 4
+are done. Continue at step 5: prove the step guest for epochs 483 and 484,
+then compose them with `zkvm.Verify`. Before planning a long
 proof on the laptop's full Metal lane, sample power and GPU frequency
 during a run under the full-size charger and the high power mode.
 [Proof wave brief](proof-wave.md) ·
@@ -77,8 +92,9 @@ during a run under the full-size charger and the high power mode.
 | Retrieval families | Run a 41-script lookup through clear, XOR-selector, DPF, batched DPF, hint-based single-server and Path ORAM backends on one committed table, each checked against the clear answer. Reproduce the SkrrtPIR and DuetORAM accounting in Go. [Experiment and receipt](../experiments/retrieval/README.md) · [Go port](../experiments/privatecompare/doc.go) | A 256 MiB synthetic table in one process on one machine. Archive-scale rows are projections from single-core rates. The primitives are unreviewed measurement artifacts. |
 | Rollover and wallet recovery | Admission binds replicas, control and expiration to the pinned archive. The wallet reference verifies both derivation branches, commits a block-hash cursor and runs Neutrino from its successor. [Admission RFC](../rfc/archive-discovery.md) · [Wallet handoff](wallet-archive-handoff.md) | A live wallet supplies descriptors, durable storage and an active-chain source. The test drives the real rescan actor on a fixture chain. |
 | Transaction bodies | Compare a direct lookup with two fixed-shape XOR layouts. Verify stripped inclusion or check the entire block and witness commitment. [Body retrieval profiles](../rfc/private-body-retrieval.md) | Compact inclusion uses an independently trusted tree width. The clear body add-on in the YPIR comparison is a computed payload lower bound. |
-| Header work | An accelerated Go zkVM guest verifies mainnet headers 32,256–32,271 across a retarget. The checked-in 223,455-byte succinct receipt includes a 140-byte public journal. [Measured proof](../experiments/headerproof/measurement.json) · [Independent verification](../experiments/headerproof/README.md) | The verifier pins anchor, work and time context. A fresh verifier took 22 ms on the measured Xeon. Recursion across intervals, phone performance and index construction remain open. |
-| Header epoch probe | A Go guest hashes, links and target-checks mainnet epoch 484 and commits a Merkle root over its block hashes. The executor run counts cycles, and a succinct receipt for the same guest verifies in a fresh process. [Probe and receipts](../experiments/chainproof/README.md) | A reduced statement with no retarget, median time past or chainwork. One proof on one CPU. No composition. |
+| Header work | An accelerated Go zkVM guest verifies mainnet headers 32,256–32,271 across a retarget. Two 223,455-byte succinct receipts are checked in, one per guest build, and each includes the 140-byte public journal. The newer guest runs in 92,614 user cycles and proves in 10.9 seconds on an M4 Max CPU. [Xeon proof](../experiments/headerproof/measurement.json) · [M4 Max proof](../experiments/headerproof/measurement-accel.json) · [Independent verification](../experiments/headerproof/README.md) | The verifier pins anchor, work and time context. A fresh verifier took 22 ms on the measured Xeon and 10.7 ms on the M4 Max. Recursion across intervals, phone performance and index construction remain open. |
+| Header epoch probe | A Go guest hashes, links and target-checks mainnet epoch 484 and commits a Merkle root over its block hashes. The executor run counts cycles, and a succinct receipt for the same guest verifies in a fresh process. [Probe and receipts](../experiments/chainproof/README.md) | The receipts are for a reduced statement with no retarget, median time past or chainwork. Proved on one laptop, on its CPU and on two Metal lanes. No composition. |
+| Full header step | Native Go applies mainnet's header rules to a 128-byte state plus commitment peaks. From genesis it accepts every header to height 977,759 in 0.35 seconds and matches Bitcoin Core's published chainwork at three heights. A guest build runs epoch 484 in 5.90 million cycles. [Step and receipts](../experiments/chainproof/README.md#the-full-header-step) | Not proved. No check of the header version floors. The starting state is a witness until a step verifies the receipt before it. One source for the header files. |
 | UTXO and Lightning | Verify a height-9 output before and after its spend, then exercise signed open, closed and omitted channel announcements against a pinned corpus and funding state. [UTXO profile](../rfc/utxo-proof.md) · [Channel profile](../rfc/channel-root-profile.md) | These native verifiers need an authenticated checkpoint and corpus. A succinct proof of construction and broader gossip coverage remain open. |
 | Modern P2P filter floor | Rebuild every basic and type-restricted filter of mainnet epoch 484 from raw blocks, equal to block-dn's bytes, and price strict, staged, flavored and range designs on a held-out week. [Experiment and receipt](../experiments/filterfloor/README.md) | One epoch and synthetic wallets. Tuned and flavored filters have no commitment chain. No peer protocol ran. |
 | Historical P2P filters | Replay classic filters, staged requests, grouped requests and range refinement on windows of up to 8,192 early mainnet blocks, after replaying 14,132 for prevouts. [Replay and break-even table](../experiments/filterreplay/README.md) · [Peer architecture](progressive-runtime-architecture.md) | Occupancy changes the result. The selective and range figures state their partial-negative and projection trust assumptions. Modern traces and physical arm64 measurements are outstanding. |
@@ -138,7 +154,7 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
 2. Connect the body and wallet references to a live wallet descriptor and
    store, extend receive and change lookahead after an on-chain hit, and
    exercise a private body layout on block-derived history. [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Wallet #9](https://github.com/Roasbeef/fermion/issues/9)
-3. Run the proof wave from its step 4: write the full header step, compose two epochs, prove
+3. Run the proof wave from its step 5: prove the full header step, compose two epochs, prove
    the chain, then count and prove filter derivation on real blocks. Bind
    a separate extraction claim to the header commitment afterwards.
    Measure the folding alternative on the same workload and take the UTXO
