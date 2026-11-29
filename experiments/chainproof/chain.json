@@ -1,0 +1,43 @@
+{
+  "source": "https://block-dn.org/headers/N",
+  "headers_sha256": "6e83501fbd93c11741bcff9297f499a71d0cbcbab49ef4676522a89301024a84",
+  "genesis_hash": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+  "tip_height": 977759,
+  "tip_hash": "000000000000000000014c898e899640328b6cfc5df246cda690e84cedb3ddbf",
+  "chainwork": "00000000000000000000000000000000000000015bec1c94e9c1b1584f886900",
+  "compact_target": "17021673",
+  "epoch_first_timestamp": 1794632570,
+  "largest_timestamp": 1795756591,
+  "retargets_checked": 484,
+  "committed_block_hashes": 977759,
+  "header_root": "1d10981e4a3f645849c79442cf580ba81469eb8b6218fde9b6784ef6bc72d005",
+  "state_digest": "c332584a0f898b982b689ac3215f691c78c58e77b45879353f674d428c455ac8",
+  "encoded_state_bytes": 608,
+  "matched_bitcoin_core_values": [
+    {
+      "bitcoin_core_release": "v28.0",
+      "height": 856760,
+      "hash": "000000000000000000011c5890365bdbe5d25b97ce0057589acaef4f1a57263f",
+      "chainwork": "000000000000000000000000000000000000000088e186b70e0862c193ec44d6"
+    },
+    {
+      "bitcoin_core_release": "v29.0",
+      "height": 886157,
+      "hash": "00000000000000000001b658dd1120e82e66d2790811f89ede9742ada3ed6d77",
+      "chainwork": "0000000000000000000000000000000000000000b1f3b93b65b16d035a82be84"
+    },
+    {
+      "bitcoin_core_release": "v30.0",
+      "height": 912683,
+      "hash": "00000000000000000000611fd22f2df7c8fbd0688745c3a6c3bb5109cc2a12cb",
+      "chainwork": "0000000000000000000000000000000000000000dee8e2a309ad8a9820433c68"
+    }
+  ],
+  "epoch_484_anchor": {
+    "height": 975743,
+    "hash": "00000000000000000001d066b5480909335ca40adc4f9c0ac87c4526b2cad0d8",
+    "chainwork": "0000000000000000000000000000000000000001582673bbac322fa69402ca80",
+    "compact_target": "1701e5ac",
+    "epoch_first_timestamp": 1793301298
+  }
+}

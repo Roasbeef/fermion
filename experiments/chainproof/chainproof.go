@@ -155,7 +155,8 @@ func VerifyOpening(root, leaf [32]byte, index, count int, path [][32]byte) bool 
 
 // expand decodes a compact target into 32 big-endian bytes. It rejects the
 // encodings consensus rejects: a set sign bit, a zero mantissa and a size
-// that overflows 256 bits.
+// that overflows 256 bits. It also rejects a size below three bytes, which
+// consensus would accept and mainnet has never used.
 func expand(bits uint32) ([32]byte, bool) {
 	var target [32]byte
 	size := int(bits >> 24)
