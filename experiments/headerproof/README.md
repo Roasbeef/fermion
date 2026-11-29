@@ -38,8 +38,10 @@ Two receipts are checked in for the same statement and the same 140-byte journal
 | CPU prove wall time | 270.055 seconds | 10.911 seconds |
 | Prover process peak RSS | 1,514,616 KiB | 2,231,248 KiB |
 | Verification inside the proving process | 18.6 ms | 10.6 ms |
+| Fresh-process verification on the same machine | 22.0 ms | 10.7 ms |
 
 - **The guest runs in 57% of the cycles.** The drop combines the new hash package with the newer go-zkvm revision. A session measurement in [the proof wave brief](../../docs/proof-wave.md#session-measurements) separates them: 154,425 cycles on the old call at the new revision and 83,953 with the package, both counted inside the guest before it commits. The host's 92,614 is consistent with that, since it also counts the commit and the halt.
+- **The fresh-process times come from the run's output.** `run.sh` prints the time of its last step, which verifies the stored receipt in a new process. The measurement files do not hold it.
 - **The proving times are not a comparison.** The machines, the thread counts and the segment sizes differ. The earlier run capped segments at 2^17 to fit four cores' memory, which is why it has three segments.
 - **Raw headers are 1,280 bytes.** Either receipt is 174.6 times that. Dividing the receipt size by 80 bytes gives a byte parity point of 2,794 headers. A receipt plus a duplicate, separately transmitted journal is 223,595 bytes.
 - **On the Metal lane the same guest proves in 7.359 seconds.** That is one run, as the CPU figure is. It used the fork's Apple Silicon prover at `8960149a0a03` on the same laptop, and the unmodified library verifies its receipt. [What that lane is](../chainproof/README.md#check-polynomial-on-metal)
