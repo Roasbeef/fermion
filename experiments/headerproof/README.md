@@ -24,20 +24,27 @@ The host checks the complete journal against an independently derived known-answ
 
 ## Measured result
 
-The [serialized succinct receipt](testdata/header-32256-32271.receipt) verified in a fresh process against the unmodified ABI 3 RISC Zero v3.1.0 library, with development mode disabled. The [machine-readable measurement](measurement.json) records the image ID, file hashes and run parameters. All six invalid witnesses halted without a journal. Both the prover's verifier and the unmodified verifier rejected the seven journal mutations and an alternate image ID.
+Two receipts are checked in for the same statement and the same 140-byte journal. The first was proved on 2026-11-26 with the SDK's earlier hash call, `zkvm.SumSHA256`, at go-zkvm `8f399329df5f`. The second was proved on 2026-11-29 after the guest moved to go-zkvm's `accel/sha256` package at `b301a319944e`. The guest binary changed, so the image ID changed with it. Both receipts verify in a fresh process against the unmodified RISC Zero v3.1.0 library built from `2da8bf6dff33`, each under its own image ID, with development mode disabled. In both runs all six invalid witnesses halted without a journal, and the verifier rejected the seven journal mutations and an alternate image ID.
+[Earlier receipt](testdata/header-32256-32271.receipt) · [Earlier measurement](measurement.json) · [Accelerated receipt](testdata/header-32256-32271-accel.receipt) · [Accelerated measurement](measurement-accel.json) · [The same guest on the Metal lane](measurement-accel-metal.json)
 
-| Measurement | Result |
-| --- | ---: |
-| Raw interval headers | 1,280 bytes |
-| Borsh receipt including journal | 223,455 bytes |
-| Receipt plus a duplicate, separately transmitted journal | 223,595 bytes |
-| Proof seal | 222,668 bytes |
-| Guest execution | 162,751 user cycles across 3 segments |
-| CPU prove wall time | 270.055 seconds |
-| CPU prover process peak RSS | 1,514,616 KiB |
-| Fresh-process verification on the same machine | 22.0 ms |
+| Measurement | `zkvm.SumSHA256` at `8f399329df5f` | `accel/sha256` at `b301a319944e` |
+| --- | ---: | ---: |
+| Image ID | `5da7ffc8…1eaf4d` | `e9e11667…195652` |
+| Guest execution, as the host counts it | 162,751 user cycles | 92,614 user cycles |
+| Segments | 3, with the segment size capped at 2^17 | 1, at the default segment size |
+| Borsh receipt including journal | 223,455 bytes | 223,455 bytes |
+| Proof seal | 222,668 bytes | 222,668 bytes |
+| Machine | Intel Xeon Platinum 8573C, four cores | Apple M4 Max, 16 threads |
+| CPU prove wall time | 270.055 seconds | 10.911 seconds |
+| Prover process peak RSS | 1,514,616 KiB | 2,231,248 KiB |
+| Verification inside the proving process | 18.6 ms | 10.6 ms |
 
-The measured receipt is 174.6 times the raw interval size. Dividing this specific receipt size by 80 bytes gives a byte parity point of 2,794 headers. This run verified 16 headers on an Intel Xeon Platinum 8573C with four CPU cores assigned. It establishes neither proof cost for a larger interval nor mobile verifier performance. The earlier standard-library-only SHA-256 guest executed the same statement in 668,953 user cycles and eight segments. Its proof attempt reached the 420-second cap before producing a receipt.
+- **The guest runs in 57% of the cycles.** The drop combines the new hash package with the newer go-zkvm revision. A session measurement in [the proof wave brief](../../docs/proof-wave.md#session-measurements) separates them: 154,425 cycles on the old call at the new revision and 83,953 with the package, both counted inside the guest before it commits. The host's 92,614 is consistent with that, since it also counts the commit and the halt.
+- **The proving times are not a comparison.** The machines, the thread counts and the segment sizes differ. The earlier run capped segments at 2^17 to fit four cores' memory, which is why it has three segments.
+- **Raw headers are 1,280 bytes.** Either receipt is 174.6 times that. Dividing the receipt size by 80 bytes gives a byte parity point of 2,794 headers. A receipt plus a duplicate, separately transmitted journal is 223,595 bytes.
+- **On the Metal lane the same guest proves in 7.359 seconds.** That is one run, as the CPU figure is. It used the fork's Apple Silicon prover at `8960149a0a03` on the same laptop, and the unmodified library verifies its receipt. [What that lane is](../chainproof/README.md#check-polynomial-on-metal)
+
+These runs verified 16 headers. They establish neither proof cost for a larger interval nor mobile verifier performance. The earlier standard-library-only SHA-256 guest executed the same statement in 668,953 user cycles and eight segments. Its proof attempt reached the 420-second cap before producing a receipt.
 
 ## Reproduce
 
@@ -48,12 +55,22 @@ python3 prepare_fixture.py PATH_TO_NEUTRINO_CACHE /tmp/rebuilt-headers.hex
 cmp /tmp/rebuilt-headers.hex testdata/headers-32245-32271.hex
 ```
 
-Use Go 1.24.4 and the [go-zkvm PR #7 toolchain](https://github.com/Roasbeef/go-zkvm/pull/7) pinned at `8f399329df5fea25417d9f43f09d1818efd72469`. Its CI pins the RISC Zero v3.1.0 Go release at `2da8bf6dff33cbb6e148d5f3b9b639929a582d7c` and the TinyGo fork at `3a9a23f2679af76883390e73f6f362d6785e829e`. Build the platform archive, v1compat kernel and ABI 3 host library from those inputs. The local measurement used the TinyGo 0.40.1 release compiler with the fork's target/runtime overlays. Header and interval SHA-256 operations use the Go SDK's accelerated hash path inside the guest. The native reference uses the standard library.
+Use Go 1.24.4 and go-zkvm at `b301a319944e48a6498f8f84ddf680a6f4b23a1f`, with the RISC Zero v3.1.0 Go release at `2da8bf6dff33cbb6e148d5f3b9b639929a582d7c` and the TinyGo fork at `3a9a23f2679af76883390e73f6f362d6785e829e`. Build the platform archive, v1compat kernel and host library from those inputs. The measurement used the TinyGo 0.40.1 release compiler with the fork's target and runtime overlays, and built the guest with `-opt=z`. The guest hashes headers and the interval commitment through `accel/sha256`. The native reference uses the standard library. [Toolchain notes](../../docs/proof-wave.md#toolchain)
 
-The measured CPU prover used the ABI 3 host with one local memory setting. To reproduce it, insert `builder.segment_limit_po2(17);` immediately after `let mut builder = ExecutorEnv::builder();` in `build_env_with_assumptions` in `host-core/src/lib.rs` and build the prover library from that copy. Use the unmodified host library for an independent verification run.
+`RISC0` is the checkout the host library was built from, and `DEVICE` names what it proves on. The script records both and writes `OUT_DIR/measurement.json` and `OUT_DIR/header.receipt`.
 
 ```sh
-RAYON_NUM_THREADS=4 ./run.sh GO_ZKVM TINYGO PLATFORM_ARCHIVE KERNEL_ELF HOST_LIBRARY OUT_DIR
+./run.sh GO_ZKVM TINYGO PLATFORM_ARCHIVE KERNEL_ELF HOST_LIBRARY RISC0 cpu OUT_DIR
+RISC0_DEV_MODE=0 OUT_DIR/headerproof verify UNMODIFIED_HOST_LIBRARY \
+  e9e116670b5f29a8738fe89f677f1d2d4a3d91a2d43d410ce3da83b047195652 \
+  testdata/header-32256-32271-accel.receipt
+```
+
+The image ID can depend on the build host. The accelerated receipt was built on macOS arm64, and the chain proof probe's guest came out 8 bytes longer there than on Linux. Verify a checked-in receipt against the image ID in its measurement.
+
+The earlier receipt came from this experiment as it stood before the move, with go-zkvm at `8f399329df5fea25417d9f43f09d1818efd72469` and a prover library that set `builder.segment_limit_po2(17)` in `build_env_with_assumptions` in `host-core/src/lib.rs`, run with `RAYON_NUM_THREADS=4`. Its measurement file was assembled from that run's log. It still verifies:
+
+```sh
 RISC0_DEV_MODE=0 OUT_DIR/headerproof verify UNMODIFIED_HOST_LIBRARY \
   5da7ffc81d926ec9ea086fe1a3d2fba3a05ebcaee816add772d22c346c1eaf4d \
   testdata/header-32256-32271.receipt

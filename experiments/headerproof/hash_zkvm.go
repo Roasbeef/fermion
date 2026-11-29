@@ -2,8 +2,8 @@
 
 package headerproof
 
-import "github.com/roasbeef/go-zkvm/zkvm"
+import "github.com/roasbeef/go-zkvm/accel/sha256"
 
 func sumSHA256(data []byte) [32]byte {
-	return zkvm.SumSHA256(data)
+	return sha256.Sum256(data)
 }
