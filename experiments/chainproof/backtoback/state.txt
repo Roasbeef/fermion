@@ -1,0 +1,18 @@
+1-metal before 2026-11-29T02:09:38Z thermalState=0 lowPower=false 'AC Power' 45%; charging; 
+1-metal exit=0
+1-metal after 2026-11-29T02:13:07Z thermalState=1 lowPower=false 'AC Power' 45%; charging; 
+2-metal-hybrid before 2026-11-29T02:16:07Z thermalState=0 lowPower=false 'AC Power' 46%; charging; 
+2-metal-hybrid exit=0
+2-metal-hybrid after 2026-11-29T02:20:26Z thermalState=1 lowPower=false 'AC Power' 46%; charging; 
+3-metal-hybrid before 2026-11-29T02:23:26Z thermalState=0 lowPower=false 'AC Power' 46%; charging; 
+3-metal-hybrid exit=0
+3-metal-hybrid after 2026-11-29T02:27:50Z thermalState=1 lowPower=false 'AC Power' 46%; charging; 
+4-metal before 2026-11-29T02:32:20Z thermalState=0 lowPower=false 'AC Power' 46%; charging; 
+4-metal exit=0
+4-metal after 2026-11-29T02:36:27Z thermalState=1 lowPower=false 'AC Power' 46%; charging; 
+5-metal-hybrid before 2026-11-29T02:47:48Z thermalState=0 lowPower=false 'AC Power' 52%; charging; 
+5-metal-hybrid exit=0
+5-metal-hybrid after 2026-11-29T02:52:05Z thermalState=1 lowPower=false 'AC Power' 52%; charging; 
+6-metal before 2026-11-29T03:02:05Z thermalState=0 lowPower=false 'AC Power' 57%; charging; 
+6-metal exit=0
+6-metal after 2026-11-29T03:06:23Z thermalState=1 lowPower=false 'AC Power' 57%; charging; 

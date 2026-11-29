@@ -8,9 +8,12 @@ Proving it as one succinct receipt took **430.5 seconds on the CPU of an
 Apple M4 Max**, 12,455 user cycles per second. RISC Zero 3.1.0 has no Metal
 prover, so that proof did not use the laptop's GPU. A hybrid Metal lane
 added to the fork proves the same guest in **247.7 seconds**, 1.74 times
-the CPU rate.
+the CPU rate, and in 253.5 to 261.4 seconds in three later runs. Moving the
+check polynomial to the GPU as well gave 205.7 to 254.1 seconds over three
+runs, so its gain over the hybrid lane is not stable on this laptop.
 [Cycle receipt](cycles.json) · [CPU proof receipt](proof.json) ·
 [Hybrid Metal receipt](proof-metal-hybrid.json) ·
+[Back-to-back runs](backtoback) ·
 [Proof wave brief](../../docs/proof-wave.md)
 
 ## What ran
@@ -160,11 +163,21 @@ Same machine, guest, image ID and segment count as the CPU proof.
 
 - **1.74 times the pinned CPU proof and 1.73 times the same library forced
   onto the CPU.** One run per lane. The two CPU runs differ by 0.7%.
+  [Forced-CPU receipt](proof-forced-cpu.json)
+- **Three later hybrid runs took 253.5 to 261.4 seconds, 1.65 to 1.70 times
+  the CPU proof.** They are in the back-to-back table below. The CPU proof
+  was not rerun in that session, so those ratios divide by a run from two
+  days earlier. The projections in this document use the 247.7-second run,
+  the fastest of the four.
+- **The library for the 247.7-second run was built from the working tree
+  13 seconds before that tree was committed as `fad24fe19797`.** The script
+  did not yet refuse an uncommitted checkout. The later hybrid runs use a
+  rebuild from a clean checkout of the commit.
 - **The receipt verifies with the unmodified verifier.** A fresh process
   loading the CPU-only library built from the pin accepts the hybrid lane's
   receipt for the same image ID and journal. The hybrid receipt is not
   checked in. Its measurement records its hash.
-- **The GPU is busy about a sixth of the time.** Utilization for the whole
+- **The GPU is busy in about 15% of the samples.** Utilization for the whole
   machine reached 83 to 99% in 17 of 115 samples, in six groups, one per
   segment. The rest of each segment is the C++ circuit kernels on the CPU.
 - **The forced-CPU run opened no GPU client.** None of 203 samples of the
@@ -180,38 +193,81 @@ Same machine, guest, image ID and segment count as the CPU proof.
 Commit `8960149a0a03` on the same fork branch moves the check polynomial,
 `eval_check`, to the GPU. The fork's build script translates the generated
 CUDA sources for that step into one Metal source, and the prover compiles
-it when it starts. Compiling at run time needs no Xcode Metal toolchain,
-which this machine lacks. The first compilation took about 20 minutes. The
-system caches the result and later runs load it at once.
+it for each segment, so the build needs no Xcode Metal toolchain for this
+kernel. The first compilation took about 20 minutes. The system caches the
+result, and creating the prover's Metal objects then takes 6 ms per
+segment.
 
 | Measurement | CPU kernel | Metal kernel |
 | --- | ---: | ---: |
 | `eval_check` at a 2^20 segment, machine cool | 25.9 s | 13.2 s |
 | The same, machine at thermal state "fair" | 37.3 to 46.0 s | 26.0 to 27.6 s |
 
-Both rows come from one test that runs the two kernels back to back on
-random inputs and requires equal outputs. In the hybrid proof above the CPU
-kernel took 25.1 to 27.6 seconds in each of six segments, 155 of 246
-seconds, while witness generation and accumulation took under a second.
+Both rows come from the fork's ignored test `eval_check_time` with
+`EVAL_CHECK_PO2=20`. It runs the CPU kernel and then the Metal kernel on
+the same random inputs and requires equal outputs. These and the per-phase
+figures below are session measurements: the fork holds the test, and no
+file in this tree records its output. In a hybrid proof from a build with
+phase timing added, which took 246 seconds, the CPU kernel took 25.1 to
+27.6 seconds in each of six segments, 155 seconds in all, while witness
+generation and accumulation took under a second. If the Metal step held
+13.4 seconds per segment that proof would take about 171 seconds. That is
+a projection, and no run reached it.
 
-- **The whole proof is not yet shown to be faster.** One run of
-  `prove.sh ... metal` took 267.3 seconds, against 247.7 for the hybrid
-  lane a day earlier. During that run the Metal step slowed from 13.6 to
-  29.4 seconds across the six segments, and afterwards both kernels ran 1.4
-  to 2 times slower than in the morning. The machine reported thermal state
-  "fair", was on a 60 W charger with its battery falling to 54%, and no
-  other process was using the GPU. The two totals were therefore taken in
-  different machine states. If the step held 13.4 seconds per segment the
-  proof would take about 171 seconds, which is a projection.
-- **The receipt verifies with the unmodified verifier**, as the hybrid
-  one does. It is not checked in, and no measurement file is checked in
-  for this lane until both lanes are timed back to back on a cool machine.
-- **Sustained proving throttles this laptop as configured.** A proof of a
-  few minutes was enough. A chain proof of tens of hours needs the full-size
-  charger, the high power mode, or another machine.
+### Both lanes back to back
+
+Six runs of `prove.sh` on 2026-11-29 UTC, in this order, with the lane
+libraries built once beforehand. A wrapper waited for the machine to report
+thermal state "nominal" before each run and logged
+`ProcessInfo.thermalState` and `pmset -g batt` before and after it. Every
+run ended at "fair". The machine was on a 61 W adapter in the automatic
+power mode with its battery charging from 45% to 57%.
+[State log](backtoback/state.txt)
+
+| Run | Lane | Idle since the last proof | Prove time | User cycles per second | Peak memory |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | Full Metal | First of the session | 205.7 s | 26,067 | 3.5 GB |
+| 2 | Hybrid | 3 min | 255.1 s | 21,019 | 8.5 GB |
+| 3 | Hybrid | 3 min | 261.4 s | 20,515 | 8.5 GB |
+| 4 | Full Metal | 4.5 min | 243.8 s | 21,992 | 3.5 GB |
+| 5 | Hybrid | 11 min | 253.5 s | 21,158 | 8.5 GB |
+| 6 | Full Metal | 10 min | 254.1 s | 21,106 | 3.5 GB |
+
+Run 1 began 23 seconds after a one-minute build of the hybrid library and
+was the first proof on the machine in about four hours. A 14-second proof
+of the 16-header guest ran at the start of the gap before run 5.
+
+- **Full Metal is 0 to 24% faster than hybrid, and only the full Metal
+  lane slowed.** Its first run is 2.09 times the CPU proof. Its last is
+  1.69 times, within 1% of the hybrid run before it. The three hybrid runs
+  stay within about 3% of each other, and the fastest of them was the
+  fifth run of the session.
+- **The cause was not measured.** The same library and guest produced all
+  three full Metal times. Ten idle minutes did not bring the first one
+  back, and the thermal state read "nominal" before each run. Power draw
+  and GPU frequency were not sampled, since that needs root. An
+  instrumented run on 2026-11-28 showed the Metal step slowing from 13.6 to
+  29.4 seconds across the six segments of one proof, so the step itself
+  varies. The order also confounds the comparison: the only run on a
+  machine that had not just proved was a full Metal one.
+- **The reported peak falls from 8.5 GB to 3.5 GB.** That is the resident
+  size `getrusage` reports. Both lanes allocate the same shared buffers,
+  and what the count leaves out on the full Metal lane was not examined.
+- **Every receipt verifies with the unmodified verifier.** A fresh process
+  loading the CPU-only library built from the pin accepts all six. The
+  receipts are not checked in. Each measurement records its receipt's hash.
+- **No whole proof ran at the step-level rate.** The 2.5 times projection
+  assumed the Metal step holds its isolated time. The fastest proof was 35
+  seconds over it. Settling why needs phase timing with power and GPU
+  frequency sampled during the run, under the full-size charger and the
+  high power mode, or another machine.
 - **A different field multiply did not help.** A Montgomery product built
   from 32-bit high multiplies gave identical outputs and ran one stage in
   0.85 seconds where the 64-bit form takes 0.49.
+
+[Run 1](backtoback/1-metal.json) · [2](backtoback/2-metal-hybrid.json) ·
+[3](backtoback/3-metal-hybrid.json) · [4](backtoback/4-metal.json) ·
+[5](backtoback/5-metal-hybrid.json) · [6](backtoback/6-metal.json)
 
 ## Projection
 
@@ -229,12 +285,21 @@ An opening for one header under an epoch root is at most eleven siblings,
 
 ## Limits
 
-- **One proof per lane, in different thermal states.** The hybrid and CPU
-  proofs ran on a cool machine and the full Metal proof on a throttled one.
-  Composition of two receipts is unmeasured.
-- **The hybrid lane is unreviewed.** It is about 130 lines in a fork, selected by
-  default on macOS arm64. The receipt it produced verifies with the
-  unmodified verifier, which is the check that matters for soundness.
+- **One machine, three back-to-back runs per lane.** The CPU proof is one
+  run from an earlier session. The full Metal time ranged from 205.7 to
+  254.1 seconds for a cause that was not measured. Composition of two
+  receipts is unmeasured.
+- **The Metal lanes have had one independent read and no upstream review.**
+  They are a new prover file, a refactor of the CPU circuit layer and a
+  source translator in the build script, selected by default on macOS
+  arm64. Their receipts verify with the unmodified verifier, which is the
+  check that matters for soundness. The generic Metal layer's dispatch
+  does not check the command buffer's status, so a GPU error would surface
+  only as a receipt that fails to verify.
+- **The generic Metal kernels were not compiled by these builds.** The
+  build took them from RISC Zero's local kernel cache, compiled in August
+  2025 and keyed by source hash. A machine without that cache needs the
+  Xcode Metal toolchain to build either lane.
 - **Reduced statement.** See "Not checked" above.
 - **One epoch.** The fixture is the epoch the filter floor experiment
   fetched, from one source, pinned by its last hash.
