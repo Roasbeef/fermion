@@ -6,8 +6,11 @@ accelerator. Committing to their block hashes with a Merkle root takes another
 2.00 million. The whole run is 5.35 million cycles, about five times 2^20.
 Proving it as one succinct receipt took **430.5 seconds on the CPU of an
 Apple M4 Max**, 12,455 user cycles per second. RISC Zero 3.1.0 has no Metal
-prover, so the proof did not use the laptop's GPU.
-[Cycle receipt](cycles.json) · [Proof receipt](proof.json) ·
+prover, so that proof did not use the laptop's GPU. A hybrid Metal lane
+added to the fork proves the same guest in **247.7 seconds**, 1.74 times
+the CPU rate.
+[Cycle receipt](cycles.json) · [CPU proof receipt](proof.json) ·
+[Hybrid Metal receipt](proof-metal-hybrid.json) ·
 [Proof wave brief](../../docs/proof-wave.md)
 
 ## What ran
@@ -114,8 +117,12 @@ OUT_DIR/prove -verify -lib HOST_LIBRARY \
 - **The prover did not use the GPU.** At the pinned revision the segment and recursion
   provers pick CUDA when built with that feature and the CPU otherwise. The
   Metal branches are commented out, and the `metal` cargo feature is an
-  alias for `prove`. During this run the process opened no GPU client in 208
-  samples of the I/O registry taken two seconds apart.
+  alias for `prove`. GPU utilization for the whole machine stayed between 0
+  and 19% in 208 samples during this run, the level of the desktop alone,
+  and the linked host library holds no symbol from the Metal layer. An
+  earlier edition said the process opened no GPU client in those samples.
+  That check matched the wrong field and could not have found one. The
+  forced-CPU run below repeats it by process ID.
   [Segment prover selection](https://github.com/Roasbeef/risc0/blob/2da8bf6dff33cbb6e148d5f3b9b639929a582d7c/risc0/circuit/rv32im/src/prove/mod.rs#L45-L58) ·
   [Upstream report, R0METAL](../../raw/sources.md)
 - **The rate is not comparable with the Xeon run's.** By the same division
@@ -126,6 +133,86 @@ OUT_DIR/prove -verify -lib HOST_LIBRARY \
   `CARGO_PROFILE_RELEASE_STRIP=none`. The default strip step writes a
   library that the loader rejects with `mis-aligned LINKEDIT string pool`.
 
+## Proved on a hybrid Metal lane
+
+Branch `metal-hybrid-v3.1.0` of the RISC Zero fork, one commit past the pin
+at `fad24fe19797`, adds a segment prover for Apple Silicon. Transforms,
+Merkle hashing and FRI run on the GPU through the generic Metal layer that
+`risc0-zkp` still builds. Witness generation, accumulation and the check
+polynomial run the CPU prover's C++ kernels on the same shared-memory
+buffers. The recursion prover is unchanged. The branch is published at
+`Roasbeef/risc0`.
+
+```sh
+experiments/chainproof/prove.sh GO_ZKVM TINYGO PLATFORM_ARCHIVE KERNEL_ELF \
+  HOST_LIBRARY RISC0 metal-hybrid OUT_DIR
+RISC0_FORCE_CPU_PROVER=1 experiments/chainproof/prove.sh GO_ZKVM TINYGO \
+  PLATFORM_ARCHIVE KERNEL_ELF HOST_LIBRARY RISC0 cpu OUT_DIR
+```
+
+Same machine, guest, image ID and segment count as the CPU proof.
+
+| Lane | Host library built from | Prove time | User cycles per second | Peak memory |
+| --- | --- | ---: | ---: | ---: |
+| CPU | Pin `2da8bf6dff33` | 430.5 s | 12,455 | 10.7 GB |
+| CPU, forced by `RISC0_FORCE_CPU_PROVER` | Branch `fad24fe19797` | 427.7 s | 12,538 | 10.7 GB |
+| Hybrid Metal | Branch `fad24fe19797` | 247.7 s | 21,651 | 8.5 GB |
+
+- **1.74 times the pinned CPU proof and 1.73 times the same library forced
+  onto the CPU.** One run per lane. The two CPU runs differ by 0.7%.
+- **The receipt verifies with the unmodified verifier.** A fresh process
+  loading the CPU-only library built from the pin accepts the hybrid lane's
+  receipt for the same image ID and journal. The hybrid receipt is not
+  checked in. Its measurement records its hash.
+- **The GPU is busy about a sixth of the time.** Utilization for the whole
+  machine reached 83 to 99% in 17 of 115 samples, in six groups, one per
+  segment. The rest of each segment is the C++ circuit kernels on the CPU.
+- **The forced-CPU run opened no GPU client.** None of 203 samples of the
+  I/O registry, matched by process ID, shows one. The same check on the
+  circuit crate's prover tests finds a client in 49 of 50 samples on the
+  Metal lane and in none of 66 with the CPU forced.
+- **Tests.** The 18 tests that compare the generic Metal layer with the CPU
+  layer pass at the pin on this machine. The circuit crate's 53 prover
+  tests, which prove a segment and verify its seal, pass on both lanes.
+
+## Check polynomial on Metal
+
+Commit `8960149a0a03` on the same fork branch moves the check polynomial,
+`eval_check`, to the GPU. The fork's build script translates the generated
+CUDA sources for that step into one Metal source, and the prover compiles
+it when it starts. Compiling at run time needs no Xcode Metal toolchain,
+which this machine lacks. The first compilation took about 20 minutes. The
+system caches the result and later runs load it at once.
+
+| Measurement | CPU kernel | Metal kernel |
+| --- | ---: | ---: |
+| `eval_check` at a 2^20 segment, machine cool | 25.9 s | 13.2 s |
+| The same, machine at thermal state "fair" | 37.3 to 46.0 s | 26.0 to 27.6 s |
+
+Both rows come from one test that runs the two kernels back to back on
+random inputs and requires equal outputs. In the hybrid proof above the CPU
+kernel took 25.1 to 27.6 seconds in each of six segments, 155 of 246
+seconds, while witness generation and accumulation took under a second.
+
+- **The whole proof is not yet shown to be faster.** One run of
+  `prove.sh ... metal` took 267.3 seconds, against 247.7 for the hybrid
+  lane a day earlier. During that run the Metal step slowed from 13.6 to
+  29.4 seconds across the six segments, and afterwards both kernels ran 1.4
+  to 2 times slower than in the morning. The machine reported thermal state
+  "fair", was on a 60 W charger with its battery falling to 54%, and no
+  other process was using the GPU. The two totals were therefore taken in
+  different machine states. If the step held 13.4 seconds per segment the
+  proof would take about 171 seconds, which is a projection.
+- **The receipt verifies with the unmodified verifier**, as the hybrid
+  one does. It is not checked in, and no measurement file is checked in
+  for this lane until both lanes are timed back to back on a cool machine.
+- **Sustained proving throttles this laptop as configured.** A proof of a
+  few minutes was enough. A chain proof of tens of hours needs the full-size
+  charger, the high power mode, or another machine.
+- **A different field multiply did not help.** A Montgomery product built
+  from 32-bit high multiplies gave identical outputs and ran one stage in
+  0.85 seconds where the 64-bit form takes 0.49.
+
 ## Projection
 
 Multiplying 2,652 cycles per header by the 977,760 headers through height
@@ -134,15 +221,20 @@ That is a projection. The missing rules add work per header, and early
 epochs have the same header count as late ones, so the per-epoch figure
 carries. Folding the epochs into one receipt adds recursion work that no run
 here measured. At the measured CPU rate 485 epochs take about 58 hours on
-this laptop before any folding, which is also a projection.
+this laptop before any folding, and about 33 hours on the hybrid lane.
+Both are projections.
 
 An opening for one header under an epoch root is at most eleven siblings,
 352 bytes, checked by the native tests for every index.
 
 ## Limits
 
-- **One proof, on a CPU.** No GPU prover ran. Composition of two receipts
-  is unmeasured.
+- **One proof per lane, in different thermal states.** The hybrid and CPU
+  proofs ran on a cool machine and the full Metal proof on a throttled one.
+  Composition of two receipts is unmeasured.
+- **The hybrid lane is unreviewed.** It is about 130 lines in a fork, selected by
+  default on macOS arm64. The receipt it produced verifies with the
+  unmodified verifier, which is the check that matters for soundness.
 - **Reduced statement.** See "Not checked" above.
 - **One epoch.** The fixture is the epoch the filter floor experiment
   fetched, from one source, pinned by its last hash.

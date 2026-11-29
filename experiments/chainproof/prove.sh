@@ -38,6 +38,10 @@ if [[ $(uname -s) == Darwin ]]; then
 else
     machine=$(sed -n '/^model name/{s/^[^:]*: //p;q;}' /proc/cpuinfo)
 fi
+if [[ -n $(git -C "$risc0" status --porcelain --untracked-files=no) ]]; then
+    echo "the RISC Zero checkout has uncommitted changes" >&2
+    exit 1
+fi
 risc0_rev=$(git -C "$risc0" rev-parse HEAD)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
