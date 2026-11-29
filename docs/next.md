@@ -16,8 +16,8 @@ verify a real Bitcoin header-work receipt.
 ## Pick up here: the proof wave
 
 The next work is proving. It moved to an Apple M4 Max, where the first
-finding is that RISC Zero 3.1.0 has no Metal prover, so the laptop proves
-on its CPU until a Metal lane is built. The question
+finding is that RISC Zero 3.1.0 has no Metal prover. A hybrid Metal lane
+added to the fork now proves at 1.74 times the CPU rate. The question
 is whether a recursive receipt can replace the two header chains a light
 client downloads. They are 78.2 MB of block headers and 31.3 MB of filter
 headers at height 977,759, which is more than a year of taproot created-only
@@ -36,17 +36,28 @@ filters and about 150 times the projected two-replica restore.
   user cycles per second. It does not check the retarget, median time past
   or chainwork. At that rate the chain projects to about 58 hours before
   recursion and a basic-filter derivation to about 55 minutes per block.
-- **The first GPU route is a hybrid Metal lane in the RISC Zero fork.** It
-  is published elsewhere at 1.7 times the CPU rate and is unbuilt and
-  unmeasured here. Metal constraint evaluation extends it. A CUDA machine
-  is the alternative.
+- **A hybrid Metal lane in the RISC Zero fork proves the same guest in
+  247.7 seconds.** That is 21,651 user cycles per second, 1.74 times the
+  CPU, and the unmodified verifier accepts its receipt. The GPU does the
+  generic STARK work and the CPU still runs the circuit kernels, which is
+  most of the remaining time. The branch `metal-hybrid-v3.1.0` is published
+  at `Roasbeef/risc0`.
+  [Hybrid receipt](../experiments/chainproof/proof-metal-hybrid.json) ·
   [GPU routes](proof-wave.md#the-gpu-on-an-apple-laptop)
+- **Metal constraint evaluation is built, and its whole-proof gain is
+  unmeasured.** The translated `eval_check` kernel matches the CPU kernel
+  and runs the step in 13.2 seconds against 25.9. That step was 155 of the
+  hybrid proof's 246 seconds, so the proof projects to about 171 seconds.
+  The one whole-proof run took 267.3 seconds on a throttled laptop, on a
+  60 W charger at thermal state "fair", and is not comparable with the
+  hybrid figure.
+  [Details](../experiments/chainproof/README.md#check-polynomial-on-metal)
 
 The brief has the statements to build, ten ordered steps with acceptance
 checks, the toolchain commands that worked on Linux and macOS, and the
 session measurements that still need a checked-in command. Steps 1 and 2
-are done. Measure the hybrid lane against the CPU receipt, then continue
-at step 3, which also runs on the CPU.
+are done. Time the hybrid and full Metal lanes back to back on a cool,
+fully powered machine, then continue at step 3.
 [Proof wave brief](proof-wave.md) ·
 [Probe and receipt](../experiments/chainproof/README.md)
 

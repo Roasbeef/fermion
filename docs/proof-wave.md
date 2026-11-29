@@ -70,6 +70,7 @@ downloaded and compares one root, so the commitment adds no bytes per block.
 | Measured, proved | 16 headers across a retarget: 223,455 B succinct receipt, 270.1 s on four CPU cores, 22.0 ms to verify, 162,751 user cycles in 3 segments. go-zkvm `8f399329df5f`, older hash path | [Receipt](../experiments/headerproof/measurement.json) |
 | Measured, executed | One epoch of 2,016 modern headers: 1,566 cycles per header to hash, link and target-check, 994 per Merkle node, 5,346,254 in total. go-zkvm `b301a319944e`, `accel/sha256` | [Receipt](../experiments/chainproof/cycles.json) |
 | Measured, proved | The same epoch guest as one succinct receipt: 430.5 s on the CPU of an Apple M4 Max, 12,455 user cycles per second, 6 segments, 10.7 GB peak, 223,383 B, 12.5 ms to verify. No GPU prover ran | [Receipt](../experiments/chainproof/proof.json) |
+| Measured, proved | The same guest on a hybrid Metal lane in the RISC Zero fork at `fad24fe19797`: 247.7 s, 21,651 user cycles per second, 8.5 GB peak. 1.74 times the CPU proof. The unmodified verifier accepts the receipt | [Receipt](../experiments/chainproof/proof-metal-hybrid.json) |
 | Session, not reproduced by a checked-in command | The 16-header guest rebuilt at go-zkvm `b301a319944e`: 154,425 cycles on the old `zkvm.SumSHA256` path, 83,953 with `accel/sha256`, 77,822 with `accel/sha256` and `-opt=2` | [Below](#session-measurements) |
 | Session, not reproduced by a checked-in command | Per block of epoch 484: 4,199 transactions, 743,119 B stripped, 18,012 compressions for txids, 4,203 Merkle nodes, 6,821 distinct previous transactions of which 2,562 are in the same block | [Below](#session-measurements) |
 | Projected | 2.6 billion cycles for the reduced header statement over 977,760 headers | [Chain proof probe](../experiments/chainproof/README.md#projection) |
@@ -91,6 +92,12 @@ minutes per block and a created-only one about 21 minutes. Following the
 tip needs 68,000 cycles per second for the basic filter and 27,000 for the
 created-only filter, which are 5.5 and 2.1 times this CPU. These are
 projections from one six-segment proof and a hashing model.
+
+The hybrid Metal lane measured afterwards runs at 21,651 user cycles per
+second. By the same arithmetic the chain takes about 33 hours before
+recursion, a basic-filter derivation about 31 minutes per block and a
+created-only one about 12 minutes. Following the tip then needs 3.1 and 1.2
+times the hybrid rate.
 
 ## Statements
 
@@ -205,11 +212,15 @@ this by reading the pinned source and by a run.
   `prove`. The rv32im circuit ships C++ and CUDA kernels only.
   [Segment prover](https://github.com/Roasbeef/risc0/blob/2da8bf6dff33cbb6e148d5f3b9b639929a582d7c/risc0/circuit/rv32im/src/prove/mod.rs#L45-L58) ·
   [Recursion prover](https://github.com/Roasbeef/risc0/blob/2da8bf6dff33cbb6e148d5f3b9b639929a582d7c/risc0/circuit/recursion/src/prove/mod.rs#L82-L95)
-- **What the run says.** The prover process opened no GPU client during the
-  430-second proof, sampled every two seconds. The prebuilt `r0vm` 3.1.0
-  opened none either and kept about 11 cores busy. The build compiles the
-  generic Metal kernels, and the linked host library then holds no symbol
-  from that layer against about 1,200 from the CPU layer.
+- **What the run says.** GPU utilization for the whole machine stayed
+  between 0 and 19% during the 430-second proof, sampled every two seconds,
+  which is the desktop alone. The build compiles the generic Metal kernels,
+  and the linked host library then holds no symbol from that layer against
+  about 1,200 from the CPU layer. A later CPU run of the hybrid library,
+  forced by `RISC0_FORCE_CPU_PROVER`, opened no GPU client in 203 samples
+  matched by process ID. An earlier edition of this brief claimed that
+  result for the first run and for the prebuilt `r0vm`. That check matched
+  the wrong registry field and could not have found a client.
 - **What go-zkvm says.** Its run guide states that Apple Silicon takes a
   Metal path by default. That describes the fork's earlier base on the
   retired line and is not true at the 3.1.0 pin.
@@ -221,29 +232,37 @@ this by reading the pinned source and by a run.
   was already installed on the laptop came from that line.
   [R0REL and R0METAL](../raw/sources.md)
 
-Three routes remain. The hybrid lane comes first, by a decision on
-2026-11-27, because Metal constraint evaluation extends it and it yields a
-measured figure soonest.
+The hybrid lane came first, by a decision on 2026-11-27, because Metal
+constraint evaluation extends it and it yielded a measured figure soonest.
+It is built and measured. Metal constraint evaluation is built on top of
+it and measured as a step, and its effect on a whole proof is open.
 
 | Route | Work | Expected gain | Evidence |
 | --- | --- | --- | --- |
-| Hybrid Metal lane in the fork | Instantiate the generic Metal layer that still compiles in `risc0-zkp` for transforms, hashing and FRI, and call the C++ circuit kernels on the same shared-memory buffers. About 700 lines of Rust in the circuit crate, and a feature passthrough in go-zkvm | 1.7 times the CPU rate | Published by a third party for release 3.0 on an M4 Max. Not reproduced here |
-| Metal constraint evaluation | Translate the generated CUDA `eval_check` and witness kernels to Metal. Constraint evaluation is reported at about 83% of proof time once the generic work is on the GPU | Unknown. This is where the remaining time is | None |
+| Hybrid Metal lane in the fork | Done on branch `metal-hybrid-v3.1.0` at `fad24fe19797`. It instantiates the generic Metal layer that still compiles in `risc0-zkp` for transforms, hashing and FRI, and calls the C++ circuit kernels on the same shared-memory buffers. About 130 lines in a new file and a refactor of the CPU circuit layer. go-zkvm needs no change, since the lane is selected by target | 1.74 times the CPU rate | Measured here on one epoch proof. A third party published 1.7 times for release 3.0 on an M4 Max |
+| Metal constraint evaluation | Done for `eval_check` on the same branch at `8960149a0a03`. The fork's build script translates the generated CUDA sources, which are straight-line field arithmetic in a chain of twenty tail calls, into one Metal kernel that the prover compiles at run time. The first compile takes about 20 minutes and the system caches it. Witness generation and accumulation stay on the CPU at under a second per segment | The step runs in 13.2 s against 25.9 s on the CPU at a 2^20 segment. It was 155 of the hybrid proof's 246 s, so the whole proof projects to about 171 s, 2.5 times the CPU proof | The step is measured with equal outputs. The one whole-proof run took 267.3 s on a throttled machine and settles nothing. [Details](../experiments/chainproof/README.md#check-polynomial-on-metal) |
 | A CUDA machine | Build the host library with `cuda` on an NVIDIA host. Needs the same feature passthrough in go-zkvm and a new pin in `prove.sh` | Unmeasured here | The supported upstream path |
 
-At its published 1.7 times the hybrid lane alone would not reach the 2.1
-times that a created-only filter proof needs to follow the tip, by the
-projection above. Measure each
-route against the CPU receipt before planning the chain proof around it.
+At 1.74 times the hybrid lane alone does not reach the 2.1 times that a
+created-only filter proof needs to follow the tip, by the projection above.
+The fork branch is published at `Roasbeef/risc0`, so both Metal lanes can
+be rebuilt on another Apple Silicon machine.
+
+The laptop throttles under sustained proving as configured. Within one
+four-minute proof the Metal step slowed from 13.6 to 29.4 seconds per
+segment, with the machine on a 60 W charger at thermal state "fair". Time
+the lanes back to back on a cool, fully powered machine before quoting a
+whole-proof figure for Metal constraint evaluation, and before planning a
+chain proof of tens of hours on it.
 
 ## Proving infrastructure questions
 
 The answers shape the later work and none is known yet.
 
 - **Throughput.** Cycles per second per GPU at the largest segment size
-  that fits its memory, for the composite and the succinct receipt. The CPU
-  figure on the M4 Max is 12,455 at the default segment size for a succinct
-  receipt.
+  that fits its memory, for the composite and the succinct receipt. On the
+  M4 Max at the default segment size for a succinct receipt, the CPU figure
+  is 12,455 and the hybrid Metal figure is 21,651.
 - **Parallelism.** Epochs are independent until the fold. How many provers
   fit one GPU, and how the fold depth affects total time.
 - **Following the tip.** One header step is a few thousand cycles, so its
