@@ -9,6 +9,7 @@ Start with the [current handoff](next.md). It records the latest working path, t
 | How does the peer client recover or skip a block? | [Progressive peer architecture](progressive-runtime-architecture.md) and [staged filter profile](../bips/progressive-basic-filters.md) |
 | How do history pages reach wallet state? | [Archive handoff and actual Neutrino adapter](wallet-archive-handoff.md), [body profiles](../rfc/private-body-retrieval.md) and [wallet ownership](wallet-recovery-architecture.md) |
 | What do the backends cost on the same wallet? | [Measured comparison](../experiments/ypir/README.md), [BIP157 fixture](../experiments/comparison/README.md) and [real mainnet filter replay](../experiments/filterreplay/README.md) |
+| How is the header chain proved, and what does a client check? | [Header proof architecture](header-proof-architecture.md) |
 | What is the proving work and where does it resume? | [Proof wave brief](proof-wave.md) and the [epoch probe](../experiments/chainproof/README.md) |
 | Which claims can I verify today? | [Header receipt](../experiments/headerproof/README.md), [UTXO openings](../rfc/utxo-proof.md) and [open-channel registry](../rfc/channel-root-profile.md) |
 | What evidence supports a design choice? | [Research wiki](../wiki/index.md), [source catalog](../raw/sources.md) and [formal checks](../formal/README.md) |
