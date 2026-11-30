@@ -42,7 +42,7 @@ issue plan when a result changes the diagnosis or a dependency.
 | `body/`, `discovery/`, `walletrestore/` | Transaction evidence, replica admission and the wallet journal. `walletrestore/neutrinoadapter` is a nested module. [Handoff reference](docs/wallet-archive-handoff.md) |
 | `progressive/`, `rangefilter/`, `recovery/`, `checkpoint/`, `cmd/fermion/`, `cmd/fermion-range/` | Staged basic filters, range unions, the recovery actor and the stage-zero catalog. [Peer architecture](docs/progressive-runtime-architecture.md) · [Range tool](cmd/fermion-range/README.md) |
 | `utxoproof/`, `channelroot/` | Native UTXO transition and open-channel registry verifiers. [Proof notes](wiki/proofs.md) |
-| `experiments/` | One directory per measured comparison, each with a README and a checked-in receipt. `headerproof` and `chainproof` are nested modules. |
+| `experiments/` | One directory per measured comparison, each with a README and a checked-in receipt. `headerproof`, `chainproof`, `filterproof` and `filterproof/judge` are nested modules. |
 | `simulations/` | Transfer models and their calibration inputs. `walletscale` is Python and reproduced byte for byte in CI. |
 | `integration/`, `formal/` | Opt-in btcd simnet tests and the Lean, TLA+, P and ProVerif models. [Peer harness](integration/README.md) · [Formal suite](formal/README.md) |
 | `rfc/`, `bips/`, `docs/` | Normative drafts, wire profiles, architecture and the handoff. [Documentation index](docs/README.md) |
@@ -66,6 +66,8 @@ The nested modules, opt-in suites and Python models run separately.
 ```sh
 go -C experiments/headerproof test -mod=readonly .
 go -C experiments/chainproof test -mod=readonly . ./join ./gpu
+go -C experiments/filterproof test -mod=readonly .
+go -C experiments/filterproof/judge test -mod=readonly .
 (cd walletrestore/neutrinoadapter && go test -mod=readonly -race ./...)
 BTCD_BINARY=/path/to/btcd go test -tags=integration ./integration -v
 formal/check.sh lean   # or tla, p, proverif, after formal/install-tools.sh
