@@ -245,7 +245,10 @@ the GPU, the backend and the segment size.
 7. **Client accounting in Go.** Verify a tip receipt, a raw tail and
    openings for a wallet's blocks, and count bytes against the 78 MB
    baseline with the 6 and 435 true blocks of the filter floor replays.
-8. **Created-only filter step.** Write the block parser, SipHash and the
+8. **Created-only filter step.** *The guest counts its cycles, and nothing is
+   proved. The prototype covers the rest.*
+   [Prototype](../experiments/filterproof/README.md)
+   Write the block parser, SipHash and the
    Golomb-coded set without btcd, test them natively against the filters
    the filter floor experiment rebuilt, and count cycles on real blocks.
    Prove one block.
@@ -485,14 +488,33 @@ of k compressions as 450 + 273k cycles.
 | Created-only filter, total | 16,800 | 30,900 | 16.0 million |
 
 Parsing, 6,986 SipHash calls, the sort and the Golomb coding are not in the
-model. Step 8 measures them. The assumption that would change the total
+model. The [prototype](../experiments/filterproof/README.md#guest-cycles)
+counted them for created-only filters, A, B and C on three blocks. The assumption that would change the total
 first is the size of previous transactions older than two weeks.
 
 ## Future extension: filters that are cheaper to prove
 
-This is a proposal for a later prototype. No RFC adopts it and nothing here
-is built. Roasbeef has no objection to returning to outpoints. Whether to
-adopt them is an RFC decision to make after the prototype.
+Stages 1 to 4 of the [prototype](#prototype) are done. They test this
+proposal natively and count guest cycles, and they prove nothing. No RFC
+adopts it. Roasbeef has no objection to returning to outpoints. Whether to
+adopt them is an RFC decision. [Results](../experiments/filterproof/README.md)
+
+**What the prototype found.**
+
+- **A is the only outpoint filter left.** Wallets find every receive and
+  spend with A, B and C. B and C match when anyone in a batch payment spends,
+  so ordinary wallets downloaded 4.5 to 4.7 times as much over an epoch as
+  they did with A.
+- **The sort hint works.** It gives BIP158's exact bytes and saves 8% to 19%
+  of the guest's cycles.
+- **Drop the fuse filter.** It needs the same check of N, so its check costs
+  about what the hint's does at `-opt=2`. The filter is 23% to 28% larger, and a prover
+  can aim it at chosen scripts.
+- **The model left SipHash out.** With A it takes about 910 to 940 cycles for
+  each distinct element at `-opt=2`. That is 9.0 million for A on the median
+  block with the hint, where the Merkle tree takes 10.7 million. In a session calculation, its SHA-256
+  part took 84% to 117% of the model on three blocks. The next step is a keyed hash that costs
+  less in the guest, which would be a new filter type.
 
 **Where the cost is.** In the model above, previous transactions are 24.9
 million of the basic filter's 40.9 million cycles. Txids and the block's
@@ -510,13 +532,17 @@ it. The block does contain the outpoint. A filter of created scripts and
 spent outpoints needs no previous transactions, so its hashing falls to the
 created-only figure of 16.0 million cycles, 61% less, plus a little to hash
 the longer filter. Unlike a created-only filter, it shows every spend of an
-output the wallet knows. An early BIP158 draft is recalled to have held
-outpoints. That has not been checked against a source.
+output the wallet knows. BIP158's own drafts did this. The first one, from
+2017, held outpoints, the data pushes of output scripts, and txids. From
+2018-05-31 the basic filter held each input's outpoint and every output
+script. That is A, except that A leaves out OP_RETURN outputs. A change on
+2018-07-04 replaced the outpoints with the scripts they spend.
+[BIP158 drafts](../raw/sources.md)
 
-The cost moves to the download. Sizes use the 21.06 bits per element and the
-input count measured in the [filter floor](../experiments/filterfloor/README.md#what-a-block-contains).
-B and C also use the session counts of previous transactions above, so they
-are modeled from counts that no checked-in command reproduces. A year is
+The cost moves to the download. The table was modeled from 21.06 bits per
+element and the counts above. The prototype then built every filter over
+the epoch. Its mean sizes are within 10 bytes of the modeled ones.
+[Filter sizes](../experiments/filterproof/README.md#filter-sizes) A year is
 52,560 blocks. It counts filter bytes only, without false matches, so it is
 below the basic filter's 989 MB in the filter floor.
 
@@ -546,8 +572,9 @@ below the basic filter's 989 MB in the filter floor.
 - **B and C match too much after batch payments.** A txid covers every
   output of a transaction. Each block that spends any output of a large
   payout matches for every wallet the payout paid. That costs block
-  downloads and can link the wallet to the payout. Measure it before
-  choosing B or C.
+  downloads and can link the wallet to the payout. The replay measured it,
+  and it rules B and C out.
+  [Wallet replay](../experiments/filterproof/README.md#wallet-replay)
 - **BIP157 clients cannot use it.** It is a new filter type with its own
   header chain or proof commitment. Keep the basic filter as the fallback.
 
@@ -558,17 +585,24 @@ prover do the slow part outside the guest and have the guest check the
 result. Both still compute every required element from the authenticated
 block, and both still hash each one.
 
-**Keep the BIP158 filter and supply the sort as a hint.** The prover gives
-the sorted values and, for each element, the position of its value.
+**Keep the BIP158 filter and supply the sort as a hint.** btcd removes
+equal elements by their bytes, and N counts what is left. It does not
+remove equal values. Two different elements with one value both stay, with
+a gap of zero between them. So a position has to stand for an element and
+not for a value. The prover gives N and, for each occurrence of an element,
+its position. An earlier version of this plan required strictly increasing
+values and gave equal values one position. That rule would build another
+filter after a collision, and nothing in it checked N.
 
-1. For each element, the guest computes the BIP158 value and compares it
-   with the value at the given position. Then nothing required is missing.
-2. It marks each position that an element used, and requires every position
-   to be marked. Then nothing extra is present.
-3. It requires the values to be strictly increasing. Equal values share one
-   position, which has to match how BIP158 counts and encodes duplicates.
-   Check that rule against btcd before building this.
-4. It Golomb-Rice encodes the values and hashes the result, as now.
+1. Every occurrence at a position has to have the same bytes. Then nothing
+   required is missing, and no position holds two elements.
+2. Every position has to be used. Then nothing extra is present.
+3. The guest hashes the element at each position once. The 64-bit SipHash
+   values may not decrease. Elements with equal hashes have to have
+   different bytes. Then no element has two positions, so N is right. This
+   does not assume that SipHash has no collisions.
+4. It reduces the hashes to BIP158's range, which keeps their order. It
+   Golomb-Rice encodes them and hashes the result, as now.
 
 The check is linear where a sort is not. The output is the exact filter, so
 the basic filter header chain still works. It saves the sort and nothing
@@ -581,9 +615,11 @@ fingerprint, and it matches when the three slots XOR to the fingerprint.
 1. The prover builds the table outside the guest, including any new seed
    when a build fails.
 2. The guest derives the key from the block hash and a small, bounded
-   counter. It fixes the table size from the number of elements.
-3. For each required element, the guest hashes once, reads three slots and
-   checks the XOR. If every element passes, nothing required is missing.
+   counter. It fixes the table size from the number of distinct elements.
+   It has to check that number, which takes steps 1 to 3 of the sort hint.
+3. For each distinct element, the guest uses the hash from step 2, reads
+   three slots and checks the XOR. If every element passes, nothing
+   required is missing.
 4. The guest hashes the table and commits to it. It does no sorting and no
    bit coding.
 
@@ -604,16 +640,18 @@ fingerprint, and it matches when the three slots XOR to the fingerprint.
   is wrong, so the proof is the only check on a filter. Clients have to
   accept one proved commitment. A specified deterministic build lets anyone
   rebuild the bytes, but the proof does not enforce it.
-- **It may be larger.** From memory, a large binary fuse filter needs about
-  1.13 f bits per element, and a small set needs more. At f = 20 that is at
-  least 22.6 bits against 21.06 for BIP158. A block's set is small, so
-  measure it. The [filter notes](../wiki/filters.md#two-ways-to-combine-filters)
+- **It is larger.** At f = 20 it takes 25.8 to 26.9 bits per element over the
+  epoch, against 21.06 for BIP158, because a block's set is small.
+  [Sizes](../experiments/filterproof/README.md#filter-sizes) The [filter notes](../wiki/filters.md#two-ways-to-combine-filters)
   hold a published same-block comparison of a Fuse filter and a GCS.
 
-Both designs leave the 16.0 million cycles of hashing in place. How much
-they save is unknown until SipHash, sorting and coding are counted. Hashing
-each element with the SHA-256 accelerator in place of SipHash may save
-nothing, because one short call costs about 720 cycles in the model above.
+Both designs leave the hashing in place. On the median block with A at
+`-opt=2`, the hint cut sorting and matching repeats from 9.4 to 4.3 million
+cycles, and SipHash from 13.6 to 9.0 million, because it hashes each element
+once. The fuse check took almost the same total. One short SHA-256 call
+costs about 720 cycles in the model above, against about 910 for SipHash, so
+it alone would save little.
+[Guest cycles](../experiments/filterproof/README.md#guest-cycles)
 
 ### Provers built for hashing
 
@@ -655,7 +693,10 @@ Find code with a usable license first. Keep it behind a subprocess boundary.
 
 ### Prototype
 
-Each stage can stop the work. The GPU stage comes last.
+Stages 1 to 4 are done. [Results and limits](../experiments/filterproof/README.md)
+Stages 5 to 7 are open. Stage 5 should prove A with the sort hint, unless a
+cheaper keyed hash is tried first. The GPU stage needs a budget agreed with
+the user. B, C and the fuse filter are dropped.
 
 1. **Specify the elements.** Define A, B and C byte for byte: the outpoint
    and txid encodings, the coinbase input, same-block spends and duplicates.
@@ -666,13 +707,15 @@ Each stage can stop the work. The GPU stage comes last.
    block that paid them, receive batch payments and import a script late.
    *Accept:* the replay finds every receive and every spend, checked against
    a scan of the full blocks. *Failure cases:* a filter without one
-   same-block or one ordinary spent element has to miss that spend, so the
-   replay can detect an omission.
+   ordinary spent element has to miss that spend, so the replay can detect
+   an omission. For a spend in the block that paid the wallet, the element
+   to leave out is the created script. The wallet does not know the
+   outpoint before it reads that block.
 3. **Check the proof-friendly designs natively.** Build the sort hint and
    the fuse filter. *Accept:* the sort hint gives btcd's filter byte for
-   byte, including on colliding values. *Failure cases:* a missing element,
-   an extra value, an unused position and unsorted values for the sort
-   hint. A missing element, a wrong slot, a wrong size and a counter out of
+   byte, including on colliding values. *Failure cases:* a moved
+   occurrence, one element in two positions, two elements in one position,
+   an unused position, a wrong N and unsorted hashes for the sort hint. A missing element, a wrong slot, a wrong size and a counter out of
    range for the fuse filter. Measure the fuse filter's false-match rate on
    tables that are empty, random and chosen to match target scripts.
 4. **Count cycles.** Run the created-only guest of step 8, then A, B and C
@@ -685,7 +728,7 @@ Each stage can stop the work. The GPU stage comes last.
    a busy block. Compare proving cost, download and false matches with the
    basic filter at equal coverage.
 7. **Decide.** Choose between outpoints with a larger download and the basic
-   filter with previous transactions or a UTXO commitment. Choose between
-   the sort hint and a fuse filter, with an answer to the targeting problem.
+   filter with previous transactions or a UTXO commitment. Use the sort hint,
+   with SipHash or a cheaper hash.
    An adopted format goes in the [filter RFC](../rfc/0002-filter-flavors.md)
    with vectors.

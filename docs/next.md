@@ -7,7 +7,7 @@ proof, all recorded on 2026-11-27. Commits through `a88bdc3` add two Metal
 proving lanes, the accelerated 16-header guest and the full header step,
 recorded through 2026-11-29. The joined proof of epochs 483 and 484, the
 proof of the whole header chain and the GPU comparison were recorded on
-2026-11-30 UTC. A new
+2026-11-30 UTC, followed by the filter prototype. A new
 contributor can reproduce the historical wallet lookup, compare its bandwidth
 with filters, run one wallet through six private-retrieval families in Go, or
 verify a real Bitcoin header-work receipt.
@@ -107,15 +107,23 @@ session measurements that still need a checked-in command. Steps 1 to 6
 are done. [Proof wave brief](proof-wave.md) ·
 [Probe and receipt](../experiments/chainproof/README.md)
 
-### Next: the filter prototype, then step 7
+### Next: a cheaper hash for filters, then step 7
 
-1. **Build stages 1 to 4 of the filter prototype.** They specify filters of
-   created scripts and spent outpoints, and replay them over epoch 484. They
-   also check the sort hint and a binary fuse filter natively, and count
-   cycles on real blocks. They need no GPU. The user asked for the prototype
-   and has no objection to returning to outpoints.
-   *Acceptance:* each stage's acceptance and failure checks in the
-   [plan](proof-wave.md#prototype).
+Stages 1 to 4 of the filter prototype are done. Every filter matches btcd's
+on epoch 484, and the basic ones also match block-dn's. Wallets found every
+receive and spend with A, B and C. Batch payments rule B and C out, the sort
+hint saves 8% to 19% of the cycles, and the fuse filter is dropped. The
+results are from the executor, on three blocks. Nothing was proved.
+[Filter prototype](../experiments/filterproof/README.md)
+
+1. **Try a keyed hash for filter elements that costs less in the guest.**
+   With A, SipHash takes about 910 to 940 cycles for each distinct element at
+   `-opt=2`. It was not in the cost model. Another hash makes a new filter type, so first decide
+   whether the download and the new type are worth it. Count cycles for A
+   on the same three blocks, with the sort hint. Write down the security the
+   hash needs: a miner chooses what is hashed, and the key is public.
+   *Acceptance:* the new filter passes the same replay and the same bad
+   claims, and is compared with SipHash at equal false-match rates.
 2. **Test a prover built for hashing.** Prove the txids and Merkle root of
    a small, a median and a large real block, with the failure cases in
    [the plan](proof-wave.md#provers-built-for-hashing). Find code with a
@@ -157,6 +165,7 @@ catalog.
 | Retrieval families | Run a 41-script lookup through clear, XOR-selector, DPF, batched DPF, hint-based single-server and Path ORAM backends on one committed table, each checked against the clear answer. Reproduce the SkrrtPIR and DuetORAM accounting in Go. [Experiment and receipt](../experiments/retrieval/README.md) · [Go port](../experiments/privatecompare/doc.go) | A 256 MiB synthetic table in one process on one machine. Archive-scale rows are projections from single-core rates. The primitives are unreviewed measurement artifacts. |
 | Rollover and wallet recovery | Admission binds replicas, control and expiration to the pinned archive. The wallet reference verifies both derivation branches, commits a block-hash cursor and runs Neutrino from its successor. [Admission RFC](../rfc/archive-discovery.md) · [Wallet handoff](wallet-archive-handoff.md) | A live wallet supplies descriptors, durable storage and an active-chain source. The test drives the real rescan actor on a fixture chain. |
 | Transaction bodies | Compare a direct lookup with two fixed-shape XOR layouts. Verify stripped inclusion or check the entire block and witness commitment. [Body retrieval profiles](../rfc/private-body-retrieval.md) | Compact inclusion uses an independently trusted tree width. The clear body add-on in the YPIR comparison is a computed payload lower bound. |
+| Outpoint filters | Build filters of created scripts and spent outpoints, and check BIP158's exact bytes from a sort hint. All 2,016 blocks of epoch 484 match btcd, and their basic filters match block-dn. A replay of 120 wallets finds every event with A. A Go guest checks each filter in the executor. [Prototype](../experiments/filterproof/README.md) | Nothing is proved, and no RFC adopts a filter. One epoch and three cycle samples. A is 1.68 times the basic filter. Wallets have to know their old outputs. The guest trusts the block header. |
 | Header work | An accelerated Go zkVM guest verifies mainnet headers 32,256–32,271 across a retarget. Two 223,455-byte succinct receipts are checked in, one per guest build, and each includes the 140-byte public journal. The newer guest runs in 92,614 user cycles and proves in 10.9 seconds on an M4 Max CPU. [Xeon proof](../experiments/headerproof/measurement.json) · [M4 Max proof](../experiments/headerproof/measurement-accel.json) · [Independent verification](../experiments/headerproof/README.md) | The verifier pins anchor, work and time context. A fresh verifier took 22 ms on the measured Xeon and 10.7 ms on the M4 Max. Recursion across intervals, phone performance and index construction remain open. |
 | Header epoch probe | A Go guest hashes, links and target-checks mainnet epoch 484 and commits a Merkle root over its block hashes. The executor run counts cycles, and a succinct receipt for the same guest verifies in a fresh process. [Probe and receipts](../experiments/chainproof/README.md) | The receipts are for a reduced statement with no retarget, median time past or chainwork. Proved on one laptop, on its CPU and on two Metal lanes. The full step below is the one that composes. |
 | Full header step | Native Go applies mainnet's header rules, including the version floors, to a 128-byte state plus commitment peaks. From genesis it accepts every header to height 977,759 in 0.32 seconds and matches Bitcoin Core's published chainwork at three heights. An RTX 4090 proved every header from genesis to 977,759 in one 224,535-byte receipt. It also proved eight epochs separately and joined them in a tree. [Step and receipts](../experiments/chainproof/README.md#the-full-header-step) · [GPU results](../experiments/chainproof/README.md#on-rented-gpus) · [Architecture](header-proof-architecture.md) | The verifier has to pin the image IDs and genesis, and has to compare the largest timestamp with its own clock. The commands here do not check a clock. A client still chooses among tips. No tree of the whole chain and no run on several GPUs. One source for the header files. |
@@ -233,11 +242,10 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
    the candidate the proof wave prices. Repeat the floor measurement on a second epoch with
    wallet traces that carry scripts.
    [Filter floor](../experiments/filterfloor/README.md#limits)
-   A planned prototype returns to outpoints. Created scripts and spent
-   outpoints need no previous transactions, which cuts the modeled hashing
-   by 61% and adds 18% to 68% to the filter bytes. It also tests two ways
-   to check a filter without sorting it in the guest. Its first four stages
-   need no GPU. [Plan](proof-wave.md#future-extension-filters-that-are-cheaper-to-prove)
+   A [prototype](../experiments/filterproof/README.md) returned to
+   outpoints. Filter A holds created scripts and every spent outpoint. It is
+   68% larger than the basic filter and needs no previous transactions. The
+   smaller txid filters fail on batch payments. [Plan](proof-wave.md#future-extension-filters-that-are-cheaper-to-prove)
 6. Extend the P2P replay to recent, denser mainnet blocks, count bytes for
    authenticating early negatives, and measure scalar and SIMD work on x86
    and physical arm64. [Filter validation #13](https://github.com/Roasbeef/fermion/issues/13)
