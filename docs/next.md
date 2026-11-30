@@ -98,7 +98,9 @@ filters and about 150 times the projected two-replica restore.
   [Comparison](../experiments/chainproof/README.md#on-rented-gpus)
 - **Filters would cost far more.** The modeled hashing for a basic filter of
   every block projects to about 6,200 GPU-hours and $5,500 on a 4090, and
-  about $2,200 for created-only filters. No filter guest exists.
+  about $2,200 for created-only filters. These figures leave out SipHash,
+  parsing and sorting, so they are too low as full costs. The filter guest
+  has proved only three blocks, which cannot price mainnet.
   [Costs](../experiments/chainproof/README.md#what-it-would-cost)
 
 The brief has the statements to build, ten ordered steps with acceptance
@@ -107,23 +109,37 @@ session measurements that still need a checked-in command. Steps 1 to 6
 are done. [Proof wave brief](proof-wave.md) ·
 [Probe and receipt](../experiments/chainproof/README.md)
 
-### Next: a cheaper hash for filters, then step 7
+### Next: link filter proofs to the chain, then step 7
 
-Stages 1 to 4 of the filter prototype are done. Every filter matches btcd's
-on epoch 484, and the basic ones also match block-dn's. Wallets found every
-receive and spend with A, B and C. Batch payments rule B and C out, the sort
-hint saves 8% to 19% of the cycles, and the fuse filter is dropped. The
-results are from the executor, on three blocks. Nothing was proved.
-[Filter prototype](../experiments/filterproof/README.md)
+Stages 1 to 4 of the filter prototype are done, and stage 5 has proved
+single blocks. Every filter matches btcd's on epoch 484, and the basic ones
+also match block-dn's. Wallets found every receive and spend with A, B and
+C. Batch payments rule B and C out. The sort hint saves 12% to 29% of the
+cycles, and the fuse filter is dropped. Direct SHA-256 calls save 18% to 36%
+of A's cycles at `-opt=2` and 15% to 27% of its proving time, with the same bytes. One
+RTX 4090 proves A for the median block in 78.2 seconds, or about $0.019.
+All 18 proofs verify locally.
+[Filter prototype](../experiments/filterproof/README.md) ·
+[Proofs](../experiments/filterproof/README.md#proofs-of-filter-a)
 
-1. **Try a keyed hash for filter elements that costs less in the guest.**
-   With A, SipHash takes about 910 to 940 cycles for each distinct element at
-   `-opt=2`. It was not in the cost model. Another hash makes a new filter type, so first decide
-   whether the download and the new type are worth it. Count cycles for A
-   on the same three blocks, with the sort hint. Write down the security the
-   hash needs: a miner chooses what is hashed, and the key is public.
-   *Acceptance:* the new filter passes the same replay and the same bad
-   claims, and is compared with SipHash at equal false-match rates.
+1. **Join filter proofs.** A proof covers one block's filter and trusts the
+   block hash. Design a statement that links adjacent blocks and commits to
+   their filter hashes. It can reuse the header step and the
+   [join](header-proof-architecture.md). A change to a guest alters its
+   image ID, so agree with the user before making its proofs again. The
+   full header chain cost about $1.14 of GPU time.
+   *Acceptance:* a joined receipt verifies with the unmodified CPU library.
+   Swapped, missing and repeated blocks fail, and so does a filter for
+   another block.
+   *Also measure* direct SHA-256 in the header step, and paging. Proving
+   time follows segments more closely than cycles. Paging is the likely
+   reason, and the host does not report it. Decide whether `directsha`
+   belongs in go-zkvm.
+   *Decide* whether a new filter type is worth it. In place of SipHash,
+   direct SHA-256 projects to 15.0% of the median block's cycles, and
+   Poseidon2 to 17.9%. Poseidon2 is not recommended, because its extra
+   saving is small and its margin shrank in 2026.
+   [Hashes and their security](../experiments/filterproof/README.md#cheaper-hashes)
 2. **Test a prover built for hashing.** Prove the txids and Merkle root of
    a small, a median and a large real block, with the failure cases in
    [the plan](proof-wave.md#provers-built-for-hashing). Find code with a
@@ -133,8 +149,8 @@ results are from the executor, on three blocks. Nothing was proved.
 
 A run on several GPUs needs a better way to split a tree, and a prepared
 machine image if setup time matters. Agree on a budget with the user before
-renting more. The account showed $8.50 of the $20 spent at
-07:07 UTC on 2026-11-30, a session reading, and every pod it created was deleted. Two provers on a 5090 were
+renting more. The account showed $8.50 of the $20 spent at 07:07 UTC on 2026-11-30, and
+$9.10 at 09:47 UTC, after the filter proofs. Both are session readings, and every pod it created was deleted. Two provers on a 5090 were
 not tested, because its tree test never started. Retry that only if the
 answer would change a choice. [RunPod guide](../experiments/chainproof/RUNPOD.md)
 
@@ -144,8 +160,8 @@ One question is open for the user: whether they can run `sudo powermetrics`
 during a full Metal proof to explain why that lane slowed from 205.7 to
 254.1 seconds.
 
-CI passed in full on `1915a11`, including ProVerif, which an HTTP 503 had
-stopped on `5898b85`.
+CI passed in full on `3578a08`. It had not run on the filter prototype, the
+hash research or the filter proofs when this was written.
 
 Left open on purpose: `origin/ccr-4ec326b5-9lkz6z` still holds
 cloud-authored commits with the old authorship, and commit `5a8ed0c`'s
@@ -165,7 +181,7 @@ catalog.
 | Retrieval families | Run a 41-script lookup through clear, XOR-selector, DPF, batched DPF, hint-based single-server and Path ORAM backends on one committed table, each checked against the clear answer. Reproduce the SkrrtPIR and DuetORAM accounting in Go. [Experiment and receipt](../experiments/retrieval/README.md) · [Go port](../experiments/privatecompare/doc.go) | A 256 MiB synthetic table in one process on one machine. Archive-scale rows are projections from single-core rates. The primitives are unreviewed measurement artifacts. |
 | Rollover and wallet recovery | Admission binds replicas, control and expiration to the pinned archive. The wallet reference verifies both derivation branches, commits a block-hash cursor and runs Neutrino from its successor. [Admission RFC](../rfc/archive-discovery.md) · [Wallet handoff](wallet-archive-handoff.md) | A live wallet supplies descriptors, durable storage and an active-chain source. The test drives the real rescan actor on a fixture chain. |
 | Transaction bodies | Compare a direct lookup with two fixed-shape XOR layouts. Verify stripped inclusion or check the entire block and witness commitment. [Body retrieval profiles](../rfc/private-body-retrieval.md) | Compact inclusion uses an independently trusted tree width. The clear body add-on in the YPIR comparison is a computed payload lower bound. |
-| Outpoint filters | Build filters of created scripts and spent outpoints, and check BIP158's exact bytes from a sort hint. All 2,016 blocks of epoch 484 match btcd, and their basic filters match block-dn. A replay of 120 wallets finds every event with A. A Go guest checks each filter in the executor. [Prototype](../experiments/filterproof/README.md) | Nothing is proved, and no RFC adopts a filter. One epoch and three cycle samples. A is 1.68 times the basic filter. Wallets have to know their old outputs. The guest trusts the block header. |
+| Outpoint filters | Build filters of created scripts and spent outpoints, and check BIP158's exact bytes from a sort hint. All 2,016 blocks of epoch 484 match btcd, and their basic filters match block-dn. A replay of 120 wallets finds every event with A. A Go guest checks each filter, and one RTX 4090 proved A for three blocks. [Prototype](../experiments/filterproof/README.md) · [Proofs](../experiments/filterproof/README.md#proofs-of-filter-a) | The proofs are not joined or linked to the header chain, and no RFC adopts a filter. One epoch and three sample blocks. A is 1.68 times the basic filter. Wallets have to know their old outputs. The guest trusts the block header. |
 | Header work | An accelerated Go zkVM guest verifies mainnet headers 32,256–32,271 across a retarget. Two 223,455-byte succinct receipts are checked in, one per guest build, and each includes the 140-byte public journal. The newer guest runs in 92,614 user cycles and proves in 10.9 seconds on an M4 Max CPU. [Xeon proof](../experiments/headerproof/measurement.json) · [M4 Max proof](../experiments/headerproof/measurement-accel.json) · [Independent verification](../experiments/headerproof/README.md) | The verifier pins anchor, work and time context. A fresh verifier took 22 ms on the measured Xeon and 10.7 ms on the M4 Max. Recursion across intervals, phone performance and index construction remain open. |
 | Header epoch probe | A Go guest hashes, links and target-checks mainnet epoch 484 and commits a Merkle root over its block hashes. The executor run counts cycles, and a succinct receipt for the same guest verifies in a fresh process. [Probe and receipts](../experiments/chainproof/README.md) | The receipts are for a reduced statement with no retarget, median time past or chainwork. Proved on one laptop, on its CPU and on two Metal lanes. The full step below is the one that composes. |
 | Full header step | Native Go applies mainnet's header rules, including the version floors, to a 128-byte state plus commitment peaks. From genesis it accepts every header to height 977,759 in 0.32 seconds and matches Bitcoin Core's published chainwork at three heights. An RTX 4090 proved every header from genesis to 977,759 in one 224,535-byte receipt. It also proved eight epochs separately and joined them in a tree. [Step and receipts](../experiments/chainproof/README.md#the-full-header-step) · [GPU results](../experiments/chainproof/README.md#on-rented-gpus) · [Architecture](header-proof-architecture.md) | The verifier has to pin the image IDs and genesis, and has to compare the largest timestamp with its own clock. The commands here do not check a clock. A client still chooses among tips. No tree of the whole chain and no run on several GPUs. One source for the header files. |

@@ -2,8 +2,8 @@
 
 This prototype tests filters of created scripts and spent outpoints, and two
 ways for a guest to check a filter without sorting. It covers stages 1 to 4
-of the [plan](../../docs/proof-wave.md#prototype). It proves nothing. No RFC
-adopts any filter here.
+of the [plan](../../docs/proof-wave.md#prototype), and the proofs of single
+blocks from stage 5. It does not join them. No RFC adopts any filter here.
 
 - **A works, and B and C do not.** A holds every spent outpoint. Over
   difficulty epoch 484 it found every receive and spend, for 120 wallets in
@@ -12,21 +12,31 @@ adopts any filter here.
   C hold txids. A txid covers everyone in a batch payment, so wallets fetch
   blocks in which somebody else spends. That took 294 MB with B and
   281 MB with C.
-- **The sort hint gives the exact BIP158 filter and saves 8% to 19% of the
+- **The sort hint gives the exact BIP158 filter and saves 12% to 29% of the
   guest's cycles.** It matched btcd's and block-dn's basic filter on all
   2,016 blocks.
-- **The fuse filter does not pay.** Its check costs within 0.1% of the
+- **The fuse filter does not pay.** Its check costs within 0.4% of the
   hint's at `-opt=2`, because both need the same proof of N and the same
-  number of hashes. At `-opt=z` it costs 0.2% to 3.8% less. The
+  number of hashes. At `-opt=z` it costs 0.2% to 4.4% less. The
   filter is 23% to 28% larger, and a prover can make it match scripts that
   it chooses.
 - **SipHash was missing from the cost model.** It takes about 750 to 1,380
   cycles for each distinct element, depending on the filter and the build.
   With A it takes about 910 to 940 at `-opt=2`. The model's SHA-256 figures
-  hold. In a session calculation, txids and Merkle trees took 84% to 117% of
-  what it gives.
+  hold for go-zkvm's package. In a session calculation, its txids and Merkle
+  trees took 84% to 117% of what the model gives. Direct calls take less.
+- **Direct SHA-256 calls save 18% to 36% of A's cycles at `-opt=2`**, and
+  14% to 31% at `-opt=z`, with the same bytes. The same accelerator is called with less code around it. A new hash
+  in place of SipHash would also need a new filter type. Direct SHA-256
+  projects to 15.0% more on the median block, and Poseidon2 to 17.9%.
+  [Cheaper hashes](#cheaper-hashes)
+- **Filter A is proved for three blocks.** On one RTX 4090, direct SHA-256
+  cut the median block's proof by 27%, from 107.7 to 78.2 seconds. The
+  direct proof costs about $0.019 of GPU time. Every receipt is 223,323 bytes.
+  [Proofs](#proofs-of-filter-a)
 
 [Replay receipt](judge/receipt.json) · [Cycle receipt](cycles.json) ·
+[Hash receipt](hashbench/hashes.json) · [Proof records](proofs) ·
 [What the plan got wrong](#what-the-plan-got-wrong)
 
 ## The filters
@@ -94,13 +104,14 @@ guest, so the guest runs the code that judge tests.
 3. **Fuse filters.** Random scripts measure the false-match rate, and a
    search aims filters at chosen scripts.
 4. **Cycles.** The guest runs in the RISC Zero executor on three blocks.
+5. **Proofs.** An RTX 4090 proves A for the same blocks.
 
 Use the [filter floor fetcher](../filterfloor/README.md#what-ran) for the raw
 blocks. It downloads 7.8 GB.
 
 ```sh
 go run -mod=readonly ./experiments/filterfloor -data DATA fetch
-go -C experiments/filterproof test .
+go -C experiments/filterproof test . ./directsha ./hashbench
 go -C experiments/filterproof/judge test -mod=readonly .
 (cd experiments/filterproof/judge &&
   go run -mod=readonly . -data DATA -out receipt.json -dump BLOCKS)
@@ -243,50 +254,51 @@ distinct. Other blocks of these sizes can cost more.
 | Median | 977,564 | 788,403 B | 6,802 | 8,120 | 7,994 |
 | Large | 975,859 | 996,014 B | 1,102 | 1,256 | 8,335 |
 
-Totals at `-opt=2`, in millions of cycles. They are from the executor, and
-nothing was proved. The last two columns compare the sort hint with sorting,
+Totals at `-opt=2`, in millions of cycles, with direct SHA-256. They are
+from the executor. [Proofs](#proofs-of-filter-a) cover only A with the hint. The last two columns compare the sort hint with sorting,
 and the filter with the created-only one, both with the sort hint.
 
 | Block | Filter | Sort | Sort hint | Fuse | Hint saves | Against created only |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Small | Created | 4.18 M | 3.43 M | 3.44 M | 18% | 1.00 |
-| Small | A | 5.36 M | 4.38 M | 4.38 M | 18% | 1.28 |
-| Small | B | 5.32 M | 4.33 M | 4.33 M | 19% | 1.26 |
-| Small | C | 4.47 M | 3.69 M | 3.69 M | 18% | 1.07 |
-| Median | Created | 39.30 M | 32.45 M | 32.46 M | 17% | 1.00 |
-| Median | A | 51.45 M | 41.85 M | 41.84 M | 19% | 1.29 |
-| Median | B | 50.39 M | 41.20 M | 41.19 M | 18% | 1.27 |
-| Median | C | 44.13 M | 36.16 M | 36.16 M | 18% | 1.11 |
-| Large | Created | 12.86 M | 11.80 M | 11.81 M | 8% | 1.00 |
-| Large | A | 25.36 M | 21.60 M | 21.60 M | 15% | 1.83 |
-| Large | B | 24.82 M | 21.05 M | 21.04 M | 15% | 1.78 |
-| Large | C | 26.61 M | 22.77 M | 22.76 M | 14% | 1.93 |
+| Small | Created | 2.61 M | 1.86 M | 1.87 M | 29% | 1.00 |
+| Small | A | 3.79 M | 2.81 M | 2.81 M | 26% | 1.51 |
+| Small | B | 3.75 M | 2.76 M | 2.75 M | 26% | 1.48 |
+| Small | C | 2.90 M | 2.12 M | 2.12 M | 27% | 1.13 |
+| Median | Created | 25.35 M | 18.49 M | 18.48 M | 27% | 1.00 |
+| Median | A | 37.47 M | 27.86 M | 27.80 M | 26% | 1.51 |
+| Median | B | 36.41 M | 27.21 M | 27.15 M | 25% | 1.47 |
+| Median | C | 30.17 M | 22.19 M | 22.17 M | 26% | 1.20 |
+| Large | Created | 9.00 M | 7.94 M | 7.94 M | 12% | 1.00 |
+| Large | A | 21.47 M | 17.71 M | 17.66 M | 18% | 2.23 |
+| Large | B | 20.93 M | 17.16 M | 17.11 M | 18% | 2.16 |
+| Large | C | 22.72 M | 18.88 M | 18.82 M | 17% | 2.38 |
 
 Where the median block's cycles go, at `-opt=2`:
 
 | Phase | Created only, hint | A, sort | A, hint | A, fuse |
 | --- | ---: | ---: | ---: | ---: |
-| Read the input | 0.69 M | 0.66 M | 0.72 M | 0.75 M |
-| Parse | 4.17 M | 4.17 M | 4.17 M | 4.17 M |
-| Txids | 11.01 M | 11.01 M | 11.01 M | 11.01 M |
-| Merkle root | 10.73 M | 10.73 M | 10.73 M | 10.73 M |
+| Read the input | 0.70 M | 0.67 M | 0.72 M | 0.75 M |
+| Parse | 4.18 M | 4.18 M | 4.18 M | 4.18 M |
+| Txids | 5.12 M | 5.12 M | 5.12 M | 5.12 M |
+| Merkle root | 2.65 M | 2.65 M | 2.65 M | 2.65 M |
 | List the elements | 0.27 M | 0.39 M | 0.39 M | 0.39 M |
 | Match repeats with the hint | 3.80 M | — | 4.02 M | 4.02 M |
 | SipHash | 1.42 M | 13.58 M | 8.98 M | 8.98 M |
-| Sort, or check the order | 0.05 M | 9.35 M | 0.28 M | 0.28 M |
-| Code the set, or check the table | 0.28 M | 1.44 M | 1.44 M | 1.31 M |
-| Hash the filter | 0.02 M | 0.10 M | 0.10 M | 0.19 M |
+| Sort, or check the order | 0.05 M | 9.36 M | 0.28 M | 0.28 M |
+| Code the set, or check the table | 0.28 M | 1.44 M | 1.44 M | 1.27 M |
+| Hash the filter | 0.01 M | 0.06 M | 0.06 M | 0.14 M |
 
 - **SipHash is the largest cost that outpoints add.** The zkVM is a 32-bit
   machine, so 64-bit arithmetic is slow. With the hint, the guest hashes
   each distinct element once. Sorting hashes every occurrence.
-- **A keyed hash that suits the zkVM is the next thing to try.** The sort
-  order and the filter would both use it, so it would be a new filter type.
-  The sort hint would then no longer give BIP158 filters. The accelerated
-  SHA-256 costs about 720 cycles for a short call in the model, against about
-  910 for SipHash on A's elements here, so it alone would save little.
-- **Parsing and matching repeats matter too.** Together they take 20% of the
-  cycles for A with the hint. Nobody has tried to make them faster.
+- **SHA-256 calls can be made much cheaper.** An earlier version of this
+  page said that SHA-256 in place of SipHash would save little. It used the
+  cost of go-zkvm's package. Direct calls cost about half as much as SipHash
+  for an outpoint, and a quarter as much as the package for a Merkle node.
+  The guest now uses them for txids and the Merkle tree.
+  [Cheaper hashes](#cheaper-hashes)
+- **Parsing and matching repeats matter too.** Together they take 29% of the
+  cycles for A with the hint on the median block. Nobody has tried to make them faster.
 - **The basic filter was not counted.** It needs previous transactions, at
   24.9 million cycles for a busy block in the hashing model, and the guest
   for that does not exist. None of these counts covers checking that the
@@ -303,9 +315,247 @@ first case, and the host requires that.
 
 The hashing part of the model holds. Computed from each block's own
 transactions, the model gives 1.36, 12.19 and 5.87 million cycles for the
-txids and 1.36, 11.70 and 1.90 million for the Merkle trees. Measured
-counts are 84% to 117% of those, over both builds. That comparison is a
+txids and 1.36, 11.70 and 1.90 million for the Merkle trees. With
+go-zkvm's package, measured counts were 84% to 117% of those, over both
+builds. Direct calls take less than the model. That comparison is a
 session calculation with no checked-in command.
+
+## Cheaper hashes
+
+[hashbench](hashbench) hashes the same three blocks' created scripts and
+spent outpoints, with repeats, in the executor. It stops if a guest's sums
+differ from the native ones. Nothing in this benchmark was proved. Counts
+are user cycles, so they leave out paging. Proving time falls by less than
+they do. [Proofs](#proofs-of-filter-a) No filter uses these hashes, and this section makes no security claim
+about any of them. [Receipt](hashbench/hashes.json) ·
+[Code](hashbench/hash.go)
+
+```sh
+go -C experiments/filterproof test ./hashbench
+experiments/filterproof/hashbench/hashes.sh GO_ZKVM TINYGO \
+  PLATFORM_ARCHIVE KERNEL_ELF R0VM BLOCKS OUT_DIR
+```
+
+`hashes.json` is copied from `OUT_DIR`. Two runs gave the same cycles for
+every hash. That is a session check. The native code is checked against
+other sources: the SipHash paper, the HalfSipHash vectors, CPython's
+SipHash-1-3, Go's SHA-256, RISC Zero's own Poseidon2 guest test and a
+big-integer version of the multilinear formula.
+
+### What each hash costs
+
+User cycles for each element, less those of an empty loop. A range covers
+the three blocks. An outpoint is 36 bytes. Scripts have several lengths.
+
+| Hash | Scripts, `-opt=2` | Outpoints, `-opt=2` | Scripts, `-opt=z` | Outpoints, `-opt=z` |
+| --- | ---: | ---: | ---: | ---: |
+| SipHash-2-4, as in BIP158 | 678–683 | 895 | 1,050–1,057 | 1,360 |
+| HalfSipHash-2-4, 64-bit output | 651–658 | 908 | 991–1,000 | 1,378 |
+| SipHash-1-3 | 484–487 | 607 | 763–766 | 945 |
+| SHA-256, go-zkvm's package | 649–677 | 670–707 | 765–793 | 786–823 |
+| SHA-256, accelerator called directly | 385–387 | 444 | 410–412 | 477 |
+| Multilinear, two 32-bit lanes | 318–322 | 415 | 369–373 | 497 |
+| Poseidon2, RISC Zero's accelerator | 321–322 | 356 | 364–366 | 435 |
+
+- **Moving the bytes and calling SHA-256 cost more than SHA-256.** RISC
+  Zero's guide gives 68 cycles for a block and 6 to start. The package
+  copies each input, pads it and copies the result. The direct version
+  hashes the key block once, then loads each element straight into one
+  aligned block. Its result is the SHA-256 of the key block and the element.
+- **Poseidon2 saves 88 cycles for an outpoint over direct SHA-256** at
+  `-opt=2`, and 42 at `-opt=z`. Its key is hashed again with every
+  element, and the SHA-256 key is hashed once for the block. So this
+  overstates its cost a little for scripts that would fit one permutation
+  without the key. It also needs go-zkvm code that does not
+  exist, and a new hash for every client.
+- **HalfSipHash saves 4% to 6% on scripts and costs slightly more on
+  outpoints.** Its 32-bit words need twice as many rounds for the same
+  data, and a 64-bit output takes four more.
+- **The multilinear hash is close to Poseidon2, and it is not a
+  cryptographic hash.** Search summaries say that its family is strongly
+  universal for a random key. We did not read the proof. Our key comes from
+  a public block hash, so even that result may not apply here.
+
+### Merkle trees
+
+The same direct calls hash a pair of nodes that are already next to each
+other in aligned memory, with no copy. Both versions reject an equal pair.
+Both roots equal the one in the block's header. Cycles for each node:
+
+| Block | Nodes | Package, `-opt=2` | Direct, `-opt=2` | Package, `-opt=z` | Direct, `-opt=z` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Small | 792 | 1,576 | 381 | 1,635 | 398 |
+| Median | 6,808 | 1,576 | 380 | 1,635 | 397 |
+| Large | 1,107 | 1,577 | 381 | 1,636 | 398 |
+
+### What direct SHA-256 saves
+
+[directsha](directsha) now hashes the filter guest's txids and Merkle tree.
+It loads each transaction into aligned words with its padding, and it calls
+the accelerator once for up to 64 blocks. Nodes are hashed where they are.
+The bytes are Bitcoin's, so no format changes. These are counts for the
+whole guest with the sort hint at `-opt=2`. The first column is the
+[older guest](cycles-package.json), with go-zkvm's package. Both gave the
+same 72 journals and refused the same bad claims.
+
+| Block | Filter | Package | Direct | Change | Txids | Merkle tree |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Small | Created | 3.43 M | 1.86 M | −46% | 1.15 → 0.51 M | 1.25 → 0.31 M |
+| Small | A | 4.38 M | 2.81 M | −36% | 1.15 → 0.51 M | 1.25 → 0.31 M |
+| Median | Created | 32.45 M | 18.49 M | −43% | 11.01 → 5.12 M | 10.73 → 2.65 M |
+| Median | A | 41.85 M | 27.86 M | −33% | 11.01 → 5.12 M | 10.73 → 2.65 M |
+| Large | Created | 11.80 M | 7.94 M | −33% | 6.25 → 3.72 M | 1.75 → 0.43 M |
+| Large | A | 21.60 M | 17.71 M | −18% | 6.25 → 3.72 M | 1.75 → 0.43 M |
+
+Both versions use the same accelerator. The package also accepts input of
+any size in pieces. In a session test on a copy of its code at `-opt=2`:
+
+- One accelerator call takes 121 cycles for one block and 189 for two. The
+  hash of a 64-byte pair needs three blocks, which is 363 cycles in three
+  calls. The direct version takes 380, and the package took 1,447 there. In
+  a whole tree it takes 1,576, which also covers comparing and copying the
+  pairs.
+- Copying 64 bytes takes 129 cycles if they are aligned and 247 if not.
+- Resetting its state takes 31 cycles. Padding and clearing a block takes
+  112 to 159.
+
+`crypto/sha256` is not mapped to the accelerator. In a guest, it took
+11,633 cycles for 64 bytes in a session test, and go-zkvm's `accel/sha256`
+took 756. This guest already used `accel/sha256`.
+
+The guest's loading code never runs natively. A self test hashes 301
+lengths at four alignments, and pairs, inside both guest builds. The hash
+runner stops if the result differs from the native one. It found a crash
+for inputs of 4,088 to 4,095 bytes before any proof was made. A block with a
+transaction of that size could not have been proved. The bug could not have
+made a false proof. [Self test](directsha/selftest.go)
+
+### What another hash would save
+
+These are projections for A with the sort hint at `-opt=2`, on top of
+direct SHA-256. Each one is a new filter type. They multiply the net cost
+per element by each block's distinct scripts and outpoints. No filter guest
+uses these hashes, and how such a guest compiles could change them first.
+Only one can be chosen.
+
+| Hash in place of SipHash | Small block | Median block | Large block |
+| --- | ---: | ---: | ---: |
+| Direct SHA-256 | 13.8% | 15.0% | 21.6% |
+| Poseidon2 | 16.5% | 17.9% | 25.8% |
+| Multilinear | 14.8% | 16.2% | 23.0% |
+| SipHash-1-3 | 8.8% | 9.6% | 13.8% |
+
+1. **Keep SipHash for now.** SipHash is the largest cost of A with direct
+   SHA-256, at 32% of the median block's cycles. A new type needs a
+   decision on its format and its own security review.
+2. **If a new filter type is worth it, use SHA-256.** It gets most of
+   Poseidon2's saving: 15.0% against 17.9% on the median block. It is also
+   far better studied, and clients already have it.
+3. **Do not adopt Poseidon2 for this.** Over direct SHA-256, it saves
+   2.7% to 4.2% more of the cycles. That does not pay for a new
+   assumption in a public format.
+
+The header step hashes with go-zkvm's package too. Its gain is not
+measured. A change there alters its image ID, so its proofs would have to
+be made again.
+
+### What is known about the security
+
+- **The key is public.** It comes from the block hash. The SipHash paper
+  leaves known keys out of its goals, and says that SipHash is not
+  collision-resistant. Its authors say to use a secret key. The filter check
+  does not rely on either, because it compares elements whose hashes are
+  equal. [checkDistinct](distinct.go)
+- **What is left is false matches.** Anyone can look for a script that
+  matches an existing block's filter by accident. A random one matches with
+  probability about 1/784,931, so this takes about that many tries with any
+  hash. To aim a new block, a miner has to find its proof of work again for
+  each new key. This is reasoning, not a proof. A new filter type needs its
+  own review of this, above all with a linear hash.
+- **Poseidon2 lost some of its margin in 2026.** Khovratovich's slides from
+  10 May say that a round-skipping attack does not break the recommended
+  parameters but substantially erodes their margin, and give it as the
+  reason that the Poseidon Initiative moved to Poseidon1. A delegated
+  reader read only the paper's abstract, and reported that it does not
+  mention RISC Zero's parameters. Other 2026
+  papers attack versions with fewer rounds.
+- **RISC Zero already relies on Poseidon2.** Its proof system uses it, as
+  the executor's paging does. Another use in a filter would be a separate
+  assumption that clients make. A filter lasts longer than a proof system,
+  because wallets check old blocks with it.
+- **We could not confirm that Ethereum dropped Poseidon.** Two news articles
+  from August 2026 say that it moves to SHA or BLAKE. The post that one of
+  them cites could not be read.
+
+[Sources](../../raw/sources.md): P2SKIP, POSINIT, SIPPAPER, LK14 and R0OPT.
+
+## Proofs of filter A
+
+Each proof is one succinct receipt for A's filter on one block, with the
+sort hint. Its journal names the filter, the method, the block hash and the
+filter's hash. A client also has to pin the image ID and check that the
+block is in its chain. The proofs are not joined to each other or to the
+header chain. [Prover](prove/main.go) · [Records](proofs)
+
+One rented RTX 4090 proved all three blocks six times on 2026-11-30 UTC. It
+alternated between the guest with go-zkvm's package and the one with direct
+SHA-256: package, direct, direct, package, package, direct. All 18 receipts
+were copied to the M4 Max. The unmodified CPU library verified each one
+there and rejected eight forgeries of it. Those are seven changes to the
+journal, in every place it appears, and another image ID. Run 2 also has its
+[three receipts](proofs/4090/run2-direct). A test compares them
+and all the records with the executor's journals, but only the prover's
+`-verify` checks a proof. Times are means of three runs. The cost is the
+direct time at $0.89 an hour, the price RunPod reported for the pod, which
+is a session reading. It leaves out setup and storage.
+
+| Block | Package | Direct | Time | User cycles | Segments | Time per segment | GPU cost, direct |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Small | 11.28 s | 8.21 s | −27% | −36% | 5 → 4 | 2.26 → 2.05 s | $0.0020 |
+| Median | 107.68 s | 78.22 s | −27% | −33% | 48 → 34 | 2.24 → 2.30 s | $0.0193 |
+| Large | 63.07 s | 53.57 s | −15% | −18% | 27 → 24 | 2.34 → 2.23 s | $0.0132 |
+
+- **Time falls by less than cycles.** It follows segments more closely: 2.05
+  to 2.34 seconds each, against 2.57 to 3.02 seconds for a million user
+  cycles. User cycles leave out paging, and the direct guest has fewer of
+  them in each segment. Paging is the likely reason, but the host does not
+  report it, so it was not measured.
+- **Every receipt is 223,323 bytes**, whatever the block's size. In the
+  local checks, each took 10 to 18 ms to verify.
+- **One GPU kept up with these blocks.** Each took less than 80 seconds with
+  direct SHA-256. A block comes every ten minutes on average. A tip proof
+  also needs the header chain, and a busier block than these can come.
+- **The CPU differs from the earlier 4090 pod.** This one had a Xeon Gold
+  6133 with a limit of 13.6 CPUs, and the GPU was 41% to 44% busy on average in
+  each run. Compare the two guests with each other, not with the header
+  proofs. One prover peaked at 13,380 MiB of GPU memory. The host library took
+  15 min 22 s to build.
+- **These blocks do not price the chain.** The cost per transaction differs
+  by more than four times between them, because the work depends on inputs,
+  outputs and bytes too. That needs per-block counts for the whole chain.
+- **The first proof was made on the M4 Max.** On the hybrid Metal lane, the
+  direct guest took 191.8 seconds for the small block, once.
+  [Record](proofs/m4max/proofs.json)
+
+[prove.sh](prove.sh) builds the direct guest and the prover, makes the three
+proofs and verifies them. It stops if the guest does not have the pinned
+image ID. The package guest is in commit `4c3bd5d`. Scripts outside this
+repository started the runs on the pod, and wrote its GPU samples,
+`machine.txt` and `setup.log`. `-verify` can also check run 2's receipts
+where they are. `prove.sh` has not been run from start to end.
+
+**The pinned image ID is for the guest built on macOS arm64.** The same
+source can give another binary, and so another ID, on another host. The pod
+had no TinyGo. It proved the `filter.bin` that the Mac built, so copy that
+file to a Linux GPU host and run `filter-prove` with it.
+
+```sh
+experiments/filterproof/prove.sh GO_ZKVM TINYGO PLATFORM_ARCHIVE \
+  KERNEL_ELF HOST_LIBRARY BLOCKS DEVICE OUT_DIR
+RISC0_DEV_MODE=0 OUT_DIR/filter-prove -lib CPU_LIBRARY -blocks BLOCKS \
+  -image 802ac98b1689fe76506dba611f6e89b8a0afad38eacbc3acc5245e081e69dd7b \
+  -verify experiments/filterproof/proofs/4090/run2-direct
+```
 
 ## What the plan got wrong
 
@@ -332,8 +582,9 @@ session calculation with no checked-in command.
   is in one is not measured.
 - **Three blocks.** They give cycle counts for three sizes, not a mean for
   the epoch or the chain. No cost for the whole chain follows from them.
-- **The executor only.** Proving time, segments and joining filter proofs
-  were not measured. The guest has no image ID to pin yet.
+- **Single-block proofs only.** They are not joined to each other or to the
+  header chain. Created-only filters, B, C, the fuse filter and the plain
+  sort were not proved. One GPU pod ran each guest three times.
 - **The parser is new.** It agrees with btcd on every block of the epoch,
   and the tests cover truncation, changes and trees that share a root.
   Nobody has reviewed it outside this repository.

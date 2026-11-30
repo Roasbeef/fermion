@@ -163,8 +163,9 @@ None of these is implemented.
 - **Prove filters the same way.** If a state covers each filter commitment,
   blocks could be proved on their own and joined. This needs the state before
   each block to be computed natively. A [guest](../experiments/filterproof/guest/main.go)
-  checks one block's filter in the executor. It is not tied to a header state, and
-  nothing was proved with it.
+  checks one block's filter, and [three blocks](../experiments/filterproof/README.md#proofs-of-filter-a)
+  were proved with it. Each receipt trusts its block hash. None is joined to
+  another or tied to a header state.
   [Filters that are cheaper to prove](proof-wave.md#future-extension-filters-that-are-cheaper-to-prove)
 - **Use another prover for Bitcoin's hashing.** The joining guest would have
   to verify that prover's proofs. The cost and security of that are unknown.

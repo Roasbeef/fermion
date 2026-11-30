@@ -495,8 +495,8 @@ first is the size of previous transactions older than two weeks.
 ## Future extension: filters that are cheaper to prove
 
 Stages 1 to 4 of the [prototype](#prototype) are done. They test this
-proposal natively and count guest cycles, and they prove nothing. No RFC
-adopts it. Roasbeef has no objection to returning to outpoints. Whether to
+proposal natively and count guest cycles. Stage 5 has proved A for three
+single blocks and has not joined them. No RFC adopts it. Roasbeef has no objection to returning to outpoints. Whether to
 adopt them is an RFC decision. [Results](../experiments/filterproof/README.md)
 
 **What the prototype found.**
@@ -505,16 +505,26 @@ adopt them is an RFC decision. [Results](../experiments/filterproof/README.md)
   spend with A, B and C. B and C match when anyone in a batch payment spends,
   so ordinary wallets downloaded 4.5 to 4.7 times as much over an epoch as
   they did with A.
-- **The sort hint works.** It gives BIP158's exact bytes and saves 8% to 19%
-  of the guest's cycles.
+- **The sort hint works.** It gives BIP158's exact bytes and saves 12% to
+  29% of the guest's cycles.
 - **Drop the fuse filter.** It needs the same check of N, so its check costs
   about what the hint's does at `-opt=2`. The filter is 23% to 28% larger, and a prover
   can aim it at chosen scripts.
+- **Direct SHA-256 calls save 18% to 36% of A's cycles at `-opt=2`.** go-zkvm's package
+  uses the same accelerator, with more copying, padding and calls around it.
+  The txids and the Merkle tree now call it directly. The bytes are the same.
+- **Filter A is proved for single blocks.** On one RTX 4090, direct SHA-256
+  cut the median block's proof from 107.7 to 78.2 seconds, or 27%. Time
+  falls by less than cycles and follows segments more closely. The receipts
+  are 223,323 bytes. The unmodified CPU library verified all 18 proofs
+  locally. [Proofs](../experiments/filterproof/README.md#proofs-of-filter-a)
 - **The model left SipHash out.** With A it takes about 910 to 940 cycles for
-  each distinct element at `-opt=2`. That is 9.0 million for A on the median
-  block with the hint, where the Merkle tree takes 10.7 million. In a session calculation, its SHA-256
-  part took 84% to 117% of the model on three blocks. The next step is a keyed hash that costs
-  less in the guest, which would be a new filter type.
+  each distinct element at `-opt=2`. On the median block that is 9.0
+  million, or 32% of A's cycles with direct SHA-256. In its place, which
+  would be a new filter type, direct SHA-256 projects to 15.0% less and
+  Poseidon2 to 17.9%. Poseidon2 is not recommended. In a session
+  calculation, the package's SHA-256 took 84% to 117% of the model.
+  [Cheaper hashes](../experiments/filterproof/README.md#cheaper-hashes)
 
 **Where the cost is.** In the model above, previous transactions are 24.9
 million of the basic filter's 40.9 million cycles. Txids and the block's
@@ -646,11 +656,11 @@ fingerprint, and it matches when the three slots XOR to the fingerprint.
   hold a published same-block comparison of a Fuse filter and a GCS.
 
 Both designs leave the hashing in place. On the median block with A at
-`-opt=2`, the hint cut sorting and matching repeats from 9.4 to 4.3 million
+`-opt=2` and go-zkvm's package, the hint cut sorting and matching repeats from 9.4 to 4.3 million
 cycles, and SipHash from 13.6 to 9.0 million, because it hashes each element
-once. The fuse check took almost the same total. One short SHA-256 call
-costs about 720 cycles in the model above, against about 910 for SipHash, so
-it alone would save little.
+once. The fuse check took almost the same total. The model's 720 cycles for
+a short SHA-256 call are mostly go-zkvm's package. A direct call takes 444
+for an outpoint, against 895 for SipHash and 356 for Poseidon2.
 [Guest cycles](../experiments/filterproof/README.md#guest-cycles)
 
 ### Provers built for hashing
@@ -694,9 +704,10 @@ Find code with a usable license first. Keep it behind a subprocess boundary.
 ### Prototype
 
 Stages 1 to 4 are done. [Results and limits](../experiments/filterproof/README.md)
-Stages 5 to 7 are open. Stage 5 should prove A with the sort hint, unless a
-cheaper keyed hash is tried first. The GPU stage needs a budget agreed with
-the user. B, C and the fuse filter are dropped.
+Stage 5 has [single-block proofs](../experiments/filterproof/README.md#proofs-of-filter-a)
+of A with the sort hint and direct SHA-256. It has not joined them, which
+needs a statement that links blocks. Stages 6 and 7 are open. B, C and the
+fuse filter are dropped.
 
 1. **Specify the elements.** Define A, B and C byte for byte: the outpoint
    and txid encodings, the coinbase input, same-block spends and duplicates.

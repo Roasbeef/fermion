@@ -745,8 +745,10 @@ That is about 14.5 trillion cycles. At the 4090's rate they take about
 $2,200. Txids and Merkle trees, in both filters, cost about $2,100 of either
 total, so do not add the two. These figures count only the hashing in the
 model. They leave out parsing, SipHash, sorting, joins and earlier epochs'
-different transaction mix. No filter guest exists. The filter's cycle count
-would change them first. No proof was priced for the archive, UTXO or
+different transaction mix, so they are too low as full costs. A
+[filter guest](../filterproof/README.md#proofs-of-filter-a) has since proved
+three blocks, which cannot price mainnet. The filter's cycle count would
+change these figures first. No proof was priced for the archive, UTXO or
 Lightning designs.
 [Transaction totals](../../raw/sources.md) ·
 [Filter model](../../docs/proof-wave.md#filter-derivation-model)
