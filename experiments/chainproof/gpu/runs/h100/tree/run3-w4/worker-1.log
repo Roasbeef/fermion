@@ -1,0 +1,5 @@
+2026/11/30 06:33:25 worker 1 of 4: 8 epochs and 7 joins in the tree
+2026/11/30 06:34:02 level 0 node 1: heights 961632 to 963647, proved in 36.80 s
+2026/11/30 06:34:37 level 0 node 5: heights 969696 to 971711, proved in 34.88 s
+2026/11/30 06:34:42 level 1 node 1: heights 963648 to 967679, proved in 4.62 s
+2026/11/30 06:34:45 level 2 node 1: heights 967680 to 975743, proved in 2.78 s

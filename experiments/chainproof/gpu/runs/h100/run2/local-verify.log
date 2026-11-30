@@ -1,0 +1,8 @@
+verified image=e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86 height=977759 tip=000000000000000000014c898e899640328b6cfc5df246cda690e84cedb3ddbf bytes=223959 verify_seconds=0.010469
+2026/11/29 22:28:36 forged journal tag: verify failed: journal digest mismatch detected
+2026/11/29 22:28:36 forged journal image ID: verify failed: journal digest mismatch detected
+2026/11/29 22:28:36 forged journal starting digest: verify failed: journal digest mismatch detected
+2026/11/29 22:28:36 forged tip hash: verify failed: journal digest mismatch detected
+2026/11/29 22:28:36 forged height: verify failed: journal digest mismatch detected
+2026/11/29 22:28:36 forged chainwork: verify failed: journal digest mismatch detected
+2026/11/29 22:28:36 forged last peak: verify failed: journal digest mismatch detected

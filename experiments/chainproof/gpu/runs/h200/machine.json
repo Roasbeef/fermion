@@ -1,0 +1,8 @@
+{
+  "GPU": "NVIDIA H200",
+  "HourlyUSD": 5.29,
+  "CPU": "INTEL(R) XEON(R) PLATINUM 8562Y+",
+  "BuildJobs": 13,
+  "CUDA": "12.4.131",
+  "BuildSeconds": 554.495
+}

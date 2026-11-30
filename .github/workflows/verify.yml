@@ -55,9 +55,9 @@ jobs:
               go test -mod=readonly ./...
               go vet -mod=readonly ./...
               go -C experiments/headerproof test -mod=readonly .
-              go -C experiments/chainproof test -mod=readonly .
-              GOARCH=386 go -C experiments/chainproof test -mod=readonly .
-              go -C experiments/chainproof vet -mod=readonly . ./chain ./host
+              go -C experiments/chainproof test -mod=readonly . ./join ./gpu
+              GOARCH=386 go -C experiments/chainproof test -mod=readonly . ./join
+              go -C experiments/chainproof vet -mod=readonly . ./chain ./host ./join ./gpu
           - check: race
             command: go test -mod=readonly -race ./...
           - check: fuzz-split

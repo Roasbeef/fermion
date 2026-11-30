@@ -1,0 +1,557 @@
+[
+  {
+    "Name": "4090",
+    "Machine": {
+      "GPU": "NVIDIA GeForce RTX 4090",
+      "HourlyUSD": 0.89,
+      "CPU": "AMD Ryzen 9 7950X 16-Core Processor",
+      "BuildJobs": 13,
+      "CUDA": "12.4.131",
+      "BuildSeconds": 326.27
+    },
+    "MeanJoinedSeconds": 9.397,
+    "ThreeProofs": [
+      {
+        "ProveSeconds": [
+          9.466,
+          9.168,
+          9.678
+        ],
+        "GPU": {
+          "Samples": 30,
+          "MeanGPUPercent": 49.1,
+          "PeakGPUMemoryMiB": 13288,
+          "MeanGPUPowerWatts": 157.131
+        }
+      },
+      {
+        "ProveSeconds": [
+          9.515,
+          9.232,
+          9.263
+        ],
+        "GPU": {
+          "Samples": 30,
+          "MeanGPUPercent": 57.667,
+          "PeakGPUMemoryMiB": 13352,
+          "MeanGPUPowerWatts": 160.894
+        }
+      },
+      {
+        "ProveSeconds": [
+          9.508,
+          8.933,
+          9.251
+        ],
+        "GPU": {
+          "Samples": 29,
+          "MeanGPUPercent": 53.483,
+          "PeakGPUMemoryMiB": 13336,
+          "MeanGPUPowerWatts": 159.892
+        }
+      }
+    ],
+    "Tree": [
+      {
+        "Run": 1,
+        "Workers": 1,
+        "FailedWorkers": 0,
+        "WallSeconds": 84.6,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 9.161,
+        "MeanJoinSeconds": 1.251,
+        "GPU": {
+          "Samples": 85,
+          "MeanGPUPercent": 59.988,
+          "PeakGPUMemoryMiB": 13336,
+          "MeanGPUPowerWatts": 167.544
+        }
+      },
+      {
+        "Run": 2,
+        "Workers": 2,
+        "FailedWorkers": 2,
+        "WallSeconds": 2.28,
+        "Leaves": 0,
+        "Joins": 0,
+        "MeanLeafSeconds": 0,
+        "MeanJoinSeconds": 0,
+        "GPU": {
+          "Samples": 3,
+          "MeanGPUPercent": 26,
+          "PeakGPUMemoryMiB": 13589,
+          "MeanGPUPowerWatts": 51.207
+        }
+      },
+      {
+        "Run": 3,
+        "Workers": 3,
+        "FailedWorkers": 3,
+        "WallSeconds": 2.33,
+        "Leaves": 0,
+        "Joins": 0,
+        "MeanLeafSeconds": 0,
+        "MeanJoinSeconds": 0,
+        "GPU": {
+          "Samples": 3,
+          "MeanGPUPercent": 33.333,
+          "PeakGPUMemoryMiB": 14512,
+          "MeanGPUPowerWatts": 57.747
+        }
+      },
+      {
+        "Run": 4,
+        "Workers": 3,
+        "FailedWorkers": 3,
+        "WallSeconds": 2.36,
+        "Leaves": 0,
+        "Joins": 0,
+        "MeanLeafSeconds": 0,
+        "MeanJoinSeconds": 0,
+        "GPU": {
+          "Samples": 3,
+          "MeanGPUPercent": 30.667,
+          "PeakGPUMemoryMiB": 14512,
+          "MeanGPUPowerWatts": 88.813
+        }
+      },
+      {
+        "Run": 5,
+        "Workers": 2,
+        "FailedWorkers": 2,
+        "WallSeconds": 900.13,
+        "Leaves": 4,
+        "Joins": 0,
+        "MeanLeafSeconds": 9.186,
+        "MeanJoinSeconds": 0,
+        "GPU": {
+          "Samples": 900,
+          "MeanGPUPercent": 2.847,
+          "PeakGPUMemoryMiB": 13280,
+          "MeanGPUPowerWatts": 28.336
+        }
+      },
+      {
+        "Run": 6,
+        "Workers": 1,
+        "FailedWorkers": 0,
+        "WallSeconds": 82.96,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 9.002,
+        "MeanJoinSeconds": 1.231,
+        "GPU": {
+          "Samples": 83,
+          "MeanGPUPercent": 64.47,
+          "PeakGPUMemoryMiB": 13348,
+          "MeanGPUPowerWatts": 167.155
+        }
+      }
+    ],
+    "FullChain": {
+      "Steps": 485,
+      "LastHeight": 977759,
+      "UserCycles": 2978918361,
+      "WallSeconds": 4593.818,
+      "StepSeconds": 4593.557,
+      "MeanStepSeconds": 9.471,
+      "CyclesPerSecond": 648499.327,
+      "FinalReceiptBytes": 224535,
+      "FinalSHA256": "b0380b21e3ff294161367aff43e12a0ab169148d0103257f4ad9be11800e7718",
+      "GPU": {
+        "Samples": 919,
+        "MeanGPUPercent": 64.308,
+        "PeakGPUMemoryMiB": 13380,
+        "MeanGPUPowerWatts": 174.818
+      }
+    }
+  },
+  {
+    "Name": "5090",
+    "Machine": {
+      "GPU": "NVIDIA GeForce RTX 5090",
+      "HourlyUSD": 1.39,
+      "CPU": "AMD EPYC 7543 32-Core Processor",
+      "BuildJobs": 12,
+      "CUDA": "12.8.93",
+      "BuildSeconds": 1345.724
+    },
+    "MeanJoinedSeconds": 10.62,
+    "ThreeProofs": [
+      {
+        "ProveSeconds": [
+          11.463,
+          10.445,
+          10.55
+        ],
+        "GPU": {
+          "Samples": 35,
+          "MeanGPUPercent": 46.657,
+          "PeakGPUMemoryMiB": 14900,
+          "MeanGPUPowerWatts": 164.103
+        }
+      },
+      {
+        "ProveSeconds": [
+          10.678,
+          10.072,
+          10.68
+        ],
+        "GPU": {
+          "Samples": 34,
+          "MeanGPUPercent": 27.941,
+          "PeakGPUMemoryMiB": 14800,
+          "MeanGPUPowerWatts": 162.743
+        }
+      },
+      {
+        "ProveSeconds": [
+          11.072,
+          9.988,
+          10.629
+        ],
+        "GPU": {
+          "Samples": 34,
+          "MeanGPUPercent": 21.059,
+          "PeakGPUMemoryMiB": 14432,
+          "MeanGPUPowerWatts": 163.36
+        }
+      }
+    ]
+  },
+  {
+    "Name": "h100",
+    "Machine": {
+      "GPU": "NVIDIA H100 80GB HBM3",
+      "HourlyUSD": 4.39,
+      "CPU": "Intel(R) Xeon(R) Platinum 8468",
+      "BuildJobs": 17,
+      "CUDA": "12.4.131",
+      "BuildSeconds": 815.953
+    },
+    "MeanJoinedSeconds": 12.418,
+    "ThreeProofs": [
+      {
+        "ProveSeconds": [
+          12.613,
+          12.473,
+          12.557
+        ],
+        "GPU": {
+          "Samples": 40,
+          "MeanGPUPercent": 41.85,
+          "PeakGPUMemoryMiB": 14865,
+          "MeanGPUPowerWatts": 180.262
+        }
+      },
+      {
+        "ProveSeconds": [
+          12.745,
+          12.897,
+          12.614
+        ],
+        "GPU": {
+          "Samples": 41,
+          "MeanGPUPercent": 37.659,
+          "PeakGPUMemoryMiB": 14901,
+          "MeanGPUPowerWatts": 182.252
+        }
+      },
+      {
+        "ProveSeconds": [
+          12.652,
+          11.957,
+          12.084
+        ],
+        "GPU": {
+          "Samples": 39,
+          "MeanGPUPercent": 35.385,
+          "PeakGPUMemoryMiB": 14191,
+          "MeanGPUPowerWatts": 186.719
+        }
+      }
+    ],
+    "Tree": [
+      {
+        "Run": 1,
+        "Workers": 1,
+        "FailedWorkers": 0,
+        "WallSeconds": 117.83,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 12.283,
+        "MeanJoinSeconds": 1.741,
+        "GPU": {
+          "Samples": 118,
+          "MeanGPUPercent": 41.449,
+          "PeakGPUMemoryMiB": 14861,
+          "MeanGPUPowerWatts": 184.951
+        }
+      },
+      {
+        "Run": 2,
+        "Workers": 2,
+        "FailedWorkers": 0,
+        "WallSeconds": 94.55,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 20.584,
+        "MeanJoinSeconds": 2.634,
+        "GPU": {
+          "Samples": 95,
+          "MeanGPUPercent": 67.411,
+          "PeakGPUMemoryMiB": 28267,
+          "MeanGPUPowerWatts": 206.084
+        }
+      },
+      {
+        "Run": 3,
+        "Workers": 4,
+        "FailedWorkers": 0,
+        "WallSeconds": 82.49,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 35.84,
+        "MeanJoinSeconds": 3.676,
+        "GPU": {
+          "Samples": 83,
+          "MeanGPUPercent": 80.277,
+          "PeakGPUMemoryMiB": 59194,
+          "MeanGPUPowerWatts": 221.043
+        }
+      },
+      {
+        "Run": 4,
+        "Workers": 4,
+        "FailedWorkers": 0,
+        "WallSeconds": 82.51,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 35.81,
+        "MeanJoinSeconds": 3.643,
+        "GPU": {
+          "Samples": 83,
+          "MeanGPUPercent": 83.145,
+          "PeakGPUMemoryMiB": 59242,
+          "MeanGPUPowerWatts": 221.461
+        }
+      },
+      {
+        "Run": 5,
+        "Workers": 2,
+        "FailedWorkers": 0,
+        "WallSeconds": 94.94,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 20.626,
+        "MeanJoinSeconds": 2.636,
+        "GPU": {
+          "Samples": 95,
+          "MeanGPUPercent": 66.053,
+          "PeakGPUMemoryMiB": 29647,
+          "MeanGPUPowerWatts": 208.208
+        }
+      },
+      {
+        "Run": 6,
+        "Workers": 1,
+        "FailedWorkers": 0,
+        "WallSeconds": 113.11,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 12.169,
+        "MeanJoinSeconds": 1.772,
+        "GPU": {
+          "Samples": 113,
+          "MeanGPUPercent": 42.982,
+          "PeakGPUMemoryMiB": 14889,
+          "MeanGPUPowerWatts": 190.896
+        }
+      }
+    ]
+  },
+  {
+    "Name": "h200",
+    "Machine": {
+      "GPU": "NVIDIA H200",
+      "HourlyUSD": 5.29,
+      "CPU": "INTEL(R) XEON(R) PLATINUM 8562Y+",
+      "BuildJobs": 13,
+      "CUDA": "12.4.131",
+      "BuildSeconds": 554.495
+    },
+    "MeanJoinedSeconds": 11.959,
+    "ThreeProofs": [
+      {
+        "ProveSeconds": [
+          12.299,
+          11.985,
+          11.85
+        ],
+        "GPU": {
+          "Samples": 39,
+          "MeanGPUPercent": 50.615,
+          "PeakGPUMemoryMiB": 14829,
+          "MeanGPUPowerWatts": 186.959
+        }
+      },
+      {
+        "ProveSeconds": [
+          12.111,
+          11.736,
+          12.018
+        ],
+        "GPU": {
+          "Samples": 38,
+          "MeanGPUPercent": 51.132,
+          "PeakGPUMemoryMiB": 14869,
+          "MeanGPUPowerWatts": 188.586
+        }
+      },
+      {
+        "ProveSeconds": [
+          12.16,
+          11.585,
+          12.01
+        ],
+        "GPU": {
+          "Samples": 38,
+          "MeanGPUPercent": 41.921,
+          "PeakGPUMemoryMiB": 14623,
+          "MeanGPUPowerWatts": 188.523
+        }
+      }
+    ],
+    "Tree": [
+      {
+        "Run": 1,
+        "Workers": 1,
+        "FailedWorkers": 0,
+        "WallSeconds": 106.22,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 11.406,
+        "MeanJoinSeconds": 1.627,
+        "GPU": {
+          "Samples": 107,
+          "MeanGPUPercent": 49.925,
+          "PeakGPUMemoryMiB": 14889,
+          "MeanGPUPowerWatts": 192.136
+        }
+      },
+      {
+        "Run": 2,
+        "Workers": 2,
+        "FailedWorkers": 0,
+        "WallSeconds": 89.85,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 19.514,
+        "MeanJoinSeconds": 2.521,
+        "GPU": {
+          "Samples": 90,
+          "MeanGPUPercent": 70.956,
+          "PeakGPUMemoryMiB": 29639,
+          "MeanGPUPowerWatts": 208.276
+        }
+      },
+      {
+        "Run": 3,
+        "Workers": 4,
+        "FailedWorkers": 0,
+        "WallSeconds": 78.99,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 34.357,
+        "MeanJoinSeconds": 3.52,
+        "GPU": {
+          "Samples": 79,
+          "MeanGPUPercent": 80.899,
+          "PeakGPUMemoryMiB": 59226,
+          "MeanGPUPowerWatts": 220.779
+        }
+      },
+      {
+        "Run": 4,
+        "Workers": 8,
+        "FailedWorkers": 0,
+        "WallSeconds": 74.87,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 64.607,
+        "MeanJoinSeconds": 3.543,
+        "GPU": {
+          "Samples": 75,
+          "MeanGPUPercent": 88.787,
+          "PeakGPUMemoryMiB": 118290,
+          "MeanGPUPowerWatts": 226.701
+        }
+      },
+      {
+        "Run": 5,
+        "Workers": 8,
+        "FailedWorkers": 0,
+        "WallSeconds": 74.55,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 64.349,
+        "MeanJoinSeconds": 3.517,
+        "GPU": {
+          "Samples": 75,
+          "MeanGPUPercent": 86.28,
+          "PeakGPUMemoryMiB": 118290,
+          "MeanGPUPowerWatts": 226.921
+        }
+      },
+      {
+        "Run": 6,
+        "Workers": 4,
+        "FailedWorkers": 0,
+        "WallSeconds": 78.82,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 34.278,
+        "MeanJoinSeconds": 3.457,
+        "GPU": {
+          "Samples": 79,
+          "MeanGPUPercent": 81.797,
+          "PeakGPUMemoryMiB": 59162,
+          "MeanGPUPowerWatts": 221.475
+        }
+      },
+      {
+        "Run": 7,
+        "Workers": 2,
+        "FailedWorkers": 0,
+        "WallSeconds": 89.94,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 19.488,
+        "MeanJoinSeconds": 2.515,
+        "GPU": {
+          "Samples": 90,
+          "MeanGPUPercent": 70.222,
+          "PeakGPUMemoryMiB": 29641,
+          "MeanGPUPowerWatts": 209.516
+        }
+      },
+      {
+        "Run": 8,
+        "Workers": 1,
+        "FailedWorkers": 0,
+        "WallSeconds": 105.31,
+        "Leaves": 8,
+        "Joins": 7,
+        "MeanLeafSeconds": 11.198,
+        "MeanJoinSeconds": 1.773,
+        "GPU": {
+          "Samples": 106,
+          "MeanGPUPercent": 42.84,
+          "PeakGPUMemoryMiB": 14893,
+          "MeanGPUPowerWatts": 192.867
+        }
+      }
+    ]
+  }
+]

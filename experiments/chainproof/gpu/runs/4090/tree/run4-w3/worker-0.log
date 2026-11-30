@@ -1,0 +1,12 @@
+2026/11/30 04:14:16 worker 0 of 3: 8 epochs and 7 joins in the tree
+
+thread '<unnamed>' (25358) panicked at /root/w/src/risc0/risc0/zkp/src/hal/cuda.rs:246:14:
+called `Result::unwrap()` on an `Err` value: allocation failed on evaluated: 1728053248 bytes
+
+Caused by:
+    "out of memory"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026/11/30 04:14:17 prove (internal_error): panic in FFI boundary: called `Result::unwrap()` on an `Err` value: allocation failed on evaluated: 1728053248 bytes
+
+Caused by:
+    "out of memory"

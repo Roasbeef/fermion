@@ -1,0 +1,8 @@
+{
+  "GPU": "NVIDIA GeForce RTX 5090",
+  "HourlyUSD": 1.39,
+  "CPU": "AMD EPYC 7543 32-Core Processor",
+  "BuildJobs": 12,
+  "CUDA": "12.8.93",
+  "BuildSeconds": 1345.724
+}

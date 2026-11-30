@@ -1,0 +1,22 @@
+2026/11/30 06:54:47 worker 0 of 1: 8 epochs and 7 joins in the tree
+2026/11/30 06:55:00 level 0 node 0: heights 959616 to 961631, proved in 12.11 s
+2026/11/30 06:55:12 level 0 node 1: heights 961632 to 963647, proved in 11.88 s
+2026/11/30 06:55:24 level 0 node 2: heights 963648 to 965663, proved in 11.70 s
+2026/11/30 06:55:35 level 0 node 3: heights 965664 to 967679, proved in 11.23 s
+2026/11/30 06:55:46 level 0 node 4: heights 967680 to 969695, proved in 11.08 s
+2026/11/30 06:55:58 level 0 node 5: heights 969696 to 971711, proved in 11.08 s
+2026/11/30 06:56:09 level 0 node 6: heights 971712 to 973727, proved in 11.10 s
+2026/11/30 06:56:20 level 0 node 7: heights 973728 to 975743, proved in 11.08 s
+2026/11/30 06:56:22 level 1 node 0: heights 959616 to 963647, proved in 1.62 s
+2026/11/30 06:56:24 level 1 node 1: heights 963648 to 967679, proved in 1.62 s
+2026/11/30 06:56:25 level 1 node 2: heights 967680 to 971711, proved in 1.62 s
+2026/11/30 06:56:27 level 1 node 3: heights 971712 to 975743, proved in 1.67 s
+2026/11/30 06:56:29 level 2 node 0: heights 959616 to 967679, proved in 1.64 s
+2026/11/30 06:56:31 level 2 node 1: heights 967680 to 975743, proved in 1.62 s
+2026/11/30 06:56:32 level 3 node 0: heights 959616 to 975743, proved in 1.60 s
+2026/11/30 06:56:32 join with no receipts: refused
+2026/11/30 06:56:32 join with no right receipt: refused
+2026/11/30 06:56:33 join with no left receipt: refused
+2026/11/30 06:56:33 join with the left one twice: refused
+2026/11/30 06:56:33 join with the right one twice: refused
+2026/11/30 06:56:33 root: /root/w/tree/run1-w1/node-3-000.receipt, height 975743

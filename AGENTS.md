@@ -65,7 +65,7 @@ The nested modules, opt-in suites and Python models run separately.
 
 ```sh
 go -C experiments/headerproof test -mod=readonly .
-go -C experiments/chainproof test -mod=readonly .
+go -C experiments/chainproof test -mod=readonly . ./join ./gpu
 (cd walletrestore/neutrinoadapter && go test -mod=readonly -race ./...)
 BTCD_BINARY=/path/to/btcd go test -tags=integration ./integration -v
 formal/check.sh lean   # or tla, p, proverif, after formal/install-tools.sh

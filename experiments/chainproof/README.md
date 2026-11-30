@@ -15,9 +15,14 @@ The full header step, with the version floors, retarget, median time past
 and chainwork, costs **5.94 million cycles** for the same epoch and accepts
 every mainnet header from genesis natively. Epochs 483 and 484 are proved
 with it and **joined in one 223,959-byte receipt** that starts at a pinned
-anchor and ends at height 977,759.
+anchor and ends at height 977,759. On one rented RTX 4090 the same guest
+proved **every header from genesis to 977,759 in one 224,535-byte receipt**.
+It took 76.6 minutes and about $1.14 of GPU time, without setup. Epochs
+proved on their own can also be joined in a tree, so they can run in
+parallel.
 [The full header step](#the-full-header-step) ·
-[Two joined epochs](#two-joined-epochs)
+[Two joined epochs](#two-joined-epochs) ·
+[On rented GPUs](#on-rented-gpus)
 [Cycle receipt](cycles.json) · [CPU proof receipt](proof.json) ·
 [Hybrid Metal receipt](proof-metal-hybrid.json) ·
 [Back-to-back runs](backtoback) ·
@@ -520,14 +525,231 @@ later step has no second state to disagree with.
 
 - **Steps joined this way run in order.** go-zkvm's host takes the
   predecessor's finished receipt as an input, so epoch N waits for epoch
-  N - 1. More GPUs do not shorten that chain. Proving epochs in parallel
-  needs another design. One is a guest that joins receipts whose end and
-  start digests match. Each epoch's starting state can be computed natively
-  first. Another is to prove the segments first and resolve the predecessors
-  later. The pinned RISC Zero source has a separate resolve step, but the
-  host does not expose it. Neither has been tried.
-- **A CUDA run is prepared and has not been tried.** The
-  [RunPod steps](RUNPOD.md) prove the same guest binary on one NVIDIA GPU.
+  N - 1. More GPUs do not shorten that chain. The
+  [tree](#a-tree-of-proofs) below proves epochs in parallel and joins them.
+
+## On rented GPUs
+
+Four rented pods, each with one GPU, ran the same step guest on 2026-11-30
+UTC. Every joined, full-chain and completed tree receipt was copied to the
+M4 Max and verified there with the unmodified CPU library. The
+`local-verify.log` files hold those results. Every table of results in this
+section comes from the logs in [gpu/runs](gpu/runs), and
+[summary.json](gpu/summary.json) is computed from them. Other figures are
+marked as session results, or say what they come from. A test recomputes it
+and checks the two receipts in [gpu/receipts](gpu/receipts) against their
+logs. [Summary program](gpu/main.go) · [RunPod steps](RUNPOD.md)
+
+```sh
+go -C experiments/chainproof run ./gpu -runs gpu/runs
+go -C experiments/chainproof test ./gpu
+```
+
+`compose-cuda.sh` wrote each run's `compose.json` and `gpu.csv`.
+`provechain` wrote `steps.jsonl`, the `worker-N.jsonl` files and its part of
+the `worker-N.log` files. Scripts outside this repository wrote
+`tree/summary.csv`, the other GPU samples, the `local-verify.log` files and
+the raw files behind each `machine.json`. They also started the runs.
+`-import` copied all of these logs and wrote `machine.json`. The raw files
+are not checked in, so only the copied logs can be checked here. The
+[RunPod guide](RUNPOD.md#7-prove-the-chain-or-a-tree) gives the commands
+that the scripts ran for the full chain and the trees.
+
+**These results compare whole pods, not GPUs.** Each pod had another CPU and
+another CPU limit. In the three-proof runs, the mean GPU use was
+between 21% and 58%, so the CPU or another step may limit it. Which one was
+not measured. Costs are the GPU's hourly price multiplied by the time. They
+leave out setup and storage. Storage was about $0.02 an hour, a session
+reading.
+
+### One joined proof
+
+Each pod made the three proofs of `compose-cuda.sh` three times: epoch 483,
+epoch 484 alone, and epoch 484 joined to epoch 483. Times are means of three
+runs. GPU use is each run's mean over one-second samples, which include the
+checks between proofs.
+
+| GPU | CPU, with its limit | Epoch 483 | Epoch 484 alone | Joined | GPU use | Price per hour | GPU cost per joined proof |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| RTX 4090 | Ryzen 9 7950X, 13 CPUs | 9.50 s | 9.11 s | 9.40 s | 49–58% | $0.89 | $0.0023 |
+| RTX 5090 | EPYC 7543, 12 CPUs | 11.07 s | 10.17 s | 10.62 s | 21–47% | $1.39 | $0.0041 |
+| H100 | Xeon Platinum 8468, 17 CPUs | 12.67 s | 12.44 s | 12.42 s | 35–42% | $4.39 | $0.0151 |
+| H200 | Xeon Platinum 8562Y+, 13 CPUs | 12.19 s | 11.77 s | 11.96 s | 42–51% | $5.29 | $0.0176 |
+
+- The limits are the whole CPUs the build used. The 5090 was built with CUDA
+  12.8.93 and the others with 12.4.131. The host library took 5.4, 22.4,
+  13.6 and 9.2 minutes to build, in table order.
+- One prover peaked at 13,288 to 13,352 MiB of GPU memory on the 4090 and at
+  14,191 to 14,901 MiB on the others. The sampler reads once a second and
+  can miss a higher peak.
+- The joined proof costs little more than the same epoch alone. On the 4090,
+  the mean difference was 0.29 s, inside the spread between runs.
+
+### Every header in one receipt
+
+The `provechain` command proves the 485 epochs in order from genesis. Each
+step verifies the receipt before it. The 4090 proved the whole chain once.
+
+| Measure | Result |
+| --- | --- |
+| Heights | 1 to 977,759, from the genesis header, in 485 steps |
+| Time | 4,594 s, or 76.6 min. Steps took 9.47 s on average |
+| User cycles | 2,978,918,361, at 648,499 per second of step time |
+| GPU | 64% mean use, 13,380 MiB peak, sampled every five seconds |
+| Receipt | 224,535 B |
+| GPU cost | $1.14 at $0.89 an hour, or $0.38 per billion cycles |
+
+The native run in [chain.json](chain.json) pins the end: the height, tip,
+chainwork and state digest. `-verify` requires them, along with the pinned
+image ID and genesis. In session runs the stock library took 14 to 17 ms to
+verify the receipt. It rejected five forged receipts, each with another
+image ID, start, tip, height or chainwork, changed in both copies of the
+journal.
+
+A run can be stopped and continued. In a session test on the pod, the
+process was killed during a proof. The next run dropped the torn log line
+and resumed, and it refused to resume from a changed receipt.
+
+### A tree of proofs
+
+Each epoch can be proved from its own natively computed starting state. The
+[join guest](joinguest/main.go) then verifies two neighbors and commits one
+journal for both, and repeats until one receipt is left.
+[Design](../../docs/header-proof-architecture.md)
+
+On the 4090, one prover took 84.6 and 83.0 seconds for a tree of eight
+epochs, 476 to 483, and seven joins. Epochs took 9.16 and 9.00 seconds on
+average. Joins took 1.25 and 1.23 seconds, about 14% of an epoch. The root
+receipt is 224,599 B. In the first run, all five joins with missing or
+repeated receipts were refused. A session tool changed eight fields in each
+completed root, and the stock library rejected each change. On the M4 Max's
+hybrid Metal lane, one join of epochs 483 and 484 took 42.7 seconds and
+242,440 cycles, also a session run.
+
+[build-chain.sh](build-chain.sh) builds both guests and `provechain`. It
+takes the pinned inputs of `prove.sh`. The guests have to match these image
+IDs, which `provechain` checks before it proves.
+
+```sh
+STEP=e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86
+JOIN=42ef4812cc190a7e44fc4c61321ddce969ebf343fa5ab3abc64510134f5470ee
+experiments/chainproof/build-chain.sh GO_ZKVM TINYGO PLATFORM_ARCHIVE \
+  KERNEL_ELF OUT_DIR
+export RISC0_DEV_MODE=0
+
+# Every header, in order. It resumes if OUT_DIR/full has a log.
+OUT_DIR/provechain -lib HOST_LIBRARY -guest OUT_DIR/step.bin -image "$STEP" \
+  -data HEADER_DIR -chain experiments/chainproof/chain.json \
+  -out OUT_DIR/full
+
+# A tree of eight epochs, with one worker.
+OUT_DIR/provechain -tree -lib HOST_LIBRARY -guest OUT_DIR/step.bin \
+  -join-guest OUT_DIR/join.bin -image "$STEP" -join-image "$JOIN" \
+  -data HEADER_DIR -chain experiments/chainproof/chain.json \
+  -first-epoch 476 -epochs 8 -worker 0 -workers 1 -out OUT_DIR/tree
+
+# Verify the two checked-in receipts with a CPU library.
+OUT_DIR/provechain -lib HOST_LIBRARY -image "$STEP" -data HEADER_DIR \
+  -chain experiments/chainproof/chain.json \
+  -verify experiments/chainproof/gpu/receipts/full-chain.receipt
+OUT_DIR/provechain -lib HOST_LIBRARY -image "$STEP" -join-image "$JOIN" \
+  -data HEADER_DIR -chain experiments/chainproof/chain.json \
+  -first-epoch 476 -epochs 8 \
+  -verify experiments/chainproof/gpu/receipts/tree-476-483.receipt
+```
+
+`HEADER_DIR` holds the bulk files `headers-0.bin` to `headers-900000.bin`.
+The command compares their hash with `chain.json`. The join tests run
+natively. They check that three tree shapes give the journal of one step
+over the same headers, and they reject children that do not meet or name
+other images. The GPU pods did not prove a tree of the whole chain.
+
+### Provers sharing one GPU
+
+Each H100 and H200 ran one tree of eight epochs for each worker count,
+twice. The runs went up from one worker and back down. Times are means of
+the two runs.
+
+| Pod | Workers | Tree time | Epoch, mean | Join, mean | GPU use | Peak memory | GPU cost per tree |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| RTX 4090 | 1 | 83.8 s | 9.08 s | 1.24 s | 60–64% | 13,348 MiB | $0.021 |
+| H100 | 1 | 115.5 s | 12.23 s | 1.76 s | 41–43% | 14,889 MiB | $0.141 |
+| H100 | 2 | 94.7 s | 20.61 s | 2.63 s | 66–67% | 29,647 MiB | $0.116 |
+| H100 | 4 | 82.5 s | 35.83 s | 3.66 s | 80–83% | 59,242 MiB | $0.101 |
+| H200 | 1 | 105.8 s | 11.30 s | 1.70 s | 43–50% | 14,893 MiB | $0.155 |
+| H200 | 2 | 89.9 s | 19.50 s | 2.52 s | 70–71% | 29,641 MiB | $0.132 |
+| H200 | 4 | 78.9 s | 34.32 s | 3.49 s | 81–82% | 59,226 MiB | $0.116 |
+| H200 | 8 | 74.7 s | 64.48 s | 3.53 s | 86–89% | 118,290 MiB | $0.110 |
+
+- **More workers help less each time.** Four workers finish the tree 1.40
+  times as fast as one on the H100. Eight finish it 1.42 times as fast as
+  one on the H200, and 1.06 times as fast as four. Each worker proves more
+  slowly as the GPU gets busier. Eight epochs are few, so the joins at the
+  end leave some workers idle.
+- **The 4090 had the lowest cost by a wide margin.** The fastest H200 tree
+  was 12% faster and cost 5.3 times as much. The H100's best tree took about
+  as long as the 4090's and cost 4.9 times as much.
+- **Two workers did not fit on the 4090.** All four runs with two or three
+  workers failed, and at least one worker in each reported that the GPU was
+  out of memory. One of the runs shows 900 seconds, because
+  worker 1 failed at once and worker 0 waited for its receipts until a time
+  limit.
+- **The 5090 has no tree results.** Its scripts stopped before the first
+  proof and the pod was deleted at its deadline. Whether two workers fit in
+  its 32,607 MiB, a session reading, is unknown.
+- **More than one GPU was not tried.** The program splits the nodes on a
+  level by number, so a level with fewer joins than workers leaves some
+  idle.
+
+### What it would cost
+
+These are projections. None includes storage, setup, failed runs or moving
+data.
+
+| Plan | Time | GPU cost | Grade |
+| --- | ---: | ---: | --- |
+| In order on one 4090 | 76.6 min | $1.14 | Measured |
+| In order on one 5090 | 86 min | $1.99 | Projected from the joined proof |
+| In order on one H100 | 100 min | $7.34 | Projected from the joined proof |
+| In order on one H200 | 97 min | $8.52 | Projected from the joined proof |
+| Tree on one 4090, one worker | 85 min | $1.26 | Projected from eight epochs |
+| Tree on one H100, four workers | 83 min | $6.10 | Projected from eight epochs |
+| Tree on one H200, eight workers | 75 min | $6.66 | Projected from eight epochs |
+
+The tree rows multiply the eight-epoch time by 485/8. That counts seven joins
+for every eight epochs, and leaves out about 60 of the 484 joins in a whole
+tree. The assumption that would change these rows first is that a longer
+tree keeps the same times.
+
+With several 4090s, the proving work is 485 epochs at 9.08 s and 484 joins
+at 1.24 s, or about 5,005 GPU-seconds. The host library took 326 s to build
+on the 4090 pod. If every GPU builds its own copy:
+
+- The builds cost as much as the proving at about 15 GPUs. At 15 GPUs, a run
+  takes at least 11 minutes and costs about $2.45. One GPU takes 89 minutes
+  and $1.32.
+- No number of GPUs finishes sooner than the build plus one epoch and nine
+  joins, about 5.8 minutes. A machine image with the library already built
+  would remove most of that. Nobody has built one.
+
+Both figures assume that the work splits evenly. The program here does not
+split it that way, and nobody measured the time to start pods or copy
+receipts between them.
+
+A proof for every block's **filter** would cost far more than these headers.
+The hashing model gives 40.9 million cycles for the basic filter of a busy
+block. Mainnet had 1,486,765,769 transactions on 2026-11-26, about 1,521
+per block against 4,199 in the model, so this scales the model by 0.362.
+That is about 14.5 trillion cycles. At the 4090's rate they take about
+6,200 GPU-hours and cost **about $5,500**. A created-only filter costs about
+$2,200. Txids and Merkle trees, in both filters, cost about $2,100 of either
+total, so do not add the two. These figures count only the hashing in the
+model. They leave out parsing, SipHash, sorting, joins and earlier epochs'
+different transaction mix. No filter guest exists. The filter's cycle count
+would change them first. No proof was priced for the archive, UTXO or
+Lightning designs.
+[Transaction totals](../../raw/sources.md) ·
+[Filter model](../../docs/proof-wave.md#filter-derivation-model)
 
 ## Projection
 
@@ -541,22 +763,27 @@ this laptop before any folding, and about 33 hours on the hybrid lane.
 Both are projections.
 
 The full step costs 3,014 cycles per header with its read, which projects
-to 2.9 billion cycles for the chain. If all 485 epochs took as long as the
-joined proof and ran in order, the chain would take about 57 hours on the
-hybrid lane. At the first proof's time it would take about 46 hours. Both
-are projections from single proofs in a run whose times rose. A longer chain
-also has up to 15 peaks in its state, and neither proof had more than six.
+to 2.9 billion cycles for the chain. The proved chain counts 2,978,918,361
+user cycles, including the joins and the proof system's own work. If all
+485 epochs took as long as the joined proof and ran in order, the chain
+would take about 57 hours on the hybrid lane. At the first proof's time it
+would take about 46 hours. Both are projections from single proofs in a run
+whose times rose. The [GPU run](#every-header-in-one-receipt) proved it in
+76.6 minutes instead.
 
 An opening for one header under an epoch root is at most eleven siblings,
 352 bytes, checked by the native tests for every index.
 
 ## Limits
 
+- **The GPU results compare whole pods.** Each pod used a different CPU, and
+  no run changed only the GPU. The logs record the pod's own times. Each
+  GPU has one set of three proof runs. The tree runs were repeated once, and
+  the whole chain was proved once.
 - **One machine, three back-to-back runs per lane.** The CPU proof is one
   run from an earlier session. The full Metal time ranged from 205.7 to
   254.1 seconds for a cause that was not measured. The joined proof is one
-  run, and its added time includes drift. Longer chains of joined receipts
-  are unmeasured.
+  run, and its added time includes drift.
 - **The Metal lanes have had one independent read and no upstream review.**
   They are a new prover file, a refactor of the CPU circuit layer and a
   source translator in the build script, selected by default on macOS
@@ -568,12 +795,12 @@ An opening for one header under an epoch root is at most eleven siblings,
   build took them from RISC Zero's local kernel cache, compiled in August
   2025 and keyed by source hash. A machine without that cache needs the
   Xcode Metal toolchain to build either lane.
-- **Most receipts are for the reduced statement.** Only
-  `step-483.receipt` and `step-484.receipt` prove the full step. The lane
-  comparisons use the reduced one.
-- **The anchor is trusted.** The joined receipt starts at height 973,727,
-  not genesis. The verifier pins that block's hash, chainwork and epoch
-  start.
+- **The Apple results mostly use the reduced statement.** The step receipts
+  and the GPU results prove the full step. The Apple lane comparisons use
+  the reduced one.
+- **The two-epoch receipt trusts an anchor.** It starts at height 973,727.
+  Its verifier pins that block's hash, chainwork and epoch start. The
+  full-chain receipt starts at genesis instead.
 - **One source for the chain.** The whole-chain run reads one server's
   header files. The genesis hash, the tip hash and three published
   chainwork values bound what that server could have changed.

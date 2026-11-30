@@ -1,0 +1,109 @@
+{
+  "Statement": "header steps joined by receipt verification: link, version, retarget, median time past, proof of work, chainwork and header commitment",
+  "ImageID": "e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86",
+  "GuestSHA256": "6467c8c1751c1db8c5d4e848375e5f46173805835957eb6f99b5d7b6942fa5f0",
+  "AnchorHash": "0000000000000000000132b722697381ee70f3c565ed8c2168ef68d54e3b4f04",
+  "StartDigest": "ffc1b8e2745e7803435c39d9ab139edee4f4a15dd03937b54bf3188df904f6d2",
+  "Proofs": [
+    {
+      "Name": "epoch 483, first step",
+      "Predecessor": false,
+      "FirstHeight": 973728,
+      "LastHeight": 975743,
+      "Journal": "4254434d41494e33e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86ffc1b8e2745e7803435c39d9ab139edee4f4a15dd03937b54bf3188df904f6d2d8d0cab226457cc80a9c4fdc0aa45c33090948b566d0010000000000000000007fe30e000000000000000000000000000000000000000001582673bbac322fa69402ca80ace50117329be36a8bc8f76ab9c9f76aedcbf76a17ccf76afecef76a5acff76aedd2f76a99ddf76a29def76ac9e5f76abfeaf76abfeaf76ae0070000ac04cc5fc18f7556a651c0f5ff8a2947626c352c271565e8438d30fe2a43fb17430fdd57c46817165e9e3a4509d02d55b3c5aaaed38d9982001c1ffdf81688c63dafb734aa62215b9c2bb0c26b1879cbd9e0e4142fd7ad575a318492df7ab11e40ad69721e611584f282592b9c1b07ee4afed20085329413cd2f9ad87cefb5b34d2ee6816c7216a2a115e373e226829d4d83ea953725936b561b82f609a76eae02fe1828473c1709d84a78cb52f610496202d72815cc91c089f16c8724f0f649",
+      "JournalBytes": 392,
+      "UserCycles": 6112228,
+      "Segments": 7,
+      "ExecuteSeconds": 0.269784586,
+      "ProveSeconds": 12.651711724,
+      "VerifySeconds": 0.015324121,
+      "ReceiptKind": "succinct",
+      "ReceiptBytes": 223959,
+      "SealBytes": 222668,
+      "ReceiptSHA256": "e1a59e3b80e88ead3b59050e69a1b2b7983e767568f3ca8639e4f07547bb0502"
+    },
+    {
+      "Name": "epoch 484, control without a predecessor",
+      "Predecessor": false,
+      "FirstHeight": 975744,
+      "LastHeight": 977759,
+      "Journal": "4254434d41494e33e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86b76994e877290fc9ec1b076d3da0278d77fcfb2d0e664534f3f169d184d6a35ebfddb3ed4ce890a6cd46f25dfc6c8b324096898e894c010000000000000000005feb0e0000000000000000000000000000000000000000015bec1c94e9c1b1584f886900731602177aebf76a540f096bd410096b2f12096b62fd086be3ff086b3904096b8307096b7b0d096b440d096b190e096b320f096b2f12096bc00f00008dddff526c1202f9ca1b5fdf62d7b849a893e2470931a362aa32e18115d5f48d917d5a09582d04d46a9307d969a4df2f19e8d0c15928d74e45584b038144d62d9b8d33fa3241455a30c1b1caef2a7e76591db0d02a12858efae84361e1c3e5e15afe5993e491436ec9458e5d9aa2daa4edd20d0ee37031e802e531c8969e563fc0133a80c5c9c7b5cf3d906a5396e82e817e3167ba8ced90dc6819123979e4dfde219cab2113c8c8441ab31e40c813cc66518f1b0e54a80cf5bbf65208669e41",
+      "JournalBytes": 392,
+      "UserCycles": 6113081,
+      "Segments": 7,
+      "ExecuteSeconds": 0.172275561,
+      "ProveSeconds": 11.957347066,
+      "VerifySeconds": 0.016895662,
+      "ReceiptKind": "succinct",
+      "ReceiptBytes": 223959,
+      "SealBytes": 222668,
+      "ReceiptSHA256": "03b88b035f653a47439239f8b1ca43cf72d5fd4fe4e8f7242dc0bf02cbc0e9c6"
+    },
+    {
+      "Name": "epoch 484, joined to epoch 483",
+      "Predecessor": true,
+      "FirstHeight": 975744,
+      "LastHeight": 977759,
+      "Journal": "4254434d41494e33e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86ffc1b8e2745e7803435c39d9ab139edee4f4a15dd03937b54bf3188df904f6d2bfddb3ed4ce890a6cd46f25dfc6c8b324096898e894c010000000000000000005feb0e0000000000000000000000000000000000000000015bec1c94e9c1b1584f886900731602177aebf76a540f096bd410096b2f12096b62fd086be3ff086b3904096b8307096b7b0d096b440d096b190e096b320f096b2f12096bc00f00008dddff526c1202f9ca1b5fdf62d7b849a893e2470931a362aa32e18115d5f48d917d5a09582d04d46a9307d969a4df2f19e8d0c15928d74e45584b038144d62d9b8d33fa3241455a30c1b1caef2a7e76591db0d02a12858efae84361e1c3e5e15afe5993e491436ec9458e5d9aa2daa4edd20d0ee37031e802e531c8969e563fc0133a80c5c9c7b5cf3d906a5396e82e817e3167ba8ced90dc6819123979e4dfde219cab2113c8c8441ab31e40c813cc66518f1b0e54a80cf5bbf65208669e41",
+      "JournalBytes": 392,
+      "UserCycles": 6147956,
+      "Segments": 7,
+      "ExecuteSeconds": 0.170829795,
+      "ProveSeconds": 12.084222916,
+      "VerifySeconds": 0.014269686,
+      "ReceiptKind": "succinct",
+      "ReceiptBytes": 223959,
+      "SealBytes": 222668,
+      "ReceiptSHA256": "b4eb803588882993b82ba643293f5729c3f07e130a84e6644474588e0ba93a03"
+    }
+  ],
+  "JoinSeconds": 0.12687584999999935,
+  "PeakRSSBytes": 1183969280,
+  "Prover": "local",
+  "Device": "cuda",
+  "Machine": "NVIDIA H100 80GB HBM3, 81559 MiB, 595.112.07, CUDA 12.4; Intel(R) Xeon(R) Platinum 8468",
+  "OS": "Linux 6.8.0-149-generic x86_64",
+  "Threads": 160,
+  "DevMode": false,
+  "GoZKVM": "b301a319944e48a6498f8f84ddf680a6f4b23a1f+go-zkvm-cuda.patch",
+  "RISCZero": "2da8bf6dff33cbb6e148d5f3b9b639929a582d7c",
+  "TinyGo": "tinygo version 0.40.1 darwin/arm64 (using go version go1.24.4 and LLVM version 20.1.1)",
+  "HostLibrarySHA256": "1117998abe889bb24d4bd674f91486de80ae9827c2de23f4a502a95646d5b7ca",
+  "RejectedRuns": [
+    {
+      "Input": "no predecessor receipt",
+      "Result": "no receipt found to resolve assumption"
+    },
+    {
+      "Input": "predecessor and input both name another image",
+      "Result": "no receipt found to resolve assumption"
+    },
+    {
+      "Input": "predecessor with another start",
+      "Result": "no receipt found to resolve assumption"
+    },
+    {
+      "Input": "predecessor with more chainwork",
+      "Result": "no receipt found to resolve assumption"
+    },
+    {
+      "Input": "only the input names another image",
+      "Result": "Halted(1)"
+    },
+    {
+      "Input": "headers that skip a block",
+      "Result": "Halted(1)"
+    }
+  ],
+  "RejectedClaims": [
+    "receipt image ID",
+    "pinned start",
+    "journal tag",
+    "journal image ID",
+    "journal starting digest",
+    "tip hash",
+    "height",
+    "chainwork",
+    "last peak"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "GPU": "NVIDIA H100 80GB HBM3",
+  "HourlyUSD": 4.39,
+  "CPU": "Intel(R) Xeon(R) Platinum 8468",
+  "BuildJobs": 17,
+  "CUDA": "12.4.131",
+  "BuildSeconds": 815.953
+}
