@@ -132,6 +132,9 @@ when its target depends on the wallet.
   outside script is invisible. A per-block filter of spent outpoints would
   hold 7,719 elements, more than the basic filter, so the saving holds only
   where spentness comes from elsewhere, such as a UTXO proof at the tip.
+  Spent outpoints also make a filter cheaper to prove. A
+  [planned prototype](../../docs/proof-wave.md#created-scripts-and-spent-outpoints)
+  weighs that against the download and tries smaller sets.
 
 Staging stops paying when the wallet is busy. In the replay of 1,001 scripts
 with twenty reused ones, 435 of 1,008 blocks held a wallet script. The staged

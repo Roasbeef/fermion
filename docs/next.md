@@ -5,8 +5,9 @@ commits on `main` add the retrieval study, the documentation audit, the
 membership-first read, the filter floor, the header epoch probe and its CPU
 proof, all recorded on 2026-11-27. Commits through `a88bdc3` add two Metal
 proving lanes, the accelerated 16-header guest and the full header step,
-recorded through 2026-11-29. The joined proof of epochs 483 and 484 was
-recorded on 2026-11-30 UTC. A new
+recorded through 2026-11-29. The joined proof of epochs 483 and 484, the
+proof of the whole header chain and the GPU comparison were recorded on
+2026-11-30 UTC. A new
 contributor can reproduce the historical wallet lookup, compare its bandwidth
 with filters, run one wallet through six private-retrieval families in Go, or
 verify a real Bitcoin header-work receipt.
@@ -79,36 +80,55 @@ filters and about 150 times the projected two-replica restore.
   so the difference includes drift.
   [Two joined epochs](../experiments/chainproof/README.md#two-joined-epochs)
 
+- **The whole header chain is one receipt.** One rented RTX 4090 proved all
+  485 epochs in order, from genesis to height 977,759, in 76.6 minutes and
+  about $1.14 of GPU time, without setup. The 224,535-byte receipt is
+  checked in, and the unmodified CPU library verifies it.
+  [Every header](../experiments/chainproof/README.md#every-header-in-one-receipt)
+- **Epochs can be proved in parallel and joined in a tree.** A join took
+  about 14% of an epoch's time on the 4090. Trees of eight epochs were proved
+  on the 4090, H100 and H200. Their roots verify with the same library. A
+  tree of the whole chain and a run on several GPUs were not tried.
+  [Architecture](header-proof-architecture.md)
+- **The cheapest pod was the 4090.** One joined proof cost 1.8 times as much
+  on the 5090 pod, 6.5 on the H100 and 7.6 on the H200. Sharing the larger
+  GPUs among provers helped, but their best trees cost about five times
+  the 4090's. The pods had different CPUs, so this does not compare the GPUs
+  alone.
+  [Comparison](../experiments/chainproof/README.md#on-rented-gpus)
+- **Filters would cost far more.** The modeled hashing for a basic filter of
+  every block projects to about 6,200 GPU-hours and $5,500 on a 4090, and
+  about $2,200 for created-only filters. No filter guest exists.
+  [Costs](../experiments/chainproof/README.md#what-it-would-cost)
+
 The brief has the statements to build, ten ordered steps with acceptance
 checks, the toolchain commands that worked on Linux and macOS, and the
-session measurements that still need a checked-in command. Steps 1 to 5
+session measurements that still need a checked-in command. Steps 1 to 6
 are done. [Proof wave brief](proof-wave.md) ·
 [Probe and receipt](../experiments/chainproof/README.md)
 
-### Next: the CUDA row, then step 6
+### Next: the filter prototype, then step 7
 
-1. **Measure one NVIDIA GPU.** The user can rent GPUs on RunPod. The
-   [steps](../experiments/chainproof/RUNPOD.md) prove the guest binary the
-   local run proved, so the image ID is the same. They have not been run and
-   no CUDA build has been tried. Agree on the GPU and hourly price with the
-   user before creating a pod. The steps copy `experiments/chainproof`,
-   which is private, to the pod. `compose.sh` writes `step.bin`, which is
-   not checked in. The copy from the recorded run is on the M4 Max, under
-   `runs/step5-hybrid-20261130` in the toolchain directory.
-   *Acceptance:* the pod's joined receipt verifies on a local machine with
-   the unpatched CPU library, under image ID
-   `e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86`, and
-   the GPU samples show that the GPU was used.
-2. **Decide how step 6 runs epochs in parallel.** The joined step takes its
-   predecessor's finished receipt, so a chain of them runs in order. At the
-   joined proof's time, 485 epochs project to about 57 hours on the hybrid
-   lane. More GPUs do not shorten that. One candidate is a guest that joins
-   adjacent receipts whose digests match. The other is a host that resolves
-   predecessors after the segments are proved. Neither has been tried.
-   Decide before renting more than one GPU for the chain.
-3. **Repeat the join measurement on a quiet machine** if its cost affects
-   that decision. Alternate the control and joined proofs to separate the
-   added time from the drift.
+1. **Build stages 1 to 4 of the filter prototype.** They specify filters of
+   created scripts and spent outpoints, and replay them over epoch 484. They
+   also check the sort hint and a binary fuse filter natively, and count
+   cycles on real blocks. They need no GPU. The user asked for the prototype
+   and has no objection to returning to outpoints.
+   *Acceptance:* each stage's acceptance and failure checks in the
+   [plan](proof-wave.md#prototype).
+2. **Test a prover built for hashing.** Prove the txids and Merkle root of
+   a small, a median and a large real block, with the failure cases in
+   [the plan](proof-wave.md#provers-built-for-hashing). Find code with a
+   usable license first. Keep it behind a subprocess boundary.
+3. **Do step 7, the client's accounting.** The receipt it verifies is
+   checked in.
+
+A run on several GPUs needs a better way to split a tree, and a prepared
+machine image if setup time matters. Agree on a budget with the user before
+renting more. The account showed $8.50 of the $20 spent at
+07:07 UTC on 2026-11-30, a session reading, and every pod it created was deleted. Two provers on a 5090 were
+not tested, because its tree test never started. Retry that only if the
+answer would change a choice. [RunPod guide](../experiments/chainproof/RUNPOD.md)
 
 Before planning a long proof on the full Metal lane, sample power and GPU
 frequency during a run under the full-size charger and the high power mode.
@@ -116,8 +136,8 @@ One question is open for the user: whether they can run `sudo powermetrics`
 during a full Metal proof to explain why that lane slowed from 205.7 to
 254.1 seconds.
 
-CI on `5898b85` failed only because the ProVerif download returned HTTP 503
-four times, so that model did not run. It has not been rerun.
+CI passed in full on `1915a11`, including ProVerif, which an HTTP 503 had
+stopped on `5898b85`.
 
 Left open on purpose: `origin/ccr-4ec326b5-9lkz6z` still holds
 cloud-authored commits with the old authorship, and commit `5a8ed0c`'s
@@ -139,7 +159,7 @@ catalog.
 | Transaction bodies | Compare a direct lookup with two fixed-shape XOR layouts. Verify stripped inclusion or check the entire block and witness commitment. [Body retrieval profiles](../rfc/private-body-retrieval.md) | Compact inclusion uses an independently trusted tree width. The clear body add-on in the YPIR comparison is a computed payload lower bound. |
 | Header work | An accelerated Go zkVM guest verifies mainnet headers 32,256–32,271 across a retarget. Two 223,455-byte succinct receipts are checked in, one per guest build, and each includes the 140-byte public journal. The newer guest runs in 92,614 user cycles and proves in 10.9 seconds on an M4 Max CPU. [Xeon proof](../experiments/headerproof/measurement.json) · [M4 Max proof](../experiments/headerproof/measurement-accel.json) · [Independent verification](../experiments/headerproof/README.md) | The verifier pins anchor, work and time context. A fresh verifier took 22 ms on the measured Xeon and 10.7 ms on the M4 Max. Recursion across intervals, phone performance and index construction remain open. |
 | Header epoch probe | A Go guest hashes, links and target-checks mainnet epoch 484 and commits a Merkle root over its block hashes. The executor run counts cycles, and a succinct receipt for the same guest verifies in a fresh process. [Probe and receipts](../experiments/chainproof/README.md) | The receipts are for a reduced statement with no retarget, median time past or chainwork. Proved on one laptop, on its CPU and on two Metal lanes. The full step below is the one that composes. |
-| Full header step | Native Go applies mainnet's header rules, including the version floors, to a 128-byte state plus commitment peaks. From genesis it accepts every header to height 977,759 in 0.32 seconds and matches Bitcoin Core's published chainwork at three heights. Epochs 483 and 484 are proved and joined in one 223,959-byte receipt. [Step and receipts](../experiments/chainproof/README.md#the-full-header-step) · [Joined proof](../experiments/chainproof/README.md#two-joined-epochs) | The verifier has to pin the image ID and the anchor at height 973,727, and has to compare the largest timestamp with its own clock. The command here does not check a clock. Joined steps run in order. One join on one laptop, with no CUDA run. One source for the header files. |
+| Full header step | Native Go applies mainnet's header rules, including the version floors, to a 128-byte state plus commitment peaks. From genesis it accepts every header to height 977,759 in 0.32 seconds and matches Bitcoin Core's published chainwork at three heights. An RTX 4090 proved every header from genesis to 977,759 in one 224,535-byte receipt. It also proved eight epochs separately and joined them in a tree. [Step and receipts](../experiments/chainproof/README.md#the-full-header-step) · [GPU results](../experiments/chainproof/README.md#on-rented-gpus) · [Architecture](header-proof-architecture.md) | The verifier has to pin the image IDs and genesis, and has to compare the largest timestamp with its own clock. The commands here do not check a clock. A client still chooses among tips. No tree of the whole chain and no run on several GPUs. One source for the header files. |
 | UTXO and Lightning | Verify a height-9 output before and after its spend, then exercise signed open, closed and omitted channel announcements against a pinned corpus and funding state. [UTXO profile](../rfc/utxo-proof.md) · [Channel profile](../rfc/channel-root-profile.md) | These native verifiers need an authenticated checkpoint and corpus. A succinct proof of construction and broader gossip coverage remain open. |
 | Modern P2P filter floor | Rebuild every basic and type-restricted filter of mainnet epoch 484 from raw blocks, equal to block-dn's bytes, and price strict, staged, flavored and range designs on a held-out week. [Experiment and receipt](../experiments/filterfloor/README.md) | One epoch and synthetic wallets. Tuned and flavored filters have no commitment chain. No peer protocol ran. |
 | Historical P2P filters | Replay classic filters, staged requests, grouped requests and range refinement on windows of up to 8,192 early mainnet blocks, after replaying 14,132 for prevouts. [Replay and break-even table](../experiments/filterreplay/README.md) · [Peer architecture](progressive-runtime-architecture.md) | Occupancy changes the result. The selective and range figures state their partial-negative and projection trust assumptions. Modern traces and physical arm64 measurements are outstanding. |
@@ -199,8 +219,8 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
 2. Connect the body and wallet references to a live wallet descriptor and
    store, extend receive and change lookahead after an on-chain hit, and
    exercise a private body layout on block-derived history. [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Wallet #9](https://github.com/Roasbeef/fermion/issues/9)
-3. Run the proof wave: measure a CUDA row, choose how epochs are proved in
-   parallel, prove the chain from step 6, then count and prove filter derivation on real blocks. Bind
+3. Continue the proof wave at step 7. Account for the client's downloads,
+   then count and prove filter derivation on real blocks. Bind
    a separate extraction claim to the header commitment afterwards.
    Measure the folding alternative on the same workload and take the UTXO
    verifier to a physical phone. [Brief](proof-wave.md#steps) · [Proofs #10](https://github.com/Roasbeef/fermion/issues/10) · [UTXO #11](https://github.com/Roasbeef/fermion/issues/11)
@@ -213,6 +233,11 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
    the candidate the proof wave prices. Repeat the floor measurement on a second epoch with
    wallet traces that carry scripts.
    [Filter floor](../experiments/filterfloor/README.md#limits)
+   A planned prototype returns to outpoints. Created scripts and spent
+   outpoints need no previous transactions, which cuts the modeled hashing
+   by 61% and adds 18% to 68% to the filter bytes. It also tests two ways
+   to check a filter without sorting it in the guest. Its first four stages
+   need no GPU. [Plan](proof-wave.md#future-extension-filters-that-are-cheaper-to-prove)
 6. Extend the P2P replay to recent, denser mainnet blocks, count bytes for
    authenticating early negatives, and measure scalar and SIMD work on x86
    and physical arm64. [Filter validation #13](https://github.com/Roasbeef/fermion/issues/13)

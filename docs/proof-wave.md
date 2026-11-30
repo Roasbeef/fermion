@@ -7,8 +7,7 @@ whole header chain and then of filter derivation. Nothing in it is adopted
 by an RFC. [Handoff](next.md) · [Proof notes](../wiki/proofs.md) ·
 [Proofs #10](https://github.com/Roasbeef/fermion/issues/10)
 
-Steps 1 to 5 are done. Start at [step 6](#steps), which needs a design
-decision first. The base revision is
+Steps 1 to 6 are done. Start at [step 7](#steps). The base revision is
 the commit on `main` that added this file.
 
 ## The question
@@ -79,6 +78,9 @@ downloaded and compares one root, so the commitment adds no bytes per block.
 | Session, not reproduced by a checked-in command | Per block of epoch 484: 4,199 transactions, 743,119 B stripped, 18,012 compressions for txids, 4,203 Merkle nodes, 6,821 distinct previous transactions of which 2,562 are in the same block | [Below](#session-measurements) |
 | Measured, native | The full header step accepts every mainnet header from genesis to height 977,759: 484 retargets reproduce the chain's own targets, and the tip hash and chainwork equal the values Bitcoin Core 28.0, 29.0 and 30.0 publish at heights 856,760, 886,157 and 912,683 | [Receipt](../experiments/chainproof/chain.json) |
 | Measured, proved | Epochs 483 and 484 with the full header step, joined: a 223,959 B succinct receipt from a pinned anchor to height 977,759, on the hybrid Metal lane. 343.0 s for epoch 483, 363.8 s for an unjoined control of epoch 484 and 421.2 s for the joined proof, one run each with times rising. Joining adds 34,875 user cycles. The unmodified CPU library verifies the joined receipt | [Measurement](../experiments/chainproof/compose.json) |
+| Measured, proved | Every header from genesis to height 977,759 in one 224,535 B receipt, in order on one RTX 4090: 76.6 min, 2,978,918,361 user cycles, 648,499 per second, about $1.14 of GPU time. The unmodified CPU library verifies it | [Every header](../experiments/chainproof/README.md#every-header-in-one-receipt) |
+| Measured, proved | Epochs proved on their own and joined in a tree. On the 4090, eight epochs and seven joins take 83.0 and 84.6 s, and a join takes about 14% of an epoch's time. Two provers do not fit in 24 GB. One H200 fits eight, and its pod's tree is 12% faster than the 4090 pod's at 5.3 times the cost. The pods have different CPUs | [Tree](../experiments/chainproof/README.md#a-tree-of-proofs) · [Shared GPUs](../experiments/chainproof/README.md#provers-sharing-one-gpu) |
+| Projected | Basic filters for the whole chain: about 6,200 GPU-hours and $5,500 on a 4090 for the modeled hashing. Created-only filters: about $2,200. Scaled by transactions | [Costs](../experiments/chainproof/README.md#what-it-would-cost) |
 | Measured, executed | The full header step on epoch 484 from the block before it: 5,938,304 cycles, 2,946 per header, 6,076,084 with the read. 15% more than the reduced run's hashing and commitment. Seven invalid inputs halt without a journal | [Receipt](../experiments/chainproof/step-cycles.json) |
 | Projected | 2.9 billion cycles for the full header step over 977,760 headers, and 2.6 billion for the reduced statement | [Chain proof probe](../experiments/chainproof/README.md#projection) |
 | Modeled | About 40 million cycles of hashing per block to derive a basic filter with authenticated spent scripts, about 16 million for a created-only filter | [Below](#filter-derivation-model) |
@@ -106,6 +108,13 @@ three. By the same arithmetic the chain takes about 33 hours before
 recursion, a basic-filter derivation about 31 minutes per block and a
 created-only one about 12 minutes. Following the tip then needs 3.1 and 1.2
 times the hybrid rate.
+
+The RTX 4090 pod ran the header step at 648,499 user cycles per second. By
+the same arithmetic, a busy block's modeled hashing takes about 63 seconds
+for a basic filter and 25 for a created-only one. A ten-minute block leaves
+room for both on one GPU. This carries the header step's rate to another
+guest and leaves out parsing, SipHash, sorting, joins and the slowest
+blocks, so step 10 has to confirm it.
 
 ## Statements
 
@@ -222,12 +231,17 @@ the GPU, the backend and the segment size.
    status that a panic does not use. [Two joined epochs](../experiments/chainproof/README.md#two-joined-epochs)
 6. **Prove the chain.** Fetch all headers, which the `chain` command of
    step 4 already does and checks natively, prove 485 epochs and join them.
-   *Decide first* how to prove epochs in parallel. The joined step needs its
-   predecessor's finished receipt, so a chain of them runs in order and more
-   GPUs do not shorten it. The candidates are a guest that joins adjacent
-   receipts and a host that resolves predecessors after the segments are
-   proved. Neither has been tried. Record total GPU time and the peak. Publish the tip journal
-   and receipt as a fixture.
+   Record total GPU time and the peak. Publish the tip journal and receipt
+   as a fixture.
+   *Done 2026-11-30 UTC, in order on one RTX 4090.* The receipt starts at
+   genesis and ends at height 977,759. The native run pins its tip, work and
+   state digest. It took 76.6 minutes and peaked at 13,380 MiB of GPU
+   memory. Parallel epochs use a guest that joins adjacent receipts. It
+   worked on eight epochs, but no tree of the whole chain has been proved. A
+   host that resolves predecessors later was not tried. RTX 5090, H100 and
+   H200 pods proved the same epochs, and none cost less than the 4090.
+   [Results](../experiments/chainproof/README.md#on-rented-gpus) ·
+   [Design](header-proof-architecture.md)
 7. **Client accounting in Go.** Verify a tip receipt, a raw tail and
    openings for a wallet's blocks, and count bytes against the 78 MB
    baseline with the 6 and 435 true blocks of the filter floor replays.
@@ -241,6 +255,8 @@ the GPU, the backend and the segment size.
    the previous transactions for a handful of blocks, since the raw data
    holds spent outputs and not the transactions that created them.
    *Judge:* byte equality with block-dn's basic filter.
+   *Alternative:* a filter of spent outpoints needs no previous
+   transactions. The [prototype](#prototype) compares the two.
 10. **Decide.** With cycles per block and cycles per second in hand, state
     whether filter proofs can follow the tip on the hardware available,
     and at what lag.
@@ -288,7 +304,7 @@ faster than the hybrid lane and no faster.
 | --- | --- | --- | --- |
 | Hybrid Metal lane in the fork | Done on branch `metal-hybrid-v3.1.0` at `fad24fe19797`. It instantiates the generic Metal layer that still compiles in `risc0-zkp` for transforms, hashing and FRI, and calls the C++ circuit kernels on the same shared-memory buffers. About 130 lines in a new file and a refactor of the CPU circuit layer. go-zkvm needs no change, since the lane is selected by target | 1.74 times the CPU rate | Measured here on one epoch proof. A third party published 1.7 times for release 3.0 on an M4 Max |
 | Metal constraint evaluation | Done for `eval_check` on the same branch at `8960149a0a03`. The fork's build script translates the generated CUDA sources, which are straight-line field arithmetic in a chain of twenty tail calls, into one Metal kernel that the prover compiles at run time. The first compile takes about 20 minutes and the system caches it. Witness generation and accumulation stay on the CPU at under a second per segment | The step runs in 13.2 s against 25.9 s on the CPU at a 2^20 segment. Whole proofs took 205.7, 243.8 and 254.1 s, 2.09 to 1.69 times the CPU proof, against 253.5 to 261.4 s for the hybrid lane in the same session. The projection from the step was 171 s | Measured, six alternated runs on a laptop that slowed through the session. [Details](../experiments/chainproof/README.md#both-lanes-back-to-back) |
-| A CUDA machine | Build the host library with `cuda` on an NVIDIA host. A patch for go-zkvm's host crates, a prove script and [RunPod steps](../experiments/chainproof/RUNPOD.md) are written. No CUDA build has been tried | Unmeasured here | The supported upstream path |
+| A CUDA machine | Done on four rented pods. The host library is built with `cuda` on the machine that proves, using a patch for go-zkvm's host crates. [RunPod steps](../experiments/chainproof/RUNPOD.md) | 648,499 user cycles per second for the full header step on an RTX 4090. That is about 39 times the hybrid lane's rate for its epoch 484 control, on another CPU | [Measured](../experiments/chainproof/README.md#on-rented-gpus). The supported upstream path |
 
 At 1.74 times the hybrid lane alone does not reach the 2.1 times that a
 created-only filter proof needs to follow the tip, by the projection above.
@@ -317,10 +333,11 @@ The answers shape the later work and none is known yet.
 - **Throughput.** Cycles per second per GPU at the largest segment size
   that fits its memory, for the composite and the succinct receipt. On the
   M4 Max at the default segment size for a succinct receipt, the CPU figure
-  is 12,455 and the hybrid Metal figure is 21,651.
-- **Parallelism.** The joined step runs epochs in order. Parallel epochs need
-  one of the designs in step 6. After that, how many provers fit one GPU, and
-  how the join depth affects total time.
+  is 12,455 and the hybrid Metal figure is 21,651. An RTX 4090 ran the full
+  header step at 648,499. The largest segment that fits has not been tried.
+- **Parallelism.** A tree lets epochs be proved in parallel. One prover fits
+  an RTX 4090. An H100 ran four and an H200 ran eight. More than one GPU was
+  not tried. Larger trees and how to split their joins are open.
 - **Following the tip.** One header step is a few thousand cycles, so its
   cost is the fixed overhead of a segment plus one recursion step. Measure
   that floor.
@@ -332,10 +349,10 @@ The answers shape the later work and none is known yet.
   only figures. The verifier
   is a Rust library behind FFI today.
 - **Other proof systems.** Every system prices SHA-256 compressions, so the
-  counts in this brief carry over. A comparison with Magnetar and
-  BinarySpartan was planned and not started. A literature check of current
-  provers and of Bitcoin chain proofs was begun and stopped. Redo it before
-  choosing a system.
+  counts in this brief carry over. Published rates for BinarySpartan and
+  Magnetar are [below](#provers-built-for-hashing). Neither has been run
+  here. A wider check of current provers and of Bitcoin chain proofs was
+  begun and stopped. Redo it before choosing a system.
 
 ## Toolchain
 
@@ -470,3 +487,205 @@ of k compressions as 450 + 273k cycles.
 Parsing, 6,986 SipHash calls, the sort and the Golomb coding are not in the
 model. Step 8 measures them. The assumption that would change the total
 first is the size of previous transactions older than two weeks.
+
+## Future extension: filters that are cheaper to prove
+
+This is a proposal for a later prototype. No RFC adopts it and nothing here
+is built. Roasbeef has no objection to returning to outpoints. Whether to
+adopt them is an RFC decision to make after the prototype.
+
+**Where the cost is.** In the model above, previous transactions are 24.9
+million of the basic filter's 40.9 million cycles. Txids and the block's
+Merkle tree are 15.9 million more. They use SHA-256 because Bitcoin does,
+so no filter format removes them. Hashing the filter and its header is 0.1
+million, so a proof-friendly filter hash would save almost nothing. Two
+changes to the filter can matter. One changes what it holds, and the other
+changes how the proof checks it.
+
+### Created scripts and spent outpoints
+
+A basic filter holds the script of each spent output. The block does not
+contain that script, so the proof has to hash the transaction that created
+it. The block does contain the outpoint. A filter of created scripts and
+spent outpoints needs no previous transactions, so its hashing falls to the
+created-only figure of 16.0 million cycles, 61% less, plus a little to hash
+the longer filter. Unlike a created-only filter, it shows every spend of an
+output the wallet knows. An early BIP158 draft is recalled to have held
+outpoints. That has not been checked against a source.
+
+The cost moves to the download. Sizes use the 21.06 bits per element and the
+input count measured in the [filter floor](../experiments/filterfloor/README.md#what-a-block-contains).
+B and C also use the session counts of previous transactions above, so they
+are modeled from counts that no checked-in command reproduces. A year is
+52,560 blocks. It counts filter bytes only, without false matches, so it is
+below the basic filter's 989 MB in the filter floor.
+
+| Filter | Elements per block | Bytes per block | Per year | Against basic |
+| --- | ---: | ---: | ---: | ---: |
+| Basic, today | 6,986 | 18,390 | 967 MB | — |
+| Created scripts only | 3,989 | 10,501 | 552 MB | −43% |
+| A. Created scripts and every spent outpoint | 11,708 | 30,821 | 1,620 MB | +68% |
+| B. Created scripts and each previous txid once | 10,810 | 28,457 | 1,496 MB | +55% |
+| C. B without txids from the same block | 8,248 | 21,713 | 1,141 MB | +18% |
+
+- **Two filters are an option.** The created scripts and the spent part can
+  be separate filters with their own commitments. A wallet needs the spent
+  part only from its first output onward. In C the spent part alone is
+  11,212 B. Starting there tells the server roughly when the wallet was
+  first paid, unless the wallet also fetches earlier ones.
+- **A wallet has to find its outputs before their spends.** A scan in height
+  order adds each outpoint as it finds an output. Filters matched in
+  parallel need a second pass. A script imported later needs a new scan for
+  its outputs and then their spends. A wallet that restores without its
+  outpoints has to find them again.
+- **Same-block spends need care.** A wallet's output and its spend can be in
+  one block. The created script already matches that block, and the wallet
+  has to look for spends of the output it just found there. C depends on
+  this. It does not work for a watcher that knows an outpoint but not its
+  script, if that watcher learned of the output only after its block.
+- **B and C match too much after batch payments.** A txid covers every
+  output of a transaction. Each block that spends any output of a large
+  payout matches for every wallet the payout paid. That costs block
+  downloads and can link the wallet to the payout. Measure it before
+  choosing B or C.
+- **BIP157 clients cannot use it.** It is a new filter type with its own
+  header chain or proof commitment. Keep the basic filter as the fallback.
+
+### Filters that are cheaper to check
+
+The model counts no SipHash, sorting or Golomb coding. Two designs let the
+prover do the slow part outside the guest and have the guest check the
+result. Both still compute every required element from the authenticated
+block, and both still hash each one.
+
+**Keep the BIP158 filter and supply the sort as a hint.** The prover gives
+the sorted values and, for each element, the position of its value.
+
+1. For each element, the guest computes the BIP158 value and compares it
+   with the value at the given position. Then nothing required is missing.
+2. It marks each position that an element used, and requires every position
+   to be marked. Then nothing extra is present.
+3. It requires the values to be strictly increasing. Equal values share one
+   position, which has to match how BIP158 counts and encodes duplicates.
+   Check that rule against btcd before building this.
+4. It Golomb-Rice encodes the values and hashes the result, as now.
+
+The check is linear where a sort is not. The output is the exact filter, so
+the basic filter header chain still works. It saves the sort and nothing
+else, and it also applies to A, B and C.
+
+**Use an XOR-based filter, such as a binary fuse filter.** The filter is a
+table of f-bit fingerprints. Each element picks three slots and a
+fingerprint, and it matches when the three slots XOR to the fingerprint.
+
+1. The prover builds the table outside the guest, including any new seed
+   when a build fails.
+2. The guest derives the key from the block hash and a small, bounded
+   counter. It fixes the table size from the number of elements.
+3. For each required element, the guest hashes once, reads three slots and
+   checks the XOR. If every element passes, nothing required is missing.
+4. The guest hashes the table and commits to it. It does no sorting and no
+   bit coding.
+
+- **A table cannot match everything.** An element outside the set passes
+  only if its fingerprint equals the XOR of its slots. If the fingerprint
+  is uniform and independent of the slots, that happens with probability
+  2^-f for any table. No density limit is needed. This fails if the slots
+  determine the fingerprint. Take them from disjoint bits of the keyed hash,
+  and fix f and the table size. A Bloom-style filter, or a GCS with
+  unchecked values, does need a limit.
+- **A prover can still aim at chosen elements.** The spare slots let it make
+  a limited number of chosen scripts match. It cannot hide a match. It can
+  watch who fetches that block and learn who holds the script. The sort hint
+  does not allow this, because step 2 requires the exact set. Treat it as a
+  privacy failure the design has to answer, not only as wasted download.
+- **There is no single right table.** Spare slots can hold anything, so two
+  honest tables can differ. Two peers that disagree no longer show that one
+  is wrong, so the proof is the only check on a filter. Clients have to
+  accept one proved commitment. A specified deterministic build lets anyone
+  rebuild the bytes, but the proof does not enforce it.
+- **It may be larger.** From memory, a large binary fuse filter needs about
+  1.13 f bits per element, and a small set needs more. At f = 20 that is at
+  least 22.6 bits against 21.06 for BIP158. A block's set is small, so
+  measure it. The [filter notes](../wiki/filters.md#two-ways-to-combine-filters)
+  hold a published same-block comparison of a Fuse filter and a GCS.
+
+Both designs leave the 16.0 million cycles of hashing in place. How much
+they save is unknown until SipHash, sorting and coding are counted. Hashing
+each element with the SHA-256 accelerator in place of SipHash may save
+nothing, because one short call costs about 720 cycles in the model above.
+
+### Provers built for hashing
+
+A filter format cannot remove the SHA-256 that Bitcoin uses, but another
+prover can make it cheaper. The modeled basic filter needs 108,000
+compressions on a busy block, and 30,621 of them are txids and the Merkle
+tree. Compare systems by compressions per second, and keep what each rate
+includes.
+
+| System | SHA-256 rate | Evidence | Includes |
+| --- | ---: | --- | --- |
+| BinarySpartan, M4 Max CPU | 401,000 hashes/s, or 255,000 in an older abstract | Published, abstract only | Proof and witness generation. Compressions per hash, linking, proof size and recursion are not stated there |
+| Magnetar, M4 Max CPU | 1,356 hashes/s, one compression each | Published, Table 2 and the Table 1 description | Proving SHA-256 in software, no precompile. One 600 KiB proof, no recursion |
+
+[BSP and MAG](../raw/sources.md)
+
+- **A dedicated hash prover is the one to test.** The published
+  BinarySpartan rate is hundreds of times Magnetar's on the same processor.
+  Magnetar is a zkVM built on BinarySpartan, so a SHA-256 precompile for it
+  is worth asking about. The text read describes none.
+- **A fast hash is not a fast statement.** Txids and Merkle trees need more
+  than independent hashes. Parsed bytes have to reach the right
+  compressions, variable-length transactions have to be padded, and each
+  digest has to feed the next hash. Measure the whole statement. The
+  BinarySpartan single-message time is the warning: a 2 KiB message has 33
+  compressions and takes 6.2 ms, about 5,300 per second, so the peak rate needs large
+  batches.
+- **Recursion decides whether it fits.** The tree needs one proof to verify
+  others. Magnetar's recursion is proposed and not implemented. For
+  BinarySpartan, only the abstracts were read. A hash proof could instead be
+  verified inside another proof system, at a cost that has to be measured.
+- **Security and client cost have to match.** Compare the security level,
+  proof size, verifier time and memory as well as the rate.
+
+A first test would prove the txids and Merkle root of the small, median and
+large blocks below. It would check the result against the block header, and
+reject a changed transaction, a swapped pair of nodes and a wrong root.
+Find code with a usable license first. Keep it behind a subprocess boundary.
+
+### Prototype
+
+Each stage can stop the work. The GPU stage comes last.
+
+1. **Specify the elements.** Define A, B and C byte for byte: the outpoint
+   and txid encodings, the coinbase input, same-block spends and duplicates.
+   Check the early BIP158 draft and catalog what it held.
+2. **Replay natively.** Extend the filter floor experiment to build A, B
+   and C over epoch 484. Report sizes, elements, false matches and block
+   downloads. Add wallets that sweep to an outside script, spend in the
+   block that paid them, receive batch payments and import a script late.
+   *Accept:* the replay finds every receive and every spend, checked against
+   a scan of the full blocks. *Failure cases:* a filter without one
+   same-block or one ordinary spent element has to miss that spend, so the
+   replay can detect an omission.
+3. **Check the proof-friendly designs natively.** Build the sort hint and
+   the fuse filter. *Accept:* the sort hint gives btcd's filter byte for
+   byte, including on colliding values. *Failure cases:* a missing element,
+   an extra value, an unused position and unsorted values for the sort
+   hint. A missing element, a wrong slot, a wrong size and a counter out of
+   range for the fuse filter. Measure the fuse filter's false-match rate on
+   tables that are empty, random and chosen to match target scripts.
+4. **Count cycles.** Run the created-only guest of step 8, then A, B and C
+   with a plain sort, the sort hint and the fuse filter. Use a small, a
+   median and a large block. Report hashing, SipHash, sorting and coding
+   apart, and compare hashing with the model. This needs no GPU.
+5. **Prove on a GPU.** Prove the chosen design on those blocks and join a
+   few. Record the time, the price and the local verification.
+6. **Price the chain.** Use per-block counts for the whole chain in place of
+   a busy block. Compare proving cost, download and false matches with the
+   basic filter at equal coverage.
+7. **Decide.** Choose between outpoints with a larger download and the basic
+   filter with previous transactions or a UTXO commitment. Choose between
+   the sort hint and a fuse filter, with an answer to the targeting problem.
+   An adopted format goes in the [filter RFC](../rfc/0002-filter-flavors.md)
+   with vectors.

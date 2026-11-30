@@ -26,6 +26,12 @@ A replay of difficulty epoch 484, heights 975,744 through 977,759, prices every 
 
 Every public-filter design stays linear in blocks scanned. A batched query between two peers over one table per epoch is priced at 15 MB per year for 41 scripts and 329 MB for 1,001, and over a single table at under 1 MB for 41 at any age. That family is linear in scripts instead. Matching a wallet against a year of full filters takes 12 to 15 seconds on one core, so bytes bound the rescan. [Two-peer pricing](../experiments/filterfloor/README.md#a-query-between-two-peers) · [Retrieval study](retrieval-families.md)
 
+### Proposed: filters that are cheaper to prove
+
+**Open question, modeled only.** In the derivation model, 61% of a basic filter's hashing authenticates previous transactions, and 0.2% hashes the filter and its header. Another filter hash therefore saves almost nothing. A filter of created scripts and spent outpoints needs no previous transactions. The model puts its hashing at 16.0 million cycles per block against 40.9 million. With every outpoint it is 68% larger than the basic filter. Listing each previous txid once makes it 55% larger, and leaving out same-block txids makes it 18% larger. The two txid forms also match whenever anyone spends another output of a large payment. A wallet has to find its outputs before it can look for their spends.
+
+Two designs avoid sorting in the guest. A sort supplied as a hint gives the exact BIP158 filter. An XOR-based filter also avoids the Golomb coding, and no table can match everything if the fingerprint is independent of the slots. Its prover can still make chosen scripts match, which can show who holds them. It also has no single right encoding, so comparing peers no longer works. None of this is built, and no RFC adopts it. [Design and prototype stages](../docs/proof-wave.md#future-extension-filters-that-are-cheaper-to-prove)
+
 ## Two ways to combine filters
 
 A range union changes *which blocks* a query covers. A same-block cascade changes *how much evidence* a client downloads for one block. In the latter, a cheap outer filter covers all eligible scripts. On a possible match, the wallet fetches a second filter for that block, then fetches the body on a surviving match. Purszki tested both Fuse→Fuse and Fuse→BIP158. The progressive proposal in RFC 0002 instead reveals successive bits of the same mapped values. Each has a different model for the probability and cost of the second request. [FUSE-BENCH, RANGE and B158](../raw/sources.md) · [RFC 0002](../rfc/0002-filter-flavors.md)
