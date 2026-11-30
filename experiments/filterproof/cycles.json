@@ -42,15 +42,15 @@
       "Phases": {
         "elements": 27452,
         "filter": 31511,
-        "hash": 2382,
-        "merkle": 1392292,
+        "hash": 1618,
+        "merkle": 325174,
         "order": 687347,
-        "parse": 890679,
-        "read": 68283,
+        "parse": 891467,
+        "read": 71403,
         "siphash": 894157,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 5302578,
+      "Total": 3513175,
       "Journal": "425443464c5452300000a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000003012efb1963ae07c42b157ec955b6f46455388fd692cdfa355339b3cc1bdc81a"
     },
     {
@@ -65,15 +65,15 @@
         "elements": 27452,
         "filter": 31539,
         "group": 463360,
-        "hash": 2384,
-        "merkle": 1392292,
+        "hash": 1620,
+        "merkle": 325174,
         "order": 2088,
-        "parse": 890679,
-        "read": 71192,
+        "parse": 891467,
+        "read": 74312,
         "siphash": 91081,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 4282041,
+      "Total": 2492643,
       "Journal": "425443464c5452300001a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000003012efb1963ae07c42b157ec955b6f46455388fd692cdfa355339b3cc1bdc81a"
     },
     {
@@ -86,17 +86,17 @@
       "FilterBytes": 402,
       "Phases": {
         "elements": 27452,
-        "filter": 19693,
-        "group": 464204,
-        "hash": 5134,
-        "merkle": 1392292,
+        "filter": 19696,
+        "group": 463827,
+        "hash": 4117,
+        "merkle": 325174,
         "order": 2088,
-        "parse": 890679,
-        "read": 71634,
+        "parse": 891467,
+        "read": 74754,
         "siphash": 91081,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 4274231,
+      "Total": 2484206,
       "Journal": "425443464c5452300002a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000005f057061326e8f9a79d3a42f276efdd7e084a5c609daec4e37683992ac248230"
     },
     {
@@ -108,17 +108,17 @@
       "Distinct": 887,
       "FilterBytes": 2338,
       "Phases": {
-        "elements": 39613,
+        "elements": 39614,
         "filter": 338162,
-        "hash": 11157,
-        "merkle": 1392292,
+        "hash": 7624,
+        "merkle": 325174,
         "order": 1003821,
-        "parse": 890679,
-        "read": 68283,
+        "parse": 891467,
+        "read": 71403,
         "siphash": 2016327,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 7068971,
+      "Total": 5276752,
       "Journal": "425443464c5452300100a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000009807aef52bcccb3c89afe5ad7228baa515cf2c711a542304b01498a15f5bec53"
     },
     {
@@ -130,18 +130,18 @@
       "Distinct": 887,
       "FilterBytes": 2338,
       "Phases": {
-        "elements": 39613,
+        "elements": 39614,
         "filter": 338190,
         "group": 483485,
-        "hash": 11159,
-        "merkle": 1392292,
+        "hash": 7626,
+        "merkle": 325174,
         "order": 21408,
-        "parse": 890679,
-        "read": 73898,
+        "parse": 891467,
+        "read": 77018,
         "siphash": 1207616,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 5768425,
+      "Total": 3976300,
       "Journal": "425443464c5452300101a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000009807aef52bcccb3c89afe5ad7228baa515cf2c711a542304b01498a15f5bec53"
     },
     {
@@ -153,18 +153,18 @@
       "Distinct": 887,
       "FilterBytes": 3204,
       "Phases": {
-        "elements": 39613,
-        "filter": 208016,
-        "group": 484329,
-        "hash": 22758,
-        "merkle": 1392292,
+        "elements": 39614,
+        "filter": 208019,
+        "group": 483952,
+        "hash": 18005,
+        "merkle": 325174,
         "order": 21408,
-        "parse": 890679,
-        "read": 76705,
+        "parse": 891467,
+        "read": 79825,
         "siphash": 1207616,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 5653501,
+      "Total": 3859827,
       "Journal": "425443464c5452300102a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000005bd00db0ee2133e8f3f4bf18b967064dd80de8fb4fe31191288722f2bdadda79"
     },
     {
@@ -176,17 +176,17 @@
       "Distinct": 887,
       "FilterBytes": 2337,
       "Phases": {
-        "elements": 152234,
+        "elements": 153040,
         "filter": 337747,
-        "hash": 11158,
-        "merkle": 1392292,
+        "hash": 7612,
+        "merkle": 325174,
         "order": 1014101,
-        "parse": 890679,
-        "read": 68283,
+        "parse": 891467,
+        "read": 71403,
         "siphash": 1923752,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 7098741,
+      "Total": 5307487,
       "Journal": "425443464c5452300200a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000088cc41cccd29316e651e5b07fdd814f9ba0d2c70005e567692083e5cf2d89bb5"
     },
     {
@@ -198,18 +198,18 @@
       "Distinct": 887,
       "FilterBytes": 2337,
       "Phases": {
-        "elements": 152234,
+        "elements": 153040,
         "filter": 337775,
         "group": 483485,
-        "hash": 11160,
-        "merkle": 1392292,
+        "hash": 7614,
+        "merkle": 325174,
         "order": 21408,
-        "parse": 890679,
-        "read": 73898,
+        "parse": 891467,
+        "read": 77018,
         "siphash": 1115041,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 5788106,
+      "Total": 3996790,
       "Journal": "425443464c5452300201a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000088cc41cccd29316e651e5b07fdd814f9ba0d2c70005e567692083e5cf2d89bb5"
     },
     {
@@ -221,18 +221,18 @@
       "Distinct": 887,
       "FilterBytes": 3204,
       "Phases": {
-        "elements": 152234,
-        "filter": 208018,
-        "group": 484329,
-        "hash": 22758,
-        "merkle": 1392292,
+        "elements": 153040,
+        "filter": 208021,
+        "group": 483952,
+        "hash": 18005,
+        "merkle": 325174,
         "order": 21408,
-        "parse": 890679,
-        "read": 76705,
+        "parse": 891467,
+        "read": 79825,
         "siphash": 1115041,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 5673598,
+      "Total": 3880746,
       "Journal": "425443464c5452300202a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000015437805f77a8fedc1f81dae163ce7a2cdff2993676554d19da17ee401d69882"
     },
     {
@@ -244,17 +244,17 @@
       "Distinct": 177,
       "FilterBytes": 467,
       "Phases": {
-        "elements": 286999,
+        "elements": 286195,
         "filter": 67651,
-        "hash": 3446,
-        "merkle": 1392292,
+        "hash": 2360,
+        "merkle": 325174,
         "order": 742486,
-        "parse": 890679,
-        "read": 68283,
+        "parse": 891467,
+        "read": 71403,
         "siphash": 1015662,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 5775893,
+      "Total": 3985535,
       "Journal": "425443464c5452300300a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000052cfac766626e4e91f8c6cd89edd472c44e6e8b493db1f516c3586e461fbcfc1"
     },
     {
@@ -266,18 +266,18 @@
       "Distinct": 177,
       "FilterBytes": 467,
       "Phases": {
-        "elements": 286999,
+        "elements": 286195,
         "filter": 67679,
         "group": 465735,
-        "hash": 3448,
-        "merkle": 1392292,
+        "hash": 2362,
+        "merkle": 325174,
         "order": 4368,
-        "parse": 890679,
-        "read": 71500,
+        "parse": 891467,
+        "read": 74620,
         "siphash": 211921,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 4704578,
+      "Total": 2914158,
       "Journal": "425443464c5452300301a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000052cfac766626e4e91f8c6cd89edd472c44e6e8b493db1f516c3586e461fbcfc1"
     },
     {
@@ -289,18 +289,18 @@
       "Distinct": 177,
       "FilterBytes": 802,
       "Phases": {
-        "elements": 286999,
-        "filter": 41925,
-        "group": 466579,
-        "hash": 8110,
-        "merkle": 1392292,
+        "elements": 286195,
+        "filter": 41928,
+        "group": 466202,
+        "hash": 6603,
+        "merkle": 325174,
         "order": 4368,
-        "parse": 890679,
-        "read": 72267,
+        "parse": 891467,
+        "read": 75387,
         "siphash": 211921,
-        "txids": 1296426
+        "txids": 571092
       },
-      "Total": 4685097,
+      "Total": 2893882,
       "Journal": "425443464c5452300302a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000082224b2f1eb46db06963fb50b3a266a1651f5a025128d6eb4742bfd507aa8cd2"
     },
     {
@@ -314,15 +314,15 @@
       "Phases": {
         "elements": 267137,
         "filter": 724835,
-        "hash": 22332,
-        "merkle": 11950417,
+        "hash": 15328,
+        "merkle": 2779727,
         "order": 7076933,
-        "parse": 8176488,
-        "read": 664984,
+        "parse": 8183291,
+        "read": 668104,
         "siphash": 8786377,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 50044073,
+      "Total": 34104430,
       "Journal": "425443464c5452300000c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000009c6dfdc4c4b8892b3c34f3195f3a68de97329ec4f260eeef0d222beac3c3fbf7"
     },
     {
@@ -337,15 +337,15 @@
         "elements": 267137,
         "filter": 724863,
         "group": 4453066,
-        "hash": 22334,
-        "merkle": 11950417,
+        "hash": 15330,
+        "merkle": 2779727,
         "order": 45816,
-        "parse": 8176488,
-        "read": 692428,
+        "parse": 8183291,
+        "read": 695548,
         "siphash": 2086291,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 40795089,
+      "Total": 24855278,
       "Journal": "425443464c5452300001c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000009c6dfdc4c4b8892b3c34f3195f3a68de97329ec4f260eeef0d222beac3c3fbf7"
     },
     {
@@ -358,17 +358,17 @@
       "FilterBytes": 7044,
       "Phases": {
         "elements": 267137,
-        "filter": 445990,
-        "group": 4453910,
-        "hash": 46590,
-        "merkle": 11950417,
+        "filter": 445993,
+        "group": 4453533,
+        "hash": 36841,
+        "merkle": 2779727,
         "order": 45816,
-        "parse": 8176488,
-        "read": 698445,
+        "parse": 8183291,
+        "read": 701565,
         "siphash": 2086291,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 40547333,
+      "Total": 24604403,
       "Journal": "425443464c5452300002c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000e65e318a75533713e6bcc4e99eaea039cac4e5fcff4081f3c8674e31c7174a6a"
     },
     {
@@ -380,17 +380,17 @@
       "Distinct": 9898,
       "FilterBytes": 26052,
       "Phases": {
-        "elements": 387133,
+        "elements": 387134,
         "filter": 3766544,
-        "hash": 109858,
-        "merkle": 11950417,
+        "hash": 75442,
+        "merkle": 2779727,
         "order": 10596862,
-        "parse": 8176488,
-        "read": 664984,
+        "parse": 8183291,
+        "read": 668104,
         "siphash": 19930013,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 67956994,
+      "Total": 51989915,
       "Journal": "425443464c5452300100c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000befaaaa971bd9f43a28c0854ceaa70f37fd7bc759498ea9e8ca59c915a48b368"
     },
     {
@@ -402,18 +402,18 @@
       "Distinct": 9898,
       "FilterBytes": 26052,
       "Phases": {
-        "elements": 387133,
+        "elements": 387134,
         "filter": 3766572,
         "group": 4652916,
-        "hash": 109860,
-        "merkle": 11950417,
+        "hash": 75444,
+        "merkle": 2779727,
         "order": 237672,
-        "parse": 8176488,
-        "read": 719339,
+        "parse": 8183291,
+        "read": 722459,
         "siphash": 13173969,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 55550715,
+      "Total": 39583470,
       "Journal": "425443464c5452300101c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000befaaaa971bd9f43a28c0854ceaa70f37fd7bc759498ea9e8ca59c915a48b368"
     },
     {
@@ -425,18 +425,18 @@
       "Distinct": 9898,
       "FilterBytes": 32004,
       "Phases": {
-        "elements": 387133,
-        "filter": 2316849,
-        "group": 4653760,
-        "hash": 199962,
-        "merkle": 11950417,
+        "elements": 387134,
+        "filter": 2316852,
+        "group": 4653383,
+        "hash": 157776,
+        "merkle": 2779727,
         "order": 237672,
-        "parse": 8176488,
-        "read": 746386,
+        "parse": 8183291,
+        "read": 749506,
         "siphash": 13173969,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 54218985,
+      "Total": 38243622,
       "Journal": "425443464c5452300102c7d584e897be8ad0ff9f88854c73c68133c3ccbefca70000000000000000000000d125c746f01877fb71bc7b27bce3f1779964e5e5c47ef72f0badaf0799a96e"
     },
     {
@@ -448,17 +448,17 @@
       "Distinct": 9539,
       "FilterBytes": 25112,
       "Phases": {
-        "elements": 1506214,
+        "elements": 1514209,
         "filter": 3631844,
-        "hash": 105858,
-        "merkle": 11950417,
+        "hash": 72712,
+        "merkle": 2779727,
         "order": 10062770,
-        "parse": 8176488,
-        "read": 664984,
+        "parse": 8183291,
+        "read": 668104,
         "siphash": 19010703,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 67484085,
+      "Total": 51526192,
       "Journal": "425443464c5452300200c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000002ebe34535736be5307aca997a615cd02a2972ff3fa39145395573e33cc870dca"
     },
     {
@@ -470,18 +470,18 @@
       "Distinct": 9539,
       "FilterBytes": 25112,
       "Phases": {
-        "elements": 1506214,
+        "elements": 1514209,
         "filter": 3631872,
         "group": 4933089,
-        "hash": 105860,
-        "merkle": 11950417,
+        "hash": 72714,
+        "merkle": 2779727,
         "order": 229056,
-        "parse": 8176488,
-        "read": 719339,
+        "parse": 8183291,
+        "read": 722459,
         "siphash": 11798011,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 55426717,
+      "Total": 39468852,
       "Journal": "425443464c5452300201c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000002ebe34535736be5307aca997a615cd02a2972ff3fa39145395573e33cc870dca"
     },
     {
@@ -493,18 +493,18 @@
       "Distinct": 9539,
       "FilterBytes": 30724,
       "Phases": {
-        "elements": 1506214,
-        "filter": 2232516,
-        "group": 4933933,
-        "hash": 193042,
-        "merkle": 11950417,
+        "elements": 1514209,
+        "filter": 2232519,
+        "group": 4933556,
+        "hash": 152542,
+        "merkle": 2779727,
         "order": 229056,
-        "parse": 8176488,
-        "read": 745287,
+        "parse": 8183291,
+        "read": 748407,
         "siphash": 11798011,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 54141335,
+      "Total": 38175765,
       "Journal": "425443464c5452300202c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000f216cac2e20791d28d066c79cf063f90bedbabb6cca4a32311b882234085fb42"
     },
     {
@@ -516,17 +516,17 @@
       "Distinct": 3809,
       "FilterBytes": 10025,
       "Phases": {
-        "elements": 2912112,
+        "elements": 2904119,
         "filter": 1448700,
-        "hash": 43076,
-        "merkle": 11950417,
+        "hash": 29559,
+        "merkle": 2779727,
         "order": 8339487,
-        "parse": 8176488,
-        "read": 664984,
+        "parse": 8183291,
+        "read": 668104,
         "siphash": 11676917,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 57586946,
+      "Total": 41632698,
       "Journal": "425443464c5452300300c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000003c965c6426db3d48b125bcfcb9d54ac849070603c6b6e0e5c2d4a7225f85c910"
     },
     {
@@ -538,18 +538,18 @@
       "Distinct": 3809,
       "FilterBytes": 10025,
       "Phases": {
-        "elements": 2912112,
+        "elements": 2904119,
         "filter": 1448728,
         "group": 4786488,
-        "hash": 43078,
-        "merkle": 11950417,
+        "hash": 29561,
+        "merkle": 2779727,
         "order": 91536,
-        "parse": 8176488,
-        "read": 700043,
+        "parse": 8183291,
+        "read": 703163,
         "siphash": 4509451,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 46994699,
+      "Total": 31040428,
       "Journal": "425443464c5452300301c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000003c965c6426db3d48b125bcfcb9d54ac849070603c6b6e0e5c2d4a7225f85c910"
     },
     {
@@ -561,18 +561,18 @@
       "Distinct": 3809,
       "FilterBytes": 12804,
       "Phases": {
-        "elements": 2912112,
-        "filter": 891704,
-        "group": 4787332,
-        "hash": 83874,
-        "merkle": 11950417,
+        "elements": 2904119,
+        "filter": 891707,
+        "group": 4786955,
+        "hash": 66678,
+        "merkle": 2779727,
         "order": 91536,
-        "parse": 8176488,
-        "read": 710920,
+        "parse": 8183291,
+        "read": 714040,
         "siphash": 4509451,
-        "txids": 12362443
+        "txids": 5590399
       },
-      "Total": 46490154,
+      "Total": 30531851,
       "Journal": "425443464c5452300302c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000008d8b7183cc383ffe62676d9b004d60c5070e832a4b01ac562c5715f6ce60bc5d"
     },
     {
@@ -586,15 +586,15 @@
       "Phases": {
         "elements": 105470,
         "filter": 81411,
-        "hash": 3705,
-        "merkle": 1946654,
+        "hash": 2536,
+        "merkle": 453694,
         "order": 1073556,
-        "parse": 4024671,
-        "read": 839753,
+        "parse": 4025774,
+        "read": 842873,
         "siphash": 1364021,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 16293326,
+      "Total": 12060169,
       "Journal": "425443464c54523000001033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000abe9796d5d96af0d19e8aeb8febbd9ee01254a576b6a2f11d8e44834e59efbdc"
     },
     {
@@ -609,15 +609,15 @@
         "elements": 105470,
         "filter": 81439,
         "group": 729204,
-        "hash": 3707,
-        "merkle": 1946654,
+        "hash": 2538,
+        "merkle": 453694,
         "order": 5232,
-        "parse": 4024671,
-        "read": 844079,
+        "parse": 4025774,
+        "read": 847199,
         "siphash": 239056,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 14835080,
+      "Total": 10601896,
       "Journal": "425443464c54523000011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000abe9796d5d96af0d19e8aeb8febbd9ee01254a576b6a2f11d8e44834e59efbdc"
     },
     {
@@ -630,17 +630,17 @@
       "FilterBytes": 962,
       "Phases": {
         "elements": 105470,
-        "filter": 50315,
-        "group": 730048,
-        "hash": 9303,
-        "merkle": 1946654,
+        "filter": 50318,
+        "group": 729671,
+        "hash": 7535,
+        "merkle": 453694,
         "order": 5232,
-        "parse": 4024671,
-        "read": 844976,
+        "parse": 4025774,
+        "read": 848096,
         "siphash": 239056,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 14811293,
+      "Total": 10577136,
       "Journal": "425443464c54523000021033059dd20de2bb5f209bb74a9c213504c1ae8f78bc000000000000000000002c12692ade523ff7df3e501519f9cc07d2b146a503d904656fc1395d0a4e33f8"
     },
     {
@@ -652,17 +652,17 @@
       "Distinct": 8548,
       "FilterBytes": 22494,
       "Phases": {
-        "elements": 230581,
+        "elements": 230582,
         "filter": 3250784,
-        "hash": 94948,
-        "merkle": 1946654,
+        "hash": 65228,
+        "merkle": 453694,
         "order": 4594793,
-        "parse": 4024671,
-        "read": 839753,
+        "parse": 4025774,
+        "read": 842873,
         "siphash": 12983011,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 34819420,
+      "Total": 30557713,
       "Journal": "425443464c54523001001033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000a03e802672343cdd5008c46852b941dfd2fdb9201b604a28b51e896438fcd40b"
     },
     {
@@ -674,18 +674,18 @@
       "Distinct": 8548,
       "FilterBytes": 22494,
       "Phases": {
-        "elements": 230581,
+        "elements": 230582,
         "filter": 3250812,
         "group": 937579,
-        "hash": 94950,
-        "merkle": 1946654,
+        "hash": 65230,
+        "merkle": 453694,
         "order": 205272,
-        "parse": 4024671,
-        "read": 872158,
+        "parse": 4025774,
+        "read": 875278,
         "siphash": 11799701,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 30218150,
+      "Total": 25956459,
       "Journal": "425443464c54523001011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000a03e802672343cdd5008c46852b941dfd2fdb9201b604a28b51e896438fcd40b"
     },
     {
@@ -697,18 +697,18 @@
       "Distinct": 8548,
       "FilterBytes": 28164,
       "Phases": {
-        "elements": 230581,
-        "filter": 2000635,
-        "group": 938423,
-        "hash": 179202,
-        "merkle": 1946654,
+        "elements": 230582,
+        "filter": 2000638,
+        "group": 938046,
+        "hash": 141995,
+        "merkle": 453694,
         "order": 205272,
-        "parse": 4024671,
-        "read": 895965,
+        "parse": 4025774,
+        "read": 899085,
         "siphash": 11799701,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 29076899,
+      "Total": 24807347,
       "Journal": "425443464c54523001021033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000df473ef8f7e2d0aa96b6576a8869e5b7600976dbb29ee96e626ee46854cee5e0"
     },
     {
@@ -720,17 +720,17 @@
       "Distinct": 8506,
       "FilterBytes": 22393,
       "Phases": {
-        "elements": 1397402,
+        "elements": 1405738,
         "filter": 3238416,
-        "hash": 94623,
-        "merkle": 1946654,
+        "hash": 65027,
+        "merkle": 453694,
         "order": 4578641,
-        "parse": 4024671,
-        "read": 839753,
+        "parse": 4025774,
+        "read": 842873,
         "siphash": 12024486,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 34998904,
+      "Total": 30745660,
       "Journal": "425443464c54523002001033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000c0f219a0b9213869995b7afe7df329f9da65d4b0e07186d73b2a8dba4cd53caf"
     },
     {
@@ -742,18 +742,18 @@
       "Distinct": 8506,
       "FilterBytes": 22393,
       "Phases": {
-        "elements": 1397402,
+        "elements": 1405738,
         "filter": 3238444,
         "group": 970064,
-        "hash": 94625,
-        "merkle": 1946654,
+        "hash": 65029,
+        "merkle": 453694,
         "order": 204264,
-        "parse": 4024671,
-        "read": 872158,
+        "parse": 4025774,
+        "read": 875278,
         "siphash": 10787752,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 30391793,
+      "Total": 26138595,
       "Journal": "425443464c54523002011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000c0f219a0b9213869995b7afe7df329f9da65d4b0e07186d73b2a8dba4cd53caf"
     },
     {
@@ -765,18 +765,18 @@
       "Distinct": 8506,
       "FilterBytes": 26884,
       "Phases": {
-        "elements": 1397402,
-        "filter": 1990675,
-        "group": 970908,
-        "hash": 172282,
-        "merkle": 1946654,
+        "elements": 1405738,
+        "filter": 1990678,
+        "group": 970531,
+        "hash": 136761,
+        "merkle": 453694,
         "order": 204264,
-        "parse": 4024671,
-        "read": 894895,
+        "parse": 4025774,
+        "read": 898015,
         "siphash": 10787752,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 29245288,
+      "Total": 24985788,
       "Journal": "425443464c54523002021033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000976bc8294db71b62c82dffeea919c5d19a2eb0852e74009cf467dad7ed7f2ea9"
     },
     {
@@ -788,17 +788,17 @@
       "Distinct": 8503,
       "FilterBytes": 22385,
       "Phases": {
-        "elements": 3903404,
+        "elements": 3895070,
         "filter": 3237199,
-        "hash": 94412,
-        "merkle": 1946654,
+        "hash": 64846,
+        "merkle": 453694,
         "order": 4650022,
-        "parse": 4024671,
-        "read": 839753,
+        "parse": 4025774,
+        "read": 842873,
         "siphash": 12020649,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 37571022,
+      "Total": 33301138,
       "Journal": "425443464c54523003001033059dd20de2bb5f209bb74a9c213504c1ae8f78bc000000000000000000005890a7dcd95a4566f96d0547def0d2ef99338832711f04735a936b51766435fa"
     },
     {
@@ -810,18 +810,18 @@
       "Distinct": 8503,
       "FilterBytes": 22385,
       "Phases": {
-        "elements": 3903404,
+        "elements": 3895070,
         "filter": 3237227,
         "group": 969989,
-        "hash": 94414,
-        "merkle": 1946654,
+        "hash": 64848,
+        "merkle": 453694,
         "order": 204192,
-        "parse": 4024671,
-        "read": 872148,
+        "parse": 4025774,
+        "read": 875268,
         "siphash": 10783936,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 32892394,
+      "Total": 28622556,
       "Journal": "425443464c54523003011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc000000000000000000005890a7dcd95a4566f96d0547def0d2ef99338832711f04735a936b51766435fa"
     },
     {
@@ -833,18 +833,18 @@
       "Distinct": 8503,
       "FilterBytes": 26884,
       "Phases": {
-        "elements": 3903404,
-        "filter": 1989976,
-        "group": 970833,
-        "hash": 172282,
-        "merkle": 1946654,
+        "elements": 3895070,
+        "filter": 1989979,
+        "group": 970456,
+        "hash": 136761,
+        "merkle": 453694,
         "order": 204192,
-        "parse": 4024671,
-        "read": 894885,
+        "parse": 4025774,
+        "read": 898005,
         "siphash": 10783936,
-        "txids": 6841863
+        "txids": 4098649
       },
-      "Total": 31746618,
+      "Total": 27470448,
       "Journal": "425443464c54523003021033059dd20de2bb5f209bb74a9c213504c1ae8f78bc000000000000000000000af65b2aebd6a493b6f81e654e113023dcb119392266daa411050d382ea1609b"
     },
     {
@@ -856,17 +856,17 @@
       "Distinct": 82,
       "FilterBytes": 217,
       "Phases": {
-        "elements": 27393,
+        "elements": 27392,
         "filter": 12148,
-        "hash": 2120,
-        "merkle": 1250206,
-        "order": 586501,
-        "parse": 466745,
-        "read": 68037,
-        "siphash": 608718,
-        "txids": 1145115
+        "hash": 1448,
+        "merkle": 309967,
+        "order": 587993,
+        "parse": 469050,
+        "read": 71159,
+        "siphash": 608716,
+        "txids": 510594
       },
-      "Total": 4177041,
+      "Total": 2608430,
       "Journal": "425443464c5452300000a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000003012efb1963ae07c42b157ec955b6f46455388fd692cdfa355339b3cc1bdc81a"
     },
     {
@@ -878,18 +878,18 @@
       "Distinct": 82,
       "FilterBytes": 217,
       "Phases": {
-        "elements": 27393,
+        "elements": 27392,
         "filter": 12172,
-        "group": 384359,
-        "hash": 2122,
-        "merkle": 1250206,
+        "group": 384356,
+        "hash": 1451,
+        "merkle": 309967,
         "order": 2396,
-        "parse": 466745,
-        "read": 70941,
+        "parse": 469050,
+        "read": 74063,
         "siphash": 62091,
-        "txids": 1145115
+        "txids": 510594
       },
-      "Total": 3434845,
+      "Total": 1864747,
       "Journal": "425443464c5452300001a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000003012efb1963ae07c42b157ec955b6f46455388fd692cdfa355339b3cc1bdc81a"
     },
     {
@@ -901,18 +901,18 @@
       "Distinct": 82,
       "FilterBytes": 402,
       "Phases": {
-        "elements": 27393,
-        "filter": 11153,
-        "group": 385001,
-        "hash": 4536,
-        "merkle": 1250206,
+        "elements": 27392,
+        "filter": 10826,
+        "group": 384643,
+        "hash": 3591,
+        "merkle": 309967,
         "order": 2396,
-        "parse": 466745,
-        "read": 71385,
+        "parse": 469050,
+        "read": 74507,
         "siphash": 62091,
-        "txids": 1145115
+        "txids": 510594
       },
-      "Total": 3437326,
+      "Total": 1866272,
       "Journal": "425443464c5452300002a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000005f057061326e8f9a79d3a42f276efdd7e084a5c609daec4e37683992ac248230"
     },
     {
@@ -924,17 +924,17 @@
       "Distinct": 887,
       "FilterBytes": 2338,
       "Phases": {
-        "elements": 39516,
+        "elements": 39515,
         "filter": 129693,
-        "hash": 10037,
-        "merkle": 1250206,
-        "order": 866371,
-        "parse": 466745,
-        "read": 68037,
-        "siphash": 1374273,
-        "txids": 1145115
+        "hash": 6397,
+        "merkle": 309967,
+        "order": 867863,
+        "parse": 469050,
+        "read": 71159,
+        "siphash": 1374271,
+        "txids": 510594
       },
-      "Total": 5360172,
+      "Total": 3788545,
       "Journal": "425443464c5452300100a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000009807aef52bcccb3c89afe5ad7228baa515cf2c711a542304b01498a15f5bec53"
     },
     {
@@ -946,18 +946,18 @@
       "Distinct": 887,
       "FilterBytes": 2338,
       "Phases": {
-        "elements": 39516,
+        "elements": 39515,
         "filter": 129717,
-        "group": 406899,
-        "hash": 10039,
-        "merkle": 1250206,
+        "group": 406896,
+        "hash": 6400,
+        "merkle": 309967,
         "order": 24936,
-        "parse": 466745,
-        "read": 73647,
+        "parse": 469050,
+        "read": 76769,
         "siphash": 823621,
-        "txids": 1145115
+        "txids": 510594
       },
-      "Total": 4381909,
+      "Total": 2808802,
       "Journal": "425443464c5452300101a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000009807aef52bcccb3c89afe5ad7228baa515cf2c711a542304b01498a15f5bec53"
     },
     {
@@ -969,18 +969,18 @@
       "Distinct": 887,
       "FilterBytes": 3204,
       "Phases": {
-        "elements": 39516,
-        "filter": 117790,
-        "group": 407541,
-        "hash": 20841,
-        "merkle": 1250206,
+        "elements": 39515,
+        "filter": 114243,
+        "group": 407183,
+        "hash": 15896,
+        "merkle": 309967,
         "order": 24936,
-        "parse": 466745,
-        "read": 76456,
+        "parse": 469050,
+        "read": 79578,
         "siphash": 823621,
-        "txids": 1145115
+        "txids": 510594
       },
-      "Total": 4384235,
+      "Total": 2805965,
       "Journal": "425443464c5452300102a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000005bd00db0ee2133e8f3f4bf18b967064dd80de8fb4fe31191288722f2bdadda79"
     },
     {
@@ -992,17 +992,17 @@
       "Distinct": 887,
       "FilterBytes": 2337,
       "Phases": {
-        "elements": 51559,
+        "elements": 51558,
         "filter": 129266,
-        "hash": 10038,
-        "merkle": 1250206,
-        "order": 876838,
-        "parse": 466745,
-        "read": 68037,
-        "siphash": 1310678,
-        "txids": 1145115
+        "hash": 6388,
+        "merkle": 309967,
+        "order": 878330,
+        "parse": 469050,
+        "read": 71159,
+        "siphash": 1310676,
+        "txids": 510594
       },
-      "Total": 5318661,
+      "Total": 3747024,
       "Journal": "425443464c5452300200a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000088cc41cccd29316e651e5b07fdd814f9ba0d2c70005e567692083e5cf2d89bb5"
     },
     {
@@ -1014,18 +1014,18 @@
       "Distinct": 887,
       "FilterBytes": 2337,
       "Phases": {
-        "elements": 51559,
+        "elements": 51558,
         "filter": 129290,
-        "group": 406899,
-        "hash": 10040,
-        "merkle": 1250206,
+        "group": 406896,
+        "hash": 6391,
+        "merkle": 309967,
         "order": 24936,
-        "parse": 466745,
-        "read": 73647,
+        "parse": 469050,
+        "read": 76769,
         "siphash": 760026,
-        "txids": 1145115
+        "txids": 510594
       },
-      "Total": 4329931,
+      "Total": 2756814,
       "Journal": "425443464c5452300201a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000088cc41cccd29316e651e5b07fdd814f9ba0d2c70005e567692083e5cf2d89bb5"
     },
     {
@@ -1037,18 +1037,18 @@
       "Distinct": 887,
       "FilterBytes": 3204,
       "Phases": {
-        "elements": 51559,
-        "filter": 117853,
-        "group": 407541,
-        "hash": 20841,
-        "merkle": 1250206,
+        "elements": 51558,
+        "filter": 114306,
+        "group": 407183,
+        "hash": 15896,
+        "merkle": 309967,
         "order": 24936,
-        "parse": 466745,
-        "read": 76456,
+        "parse": 469050,
+        "read": 79578,
         "siphash": 760026,
-        "txids": 1145115
+        "txids": 510594
       },
-      "Total": 4332746,
+      "Total": 2754476,
       "Journal": "425443464c5452300202a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000015437805f77a8fedc1f81dae163ce7a2cdff2993676554d19da17ee401d69882"
     },
     {
@@ -1062,15 +1062,15 @@
       "Phases": {
         "elements": 175748,
         "filter": 26069,
-        "hash": 3076,
-        "merkle": 1250206,
-        "order": 635254,
-        "parse": 466745,
-        "read": 68037,
-        "siphash": 691558,
-        "txids": 1145115
+        "hash": 2054,
+        "merkle": 309967,
+        "order": 636746,
+        "parse": 469050,
+        "read": 71159,
+        "siphash": 691556,
+        "txids": 510594
       },
-      "Total": 4471819,
+      "Total": 2902965,
       "Journal": "425443464c5452300300a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000052cfac766626e4e91f8c6cd89edd472c44e6e8b493db1f516c3586e461fbcfc1"
     },
     {
@@ -1084,16 +1084,16 @@
       "Phases": {
         "elements": 175748,
         "filter": 26093,
-        "group": 387019,
-        "hash": 3078,
-        "merkle": 1250206,
+        "group": 387016,
+        "hash": 2057,
+        "merkle": 309967,
         "order": 5056,
-        "parse": 466745,
-        "read": 71249,
+        "parse": 469050,
+        "read": 74371,
         "siphash": 144456,
-        "txids": 1145115
+        "txids": 510594
       },
-      "Total": 3686057,
+      "Total": 2115714,
       "Journal": "425443464c5452300301a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000052cfac766626e4e91f8c6cd89edd472c44e6e8b493db1f516c3586e461fbcfc1"
     },
     {
@@ -1106,17 +1106,17 @@
       "FilterBytes": 802,
       "Phases": {
         "elements": 175748,
-        "filter": 23744,
-        "group": 387661,
-        "hash": 7356,
-        "merkle": 1250206,
+        "filter": 23037,
+        "group": 387303,
+        "hash": 5889,
+        "merkle": 309967,
         "order": 5056,
-        "parse": 466745,
-        "read": 72018,
+        "parse": 469050,
+        "read": 75140,
         "siphash": 144456,
-        "txids": 1145115
+        "txids": 510594
       },
-      "Total": 3689397,
+      "Total": 2117546,
       "Journal": "425443464c5452300302a6aecf6012e0cd3d261172933e1293c954926e2378230000000000000000000082224b2f1eb46db06963fb50b3a266a1651f5a025128d6eb4742bfd507aa8cd2"
     },
     {
@@ -1128,17 +1128,17 @@
       "Distinct": 1904,
       "FilterBytes": 5014,
       "Phases": {
-        "elements": 267078,
+        "elements": 267077,
         "filter": 277568,
-        "hash": 20120,
-        "merkle": 10731470,
-        "order": 6171807,
-        "parse": 4165140,
-        "read": 664738,
-        "siphash": 5982446,
-        "txids": 11014195
+        "hash": 12749,
+        "merkle": 2650225,
+        "order": 6184237,
+        "parse": 4182924,
+        "read": 667860,
+        "siphash": 5982444,
+        "txids": 5118659
       },
-      "Total": 39304706,
+      "Total": 25354055,
       "Journal": "425443464c5452300000c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000009c6dfdc4c4b8892b3c34f3195f3a68de97329ec4f260eeef0d222beac3c3fbf7"
     },
     {
@@ -1150,18 +1150,18 @@
       "Distinct": 1904,
       "FilterBytes": 5014,
       "Phases": {
-        "elements": 267078,
+        "elements": 267077,
         "filter": 277592,
-        "group": 3799315,
-        "hash": 20122,
-        "merkle": 10731470,
+        "group": 3799312,
+        "hash": 12752,
+        "merkle": 2650225,
         "order": 53412,
-        "parse": 4165140,
-        "read": 692177,
+        "parse": 4182924,
+        "read": 695299,
         "siphash": 1421395,
-        "txids": 11014195
+        "txids": 5118659
       },
-      "Total": 32453469,
+      "Total": 18490220,
       "Journal": "425443464c5452300001c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000009c6dfdc4c4b8892b3c34f3195f3a68de97329ec4f260eeef0d222beac3c3fbf7"
     },
     {
@@ -1173,18 +1173,18 @@
       "Distinct": 1904,
       "FilterBytes": 7044,
       "Phases": {
-        "elements": 267078,
-        "filter": 252572,
-        "group": 3799957,
-        "hash": 43113,
-        "merkle": 10731470,
+        "elements": 267077,
+        "filter": 244957,
+        "group": 3799599,
+        "hash": 32807,
+        "merkle": 2650225,
         "order": 53412,
-        "parse": 4165140,
-        "read": 698196,
+        "parse": 4182924,
+        "read": 701318,
         "siphash": 1421395,
-        "txids": 11014195
+        "txids": 5118659
       },
-      "Total": 32458101,
+      "Total": 18483946,
       "Journal": "425443464c5452300002c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000e65e318a75533713e6bcc4e99eaea039cac4e5fcff4081f3c8674e31c7174a6a"
     },
     {
@@ -1196,17 +1196,17 @@
       "Distinct": 9898,
       "FilterBytes": 26052,
       "Phases": {
-        "elements": 387036,
+        "elements": 387035,
         "filter": 1440725,
-        "hash": 99092,
-        "merkle": 10731470,
-        "order": 9349893,
-        "parse": 4165140,
-        "read": 664738,
-        "siphash": 13584740,
-        "txids": 11014195
+        "hash": 62264,
+        "merkle": 2650225,
+        "order": 9362323,
+        "parse": 4182924,
+        "read": 667860,
+        "siphash": 13584738,
+        "txids": 5118659
       },
-      "Total": 51447260,
+      "Total": 37467130,
       "Journal": "425443464c5452300100c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000befaaaa971bd9f43a28c0854ceaa70f37fd7bc759498ea9e8ca59c915a48b368"
     },
     {
@@ -1218,18 +1218,18 @@
       "Distinct": 9898,
       "FilterBytes": 26052,
       "Phases": {
-        "elements": 387036,
+        "elements": 387035,
         "filter": 1440749,
-        "group": 4023147,
-        "hash": 99094,
-        "merkle": 10731470,
+        "group": 4023144,
+        "hash": 62267,
+        "merkle": 2650225,
         "order": 277244,
-        "parse": 4165140,
-        "read": 719088,
+        "parse": 4182924,
+        "read": 722210,
         "siphash": 8983719,
-        "txids": 11014195
+        "txids": 5118659
       },
-      "Total": 41852508,
+      "Total": 27859781,
       "Journal": "425443464c5452300101c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000befaaaa971bd9f43a28c0854ceaa70f37fd7bc759498ea9e8ca59c915a48b368"
     },
     {
@@ -1241,18 +1241,18 @@
       "Distinct": 9898,
       "FilterBytes": 32004,
       "Phases": {
-        "elements": 387036,
-        "filter": 1311929,
-        "group": 4023789,
-        "hash": 186345,
-        "merkle": 10731470,
+        "elements": 387035,
+        "filter": 1272338,
+        "group": 4023431,
+        "hash": 141178,
+        "merkle": 2650225,
         "order": 277244,
-        "parse": 4165140,
-        "read": 746137,
+        "parse": 4182924,
+        "read": 749259,
         "siphash": 8983719,
-        "txids": 11014195
+        "txids": 5118659
       },
-      "Total": 41838655,
+      "Total": 27797642,
       "Journal": "425443464c5452300102c7d584e897be8ad0ff9f88854c73c68133c3ccbefca70000000000000000000000d125c746f01877fb71bc7b27bce3f1779964e5e5c47ef72f0badaf0799a96e"
     },
     {
@@ -1264,17 +1264,17 @@
       "Distinct": 9539,
       "FilterBytes": 25112,
       "Phases": {
-        "elements": 506914,
+        "elements": 506913,
         "filter": 1390723,
-        "hash": 95482,
-        "merkle": 10731470,
-        "order": 8859069,
-        "parse": 4165140,
-        "read": 664738,
-        "siphash": 12953214,
-        "txids": 11014195
+        "hash": 60019,
+        "merkle": 2650225,
+        "order": 8872217,
+        "parse": 4182924,
+        "read": 667860,
+        "siphash": 12953212,
+        "txids": 5118659
       },
-      "Total": 50391176,
+      "Total": 36413129,
       "Journal": "425443464c5452300200c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000002ebe34535736be5307aca997a615cd02a2972ff3fa39145395573e33cc870dca"
     },
     {
@@ -1286,18 +1286,18 @@
       "Distinct": 9539,
       "FilterBytes": 25112,
       "Phases": {
-        "elements": 506914,
+        "elements": 506913,
         "filter": 1390747,
-        "group": 4260599,
-        "hash": 95484,
-        "merkle": 10731470,
+        "group": 4260596,
+        "hash": 60022,
+        "merkle": 2650225,
         "order": 267192,
-        "parse": 4165140,
-        "read": 719088,
+        "parse": 4182924,
+        "read": 722210,
         "siphash": 8040940,
-        "txids": 11014195
+        "txids": 5118659
       },
-      "Total": 41203395,
+      "Total": 27212033,
       "Journal": "425443464c5452300201c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000002ebe34535736be5307aca997a615cd02a2972ff3fa39145395573e33cc870dca"
     },
     {
@@ -1309,18 +1309,18 @@
       "Distinct": 9539,
       "FilterBytes": 30724,
       "Phases": {
-        "elements": 506914,
-        "filter": 1264095,
-        "group": 4261241,
-        "hash": 179945,
-        "merkle": 10731470,
+        "elements": 506913,
+        "filter": 1225940,
+        "group": 4260883,
+        "hash": 136584,
+        "merkle": 2650225,
         "order": 267192,
-        "parse": 4165140,
-        "read": 745038,
+        "parse": 4182924,
+        "read": 748160,
         "siphash": 8040940,
-        "txids": 11014195
+        "txids": 5118659
       },
-      "Total": 41187821,
+      "Total": 27150050,
       "Journal": "425443464c5452300202c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000f216cac2e20791d28d066c79cf063f90bedbabb6cca4a32311b882234085fb42"
     },
     {
@@ -1334,15 +1334,15 @@
       "Phases": {
         "elements": 1663853,
         "filter": 555023,
-        "hash": 38836,
-        "merkle": 10731470,
-        "order": 7329598,
-        "parse": 4165140,
-        "read": 664738,
-        "siphash": 7953166,
-        "txids": 11014195
+        "hash": 24478,
+        "merkle": 2650225,
+        "order": 7342738,
+        "parse": 4182924,
+        "read": 667860,
+        "siphash": 7953164,
+        "txids": 5118659
       },
-      "Total": 44126294,
+      "Total": 30169300,
       "Journal": "425443464c5452300300c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000003c965c6426db3d48b125bcfcb9d54ac849070603c6b6e0e5c2d4a7225f85c910"
     },
     {
@@ -1356,16 +1356,16 @@
       "Phases": {
         "elements": 1663853,
         "filter": 555047,
-        "group": 4097272,
-        "hash": 38838,
-        "merkle": 10731470,
+        "group": 4097269,
+        "hash": 24481,
+        "merkle": 2650225,
         "order": 106752,
-        "parse": 4165140,
-        "read": 699792,
+        "parse": 4182924,
+        "read": 702914,
         "siphash": 3073030,
-        "txids": 11014195
+        "txids": 5118659
       },
-      "Total": 36157031,
+      "Total": 22186860,
       "Journal": "425443464c5452300301c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000003c965c6426db3d48b125bcfcb9d54ac849070603c6b6e0e5c2d4a7225f85c910"
     },
     {
@@ -1378,17 +1378,17 @@
       "FilterBytes": 12804,
       "Phases": {
         "elements": 1663853,
-        "filter": 505036,
-        "group": 4097914,
-        "hash": 78057,
-        "merkle": 10731470,
+        "filter": 489801,
+        "group": 4097556,
+        "hash": 59736,
+        "merkle": 2650225,
         "order": 106752,
-        "parse": 4165140,
-        "read": 710671,
+        "parse": 4182924,
+        "read": 713793,
         "siphash": 3073030,
-        "txids": 11014195
+        "txids": 5118659
       },
-      "Total": 36157760,
+      "Total": 22168035,
       "Journal": "425443464c5452300302c7d584e897be8ad0ff9f88854c73c68133c3ccbefca7000000000000000000008d8b7183cc383ffe62676d9b004d60c5070e832a4b01ac562c5715f6ce60bc5d"
     },
     {
@@ -1400,17 +1400,17 @@
       "Distinct": 213,
       "FilterBytes": 562,
       "Phases": {
-        "elements": 105411,
+        "elements": 105410,
         "filter": 31401,
-        "hash": 3313,
-        "merkle": 1748184,
-        "order": 924849,
-        "parse": 2021130,
-        "read": 839507,
-        "siphash": 928809,
-        "txids": 6250893
+        "hash": 2209,
+        "merkle": 432505,
+        "order": 926933,
+        "parse": 2007982,
+        "read": 842629,
+        "siphash": 928807,
+        "txids": 3715330
       },
-      "Total": 12863671,
+      "Total": 9003319,
       "Journal": "425443464c54523000001033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000abe9796d5d96af0d19e8aeb8febbd9ee01254a576b6a2f11d8e44834e59efbdc"
     },
     {
@@ -1422,18 +1422,18 @@
       "Distinct": 213,
       "FilterBytes": 562,
       "Phases": {
-        "elements": 105411,
+        "elements": 105410,
         "filter": 31425,
-        "group": 619078,
-        "hash": 3315,
-        "merkle": 1748184,
+        "group": 619075,
+        "hash": 2212,
+        "merkle": 432505,
         "order": 6064,
-        "parse": 2021130,
-        "read": 843828,
+        "parse": 2007982,
+        "read": 846950,
         "siphash": 162999,
-        "txids": 6250893
+        "txids": 3715330
       },
-      "Total": 11803793,
+      "Total": 7941354,
       "Journal": "425443464c54523000011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000abe9796d5d96af0d19e8aeb8febbd9ee01254a576b6a2f11d8e44834e59efbdc"
     },
     {
@@ -1445,18 +1445,18 @@
       "Distinct": 213,
       "FilterBytes": 962,
       "Phases": {
-        "elements": 105411,
-        "filter": 28499,
-        "group": 619720,
-        "hash": 8471,
-        "merkle": 1748184,
+        "elements": 105410,
+        "filter": 27648,
+        "group": 619362,
+        "hash": 6717,
+        "merkle": 432505,
         "order": 6064,
-        "parse": 2021130,
-        "read": 844727,
+        "parse": 2007982,
+        "read": 847849,
         "siphash": 162999,
-        "txids": 6250893
+        "txids": 3715330
       },
-      "Total": 11807564,
+      "Total": 7943268,
       "Journal": "425443464c54523000021033059dd20de2bb5f209bb74a9c213504c1ae8f78bc000000000000000000002c12692ade523ff7df3e501519f9cc07d2b146a503d904656fc1395d0a4e33f8"
     },
     {
@@ -1468,17 +1468,17 @@
       "Distinct": 8548,
       "FilterBytes": 22494,
       "Phases": {
-        "elements": 230484,
+        "elements": 230483,
         "filter": 1245034,
-        "hash": 85638,
-        "merkle": 1748184,
-        "order": 4077793,
-        "parse": 2021130,
-        "read": 839507,
-        "siphash": 8855394,
-        "txids": 6250893
+        "hash": 53859,
+        "merkle": 432505,
+        "order": 4079877,
+        "parse": 2007982,
+        "read": 842629,
+        "siphash": 8855392,
+        "txids": 3715330
       },
-      "Total": 25364404,
+      "Total": 21473403,
       "Journal": "425443464c54523001001033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000a03e802672343cdd5008c46852b941dfd2fdb9201b604a28b51e896438fcd40b"
     },
     {
@@ -1490,18 +1490,18 @@
       "Distinct": 8548,
       "FilterBytes": 22494,
       "Phases": {
-        "elements": 230484,
+        "elements": 230483,
         "filter": 1245058,
-        "group": 852458,
-        "hash": 85640,
-        "merkle": 1748184,
+        "group": 852455,
+        "hash": 53862,
+        "merkle": 432505,
         "order": 239444,
-        "parse": 2021130,
-        "read": 871907,
+        "parse": 2007982,
+        "read": 875029,
         "siphash": 8047909,
-        "txids": 6250893
+        "txids": 3715330
       },
-      "Total": 21604784,
+      "Total": 17711684,
       "Journal": "425443464c54523001011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000a03e802672343cdd5008c46852b941dfd2fdb9201b604a28b51e896438fcd40b"
     },
     {
@@ -1513,18 +1513,18 @@
       "Distinct": 8548,
       "FilterBytes": 28164,
       "Phases": {
-        "elements": 230484,
-        "filter": 1132837,
-        "group": 853100,
-        "hash": 167145,
-        "merkle": 1748184,
+        "elements": 230483,
+        "filter": 1098646,
+        "group": 852742,
+        "hash": 127331,
+        "merkle": 432505,
         "order": 239444,
-        "parse": 2021130,
-        "read": 895716,
+        "parse": 2007982,
+        "read": 898838,
         "siphash": 8047909,
-        "txids": 6250893
+        "txids": 3715330
       },
-      "Total": 21598544,
+      "Total": 17662862,
       "Journal": "425443464c54523001021033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000df473ef8f7e2d0aa96b6576a8869e5b7600976dbb29ee96e626ee46854cee5e0"
     },
     {
@@ -1536,17 +1536,17 @@
       "Distinct": 8506,
       "FilterBytes": 22393,
       "Phases": {
-        "elements": 355477,
+        "elements": 355476,
         "filter": 1238726,
-        "hash": 85337,
-        "merkle": 1748184,
-        "order": 4074921,
-        "parse": 2021130,
-        "read": 839507,
-        "siphash": 8196929,
-        "txids": 6250893
+        "hash": 53684,
+        "merkle": 432505,
+        "order": 4077089,
+        "parse": 2007982,
+        "read": 842629,
+        "siphash": 8196927,
+        "txids": 3715330
       },
-      "Total": 24821451,
+      "Total": 20930660,
       "Journal": "425443464c54523002001033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000c0f219a0b9213869995b7afe7df329f9da65d4b0e07186d73b2a8dba4cd53caf"
     },
     {
@@ -1558,18 +1558,18 @@
       "Distinct": 8506,
       "FilterBytes": 22393,
       "Phases": {
-        "elements": 355477,
+        "elements": 355476,
         "filter": 1238750,
-        "group": 879945,
-        "hash": 85339,
-        "merkle": 1748184,
+        "group": 879942,
+        "hash": 53687,
+        "merkle": 432505,
         "order": 238268,
-        "parse": 2021130,
-        "read": 871907,
+        "parse": 2007982,
+        "read": 875029,
         "siphash": 7353030,
-        "txids": 6250893
+        "txids": 3715330
       },
-      "Total": 21054600,
+      "Total": 17161626,
       "Journal": "425443464c54523002011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000c0f219a0b9213869995b7afe7df329f9da65d4b0e07186d73b2a8dba4cd53caf"
     },
     {
@@ -1581,18 +1581,18 @@
       "Distinct": 8506,
       "FilterBytes": 26884,
       "Phases": {
-        "elements": 355477,
-        "filter": 1127190,
-        "group": 880587,
-        "hash": 160745,
-        "merkle": 1748184,
+        "elements": 355476,
+        "filter": 1093167,
+        "group": 880229,
+        "hash": 122737,
+        "merkle": 432505,
         "order": 238268,
-        "parse": 2021130,
-        "read": 894646,
+        "parse": 2007982,
+        "read": 897768,
         "siphash": 7353030,
-        "txids": 6250893
+        "txids": 3715330
       },
-      "Total": 21041852,
+      "Total": 17108144,
       "Journal": "425443464c54523002021033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000976bc8294db71b62c82dffeea919c5d19a2eb0852e74009cf467dad7ed7f2ea9"
     },
     {
@@ -1606,15 +1606,15 @@
       "Phases": {
         "elements": 2072247,
         "filter": 1239138,
-        "hash": 85154,
-        "merkle": 1748184,
-        "order": 4146822,
-        "parse": 2021130,
-        "read": 839507,
-        "siphash": 8194313,
-        "txids": 6250893
+        "hash": 53549,
+        "merkle": 432505,
+        "order": 4148990,
+        "parse": 2007982,
+        "read": 842629,
+        "siphash": 8194311,
+        "txids": 3715330
       },
-      "Total": 26607781,
+      "Total": 22717028,
       "Journal": "425443464c54523003001033059dd20de2bb5f209bb74a9c213504c1ae8f78bc000000000000000000005890a7dcd95a4566f96d0547def0d2ef99338832711f04735a936b51766435fa"
     },
     {
@@ -1628,16 +1628,16 @@
       "Phases": {
         "elements": 2072247,
         "filter": 1239162,
-        "group": 879861,
-        "hash": 85156,
-        "merkle": 1748184,
+        "group": 879858,
+        "hash": 53552,
+        "merkle": 432505,
         "order": 238184,
-        "parse": 2021130,
-        "read": 871897,
+        "parse": 2007982,
+        "read": 875019,
         "siphash": 7350429,
-        "txids": 6250893
+        "txids": 3715330
       },
-      "Total": 22768757,
+      "Total": 18875945,
       "Journal": "425443464c54523003011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc000000000000000000005890a7dcd95a4566f96d0547def0d2ef99338832711f04735a936b51766435fa"
     },
     {
@@ -1650,17 +1650,17 @@
       "FilterBytes": 26884,
       "Phases": {
         "elements": 2072247,
-        "filter": 1126791,
-        "group": 880503,
-        "hash": 160745,
-        "merkle": 1748184,
+        "filter": 1092780,
+        "group": 880145,
+        "hash": 122737,
+        "merkle": 432505,
         "order": 238184,
-        "parse": 2021130,
-        "read": 894636,
+        "parse": 2007982,
+        "read": 897758,
         "siphash": 7350429,
-        "txids": 6250893
+        "txids": 3715330
       },
-      "Total": 22755381,
+      "Total": 18821799,
       "Journal": "425443464c54523003021033059dd20de2bb5f209bb74a9c213504c1ae8f78bc000000000000000000000af65b2aebd6a493b6f81e654e113023dcb119392266daa411050d382ea1609b"
     }
   ],

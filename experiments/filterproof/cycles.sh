@@ -37,8 +37,8 @@ trap 'rm -rf "$work"' EXIT
 export GOWORK="$work/go.work"
 go work init "$src" "$zkvm"
 cd "$src"
-go test .
-go vet . ./host
+go test . ./directsha
+go vet . ./directsha ./host
 
 guests=()
 for opt in z 2; do

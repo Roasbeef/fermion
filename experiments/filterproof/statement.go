@@ -1,5 +1,7 @@
 package filterproof
 
+import "encoding/binary"
+
 // Method is how a statement checks a filter.
 type Method uint32
 
@@ -85,6 +87,23 @@ func (c *Claim) Check() ([JournalSize]byte, bool) {
 	copy(journal[42:], sum[:])
 
 	return journal, true
+}
+
+// Input encodes the claim as the guest reads it.
+func (c *Claim) Input() []byte {
+	var out []byte
+	for _, v := range []int{
+		int(c.Kind), int(c.Method), len(c.Block), len(c.Fuse.Positions),
+		len(c.Fuse.Table), c.Fuse.N, int(c.Fuse.Counter),
+	} {
+		out = binary.LittleEndian.AppendUint32(out, uint32(v))
+	}
+	out = append(out, c.Block...)
+	for _, at := range c.Fuse.Positions {
+		out = binary.LittleEndian.AppendUint32(out, at)
+	}
+
+	return append(out, c.Fuse.Table...)
 }
 
 // NewClaim makes a claim as an honest prover would. It fails if the block

@@ -100,6 +100,24 @@ func TestClaimRejects(t *testing.T) {
 	}
 }
 
+// TestInput checks the encoding for a claim with every part.
+func TestInput(t *testing.T) {
+	c := Claim{
+		Kind: OutsideTxids, Method: FuseTable, Block: []byte("block"),
+		Fuse: Fuse{
+			Counter: 9, N: 258, Table: []byte("tab"),
+			Positions: []uint32{1, 515},
+		},
+	}
+	want := "\x03\x00\x00\x00\x02\x00\x00\x00\x05\x00\x00\x00" +
+		"\x02\x00\x00\x00\x03\x00\x00\x00\x02\x01\x00\x00" +
+		"\x09\x00\x00\x00" + "block" +
+		"\x01\x00\x00\x00\x03\x02\x00\x00" + "tab"
+	if got := string(c.Input()); got != want {
+		t.Fatalf("got %q", got)
+	}
+}
+
 // TestPhases checks that each method reports its phases once, in order.
 func TestPhases(t *testing.T) {
 	defer func() { PhaseEnd = nil }()

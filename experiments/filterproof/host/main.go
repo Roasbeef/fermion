@@ -6,7 +6,6 @@ package main
 
 import (
 	"bytes"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"flag"
@@ -295,24 +294,12 @@ func execute(
 	r0vm, guest, tmp string, c *filterproof.Claim,
 ) (string, error) {
 
-	var input []byte
-	for _, v := range []int{
-		int(c.Kind), int(c.Method), len(c.Block), len(c.Fuse.Positions),
-		len(c.Fuse.Table), c.Fuse.N, int(c.Fuse.Counter),
-	} {
-		input = binary.LittleEndian.AppendUint32(input, uint32(v))
-	}
-	input = append(input, c.Block...)
-	for _, at := range c.Fuse.Positions {
-		input = binary.LittleEndian.AppendUint32(input, at)
-	}
-	input = append(input, c.Fuse.Table...)
 	f, err := os.CreateTemp(tmp, "input")
 	if err != nil {
 		return "", err
 	}
 	defer os.Remove(f.Name())
-	_, err = f.Write(input)
+	_, err = f.Write(c.Input())
 	if closed := f.Close(); err == nil {
 		err = closed
 	}

@@ -3,6 +3,8 @@ package filterproof
 import (
 	"bytes"
 	"encoding/binary"
+
+	"github.com/roasbeef/fermion/filterproof/directsha"
 )
 
 const (
@@ -60,7 +62,10 @@ func ParseBlock(raw []byte) (*Block, bool) {
 	if r.failed || count == 0 || count > len(r.rest)/minTxSize {
 		return nil, false
 	}
-	b := &Block{Txids: make([][32]byte, count)}
+	// Txids is a view of these nodes, so that the tree can hash them where
+	// they are.
+	nodes := make([]directsha.Node, count)
+	b := &Block{Txids: directsha.Views(nodes)}
 	txs := make([][]byte, count)
 	for i := range txs {
 		before := r.rest
@@ -74,11 +79,11 @@ func ParseBlock(raw []byte) (*Block, bool) {
 	}
 	ended(PhaseParse)
 	for i, tx := range txs {
-		b.Txids[i] = doubleSHA256(tx)
+		directsha.Double(&nodes[i], tx)
 	}
 	ended(PhaseTxids)
 	b.Hash = doubleSHA256(raw[:HeaderSize])
-	root, ok := merkleRoot(b.Txids)
+	root, ok := merkleRoot(nodes)
 	if !ok || !bytes.Equal(root[:], raw[36:68]) {
 		return nil, false
 	}
@@ -141,35 +146,37 @@ func isNull(outpoint []byte) bool {
 // merkleRoot returns the root over the txids. It fails if two nodes that
 // form a pair are equal. The last node of an odd level pairs with itself,
 // which is allowed.
-func merkleRoot(txids [][32]byte) ([32]byte, bool) {
-	level := make([][32]byte, len(txids))
-	copy(level, txids)
-	var pair [64]byte
+//
+// It does not change the txids. The first level above them goes to a new
+// slice, and the others reuse it. A pair is read before its hash is
+// written, so the hash can take the place of a pair that is done.
+func merkleRoot(level []directsha.Node) ([32]byte, bool) {
+	above := make([]directsha.Node, (len(level)+1)/2)
 	for len(level) > 1 {
 		n := 0
-		for i := 0; i < len(level); i += 2 {
-			right := i
-			if i+1 < len(level) {
-				right = i + 1
-				if level[i] == level[right] {
-					return [32]byte{}, false
-				}
+		for ; 2*n+1 < len(level); n++ {
+			pair := (*[2]directsha.Node)(level[2*n:])
+			if pair[0] == pair[1] {
+				return [32]byte{}, false
 			}
-			copy(pair[:32], level[i][:])
-			copy(pair[32:], level[right][:])
-			level[n] = doubleSHA256(pair[:])
+			directsha.Pair(&above[n], pair)
+		}
+		if 2*n < len(level) {
+			last := [2]directsha.Node{level[2*n], level[2*n]}
+			directsha.Pair(&above[n], &last)
 			n++
 		}
-		level = level[:n]
+		level = above[:n]
 	}
 
-	return level[0], true
+	return directsha.Views(level)[0], true
 }
 
 func doubleSHA256(data []byte) [32]byte {
-	first := sumSHA256(data)
+	var out [1]directsha.Node
+	directsha.Double(&out[0], data)
 
-	return sumSHA256(first[:])
+	return directsha.Views(out[:])[0]
 }
 
 // reader takes fields from a serialization. After it fails it returns

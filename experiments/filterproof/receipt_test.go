@@ -3,15 +3,28 @@ package filterproof
 import (
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"os"
 	"testing"
 )
 
-// TestCyclesReceipt recomputes every journal that cycles.json records for
-// the small block. For the other blocks, it checks that both builds agree,
-// and that sorting and the hint give one filter.
+// TestCyclesReceipt checks the counts with direct SHA-256 calls, and those
+// from before them with go-zkvm's package. The two have to hold the same
+// journals. The second is a record of an older guest.
 func TestCyclesReceipt(t *testing.T) {
-	raw, err := os.ReadFile("cycles.json")
+	now := checkCycles(t, "cycles.json")
+	before := checkCycles(t, "cycles-package.json")
+	if !maps.Equal(now, before) {
+		t.Error("the two guests gave different journals")
+	}
+}
+
+// checkCycles recomputes every journal that a file records for the small
+// block. For the other blocks, it checks that both builds agree, and that
+// sorting and the hint give one filter. It returns the journals.
+func checkCycles(t *testing.T, path string) map[string]string {
+	t.Helper()
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,4 +120,6 @@ func TestCyclesReceipt(t *testing.T) {
 			t.Errorf("%s refused %d bad claims, not %d", build, got, want)
 		}
 	}
+
+	return journals
 }

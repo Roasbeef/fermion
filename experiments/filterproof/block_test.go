@@ -5,6 +5,8 @@ import (
 	"encoding/binary"
 	"fmt"
 	"testing"
+
+	"github.com/roasbeef/fermion/filterproof/directsha"
 )
 
 // testTx is a transaction to serialize without witnesses.
@@ -217,20 +219,52 @@ func TestParseBlockRejects(t *testing.T) {
 	}
 }
 
+// nodesOf copies hashes to aligned nodes.
+func nodesOf(hashes [][32]byte) []directsha.Node {
+	nodes := make([]directsha.Node, len(hashes))
+	copy(directsha.Views(nodes), hashes)
+
+	return nodes
+}
+
+// TestParseKeepsTxids checks that folding the tree leaves the txids alone.
+func TestParseKeepsTxids(t *testing.T) {
+	var txs [][]byte
+	for n := byte(0); n < 23; n++ {
+		tx := testTx{
+			spends:  [][]byte{outpoint([32]byte{n}, 1)},
+			scripts: []string{string(make([]byte, n))},
+		}.serialize()
+		if n == 0 {
+			tx = coinbase("miner").serialize()
+		}
+		txs = append(txs, tx)
+		b, ok := ParseBlock(serializeBlock(txs...))
+		if !ok || len(b.Txids) != len(txs) {
+			t.Fatalf("rejected %d transactions", len(txs))
+		}
+		for i, tx := range txs {
+			if b.Txids[i] != doubleSHA256(tx) {
+				t.Fatalf("txid %d of %d changed", i, len(txs))
+			}
+		}
+	}
+}
+
 // TestMerkleRoot compares the roots with a direct fold for every size up
 // to 40, with an equal pair rejected at each place.
 func TestMerkleRoot(t *testing.T) {
 	var leaves [][32]byte
 	for n := 1; n <= 40; n++ {
 		leaves = append(leaves, doubleSHA256([]byte{byte(n)}))
-		got, ok := merkleRoot(leaves)
+		got, ok := merkleRoot(nodesOf(leaves))
 		if !ok || got != rawRoot(leaves) {
 			t.Fatalf("wrong root for %d leaves", n)
 		}
 		for i := 0; i+1 < n; i += 2 {
 			bad := append([][32]byte{}, leaves...)
 			bad[i+1] = bad[i]
-			if _, ok := merkleRoot(bad); ok {
+			if _, ok := merkleRoot(nodesOf(bad)); ok {
 				t.Fatalf("accepted an equal pair at %d of %d", i, n)
 			}
 		}
@@ -245,11 +279,11 @@ func TestMerkleRootInnerPair(t *testing.T) {
 		six = append(six, doubleSHA256([]byte{n}))
 	}
 	eight := append(six[:6:6], six[4], six[5])
-	root, ok := merkleRoot(six)
+	root, ok := merkleRoot(nodesOf(six))
 	if !ok || root != rawRoot(eight) {
 		t.Fatal("the test needs two lists with one root")
 	}
-	if _, ok := merkleRoot(eight); ok {
+	if _, ok := merkleRoot(nodesOf(eight)); ok {
 		t.Fatal("accepted an equal pair of inner nodes")
 	}
 }
