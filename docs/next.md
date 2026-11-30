@@ -5,7 +5,8 @@ commits on `main` add the retrieval study, the documentation audit, the
 membership-first read, the filter floor, the header epoch probe and its CPU
 proof, all recorded on 2026-11-27. Commits through `a88bdc3` add two Metal
 proving lanes, the accelerated 16-header guest and the full header step,
-recorded through 2026-11-29. A new
+recorded through 2026-11-29. The joined proof of epochs 483 and 484 was
+recorded on 2026-11-30 UTC. A new
 contributor can reproduce the historical wallet lookup, compare its bandwidth
 with filters, run one wallet through six private-retrieval families in Go, or
 verify a real Bitcoin header-work receipt.
@@ -28,7 +29,7 @@ filters and about 150 times the projected two-replica restore.
 
 - **Block headers: yes, and cheaply.** One epoch of 2,016 modern headers
   costs a Go guest 5.35 million cycles on the reduced statement and 5.90
-  million under the full header rules, with go-zkvm's SHA-256 accelerator,
+  million under the first full header rules, with go-zkvm's SHA-256 accelerator,
   measured in the executor. The whole chain projects to 2.9 billion cycles. The client keeps tip selection among peers, a short raw
   tail, a Merkle path per header it needs and its own clock check.
 - **Filter headers: yes, at about ten thousand times the work per block.**
@@ -61,69 +62,62 @@ filters and about 150 times the projected two-replica restore.
   segment, against 162,751 and three. It proves in 10.9 seconds on the
   M4 Max CPU. Both receipts are checked in and verify with the unmodified
   library. [Measurement](../experiments/headerproof/measurement-accel.json)
-- **The full header step is written and accepts the whole chain natively.**
-  It adds the retarget, median time past and 256-bit chainwork to the
-  probe statement and keeps one commitment over every block hash. Run from
-  genesis it accepts all 977,759 later headers, and its chainwork equals
-  the values Bitcoin Core 28.0, 29.0 and 30.0 publish at three heights. A
-  Go guest runs it over epoch 484 in 5.90 million cycles, 14% more than the
-  reduced run's hashing and commitment, so the chain projects to 2.9
-  billion. It is not proved and does not verify a previous receipt yet.
+- **The full header step accepts the whole chain natively.** It adds the
+  version floors, the retarget, median time past and 256-bit chainwork to
+  the probe statement and keeps one commitment over every block hash. Run
+  from genesis it accepts all 977,759 later headers, and its chainwork
+  equals the values Bitcoin Core 28.0, 29.0 and 30.0 publish at three
+  heights. A Go guest runs it over epoch 484 in 5.94 million cycles, so the
+  chain projects to 2.9 billion.
   [Step](../experiments/chainproof/README.md#the-full-header-step) ·
   [Chain receipt](../experiments/chainproof/chain.json)
+- **Two epochs are joined in one receipt.** It starts at the pinned anchor
+  before epoch 483, ends at height 977,759 and is 223,959 bytes, the size of
+  the epoch 483 receipt it verifies. The unmodified CPU library verifies it
+  in a fresh process. Joining adds 34,875 cycles. The joined proof took
+  421.2 seconds against 363.8 for a control, but times rose through the run,
+  so the difference includes drift.
+  [Two joined epochs](../experiments/chainproof/README.md#two-joined-epochs)
 
 The brief has the statements to build, ten ordered steps with acceptance
 checks, the toolchain commands that worked on Linux and macOS, and the
-session measurements that still need a checked-in command. Steps 1 to 4
+session measurements that still need a checked-in command. Steps 1 to 5
 are done. [Proof wave brief](proof-wave.md) ·
 [Probe and receipt](../experiments/chainproof/README.md)
 
-### Next: step 5, compose two epochs
+### Next: the CUDA row, then step 6
 
-The goal is a succinct receipt whose journal names height 977,759 and starts
-from the state at the end of epoch 482. It needs four pieces that do not
-exist yet. The first three points below are my reading of the code and of
-go-zkvm's [composition notes](https://github.com/Roasbeef/go-zkvm/blob/b301a319944e48a6498f8f84ddf680a6f4b23a1f/docs/recursion-composition.md),
-not something a run has confirmed.
-
-1. **Epoch 484 has to start from epoch 483's end state.** The anchor-built
-   state the tests use has an empty commitment and a zero largest timestamp,
-   so its digest differs from the digest of a state that epoch 483 ended at.
-   A receipt for epoch 484 proved from that anchor cannot be composed. Prove
-   epoch 483 from the anchor at height 973,727, then epoch 484 from the end
-   state of the first.
-2. **The step image ID has to enter as data.** A guest cannot hold its own
-   image ID, since the ID is a hash of the binary. The journal should carry
-   the ID the step verified against, the first step needs a way to say it
-   has no predecessor, and the final verifier should compare that field with
-   the ID in the receipt. Settle this before writing the guest.
-3. **Composition goes through assumptions.** The guest calls
-   `zkvm.Verify(imageID, journal)` and the host passes the predecessor's
-   succinct receipt in `host.ProveRequest.Assumptions`. The pinned library
-   has the field, so no host change is expected. Resolving the assumption
-   runs in the recursion prover, which is CPU-only on this laptop.
-4. **Fixtures and a prove script.** `chain -fixtures` writes only the epoch
-   484 context, the retarget records and the first twelve headers. It needs
-   the eleven context headers ending at 973,727, the chainwork there and the
-   first timestamp of epoch 482, with a test that reads them. `prove.sh` is
-   written for the reduced epoch guest, so the step guest needs its own
-   script, receipts and checked-in measurement.
-
-*Acceptance:* a succinct receipt for epochs 483 and 484 that verifies in a
-fresh process against its image ID with development mode off, a journal
-that names height 977,759 and the epoch 482 starting digest, and a receipt
-the size of the earlier ones (223 kB class). *Failure cases:* a predecessor
-receipt for another image, a predecessor whose end digest differs from the
-start digest, and a missing predecessor on a step that claims one. Record
-the added recursion time. At the measured rates a 6 million cycle step is a
-projected 8 minutes on the CPU and 5 on the hybrid lane, per epoch.
+1. **Measure one NVIDIA GPU.** The user can rent GPUs on RunPod. The
+   [steps](../experiments/chainproof/RUNPOD.md) prove the guest binary the
+   local run proved, so the image ID is the same. They have not been run and
+   no CUDA build has been tried. Agree on the GPU and hourly price with the
+   user before creating a pod. The steps copy `experiments/chainproof`,
+   which is private, to the pod. `compose.sh` writes `step.bin`, which is
+   not checked in. The copy from the recorded run is on the M4 Max, under
+   `runs/step5-hybrid-20261130` in the toolchain directory.
+   *Acceptance:* the pod's joined receipt verifies on a local machine with
+   the unpatched CPU library, under image ID
+   `e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86`, and
+   the GPU samples show that the GPU was used.
+2. **Decide how step 6 runs epochs in parallel.** The joined step takes its
+   predecessor's finished receipt, so a chain of them runs in order. At the
+   joined proof's time, 485 epochs project to about 57 hours on the hybrid
+   lane. More GPUs do not shorten that. One candidate is a guest that joins
+   adjacent receipts whose digests match. The other is a host that resolves
+   predecessors after the segments are proved. Neither has been tried.
+   Decide before renting more than one GPU for the chain.
+3. **Repeat the join measurement on a quiet machine** if its cost affects
+   that decision. Alternate the control and joined proofs to separate the
+   added time from the drift.
 
 Before planning a long proof on the full Metal lane, sample power and GPU
 frequency during a run under the full-size charger and the high power mode.
-Two questions are open for the user: whether an NVIDIA machine is reachable
-for a measured CUDA row, and whether they can run `sudo powermetrics` during
-a full Metal proof to explain why that lane slowed from 205.7 to 254.1
-seconds.
+One question is open for the user: whether they can run `sudo powermetrics`
+during a full Metal proof to explain why that lane slowed from 205.7 to
+254.1 seconds.
+
+CI on `5898b85` failed only because the ProVerif download returned HTTP 503
+four times, so that model did not run. It has not been rerun.
 
 Left open on purpose: `origin/ccr-4ec326b5-9lkz6z` still holds
 cloud-authored commits with the old authorship, and commit `5a8ed0c`'s
@@ -144,8 +138,8 @@ catalog.
 | Rollover and wallet recovery | Admission binds replicas, control and expiration to the pinned archive. The wallet reference verifies both derivation branches, commits a block-hash cursor and runs Neutrino from its successor. [Admission RFC](../rfc/archive-discovery.md) · [Wallet handoff](wallet-archive-handoff.md) | A live wallet supplies descriptors, durable storage and an active-chain source. The test drives the real rescan actor on a fixture chain. |
 | Transaction bodies | Compare a direct lookup with two fixed-shape XOR layouts. Verify stripped inclusion or check the entire block and witness commitment. [Body retrieval profiles](../rfc/private-body-retrieval.md) | Compact inclusion uses an independently trusted tree width. The clear body add-on in the YPIR comparison is a computed payload lower bound. |
 | Header work | An accelerated Go zkVM guest verifies mainnet headers 32,256–32,271 across a retarget. Two 223,455-byte succinct receipts are checked in, one per guest build, and each includes the 140-byte public journal. The newer guest runs in 92,614 user cycles and proves in 10.9 seconds on an M4 Max CPU. [Xeon proof](../experiments/headerproof/measurement.json) · [M4 Max proof](../experiments/headerproof/measurement-accel.json) · [Independent verification](../experiments/headerproof/README.md) | The verifier pins anchor, work and time context. A fresh verifier took 22 ms on the measured Xeon and 10.7 ms on the M4 Max. Recursion across intervals, phone performance and index construction remain open. |
-| Header epoch probe | A Go guest hashes, links and target-checks mainnet epoch 484 and commits a Merkle root over its block hashes. The executor run counts cycles, and a succinct receipt for the same guest verifies in a fresh process. [Probe and receipts](../experiments/chainproof/README.md) | The receipts are for a reduced statement with no retarget, median time past or chainwork. Proved on one laptop, on its CPU and on two Metal lanes. No composition. |
-| Full header step | Native Go applies mainnet's header rules to a 128-byte state plus commitment peaks. From genesis it accepts every header to height 977,759 in 0.35 seconds and matches Bitcoin Core's published chainwork at three heights. A guest build runs epoch 484 in 5.90 million cycles. [Step and receipts](../experiments/chainproof/README.md#the-full-header-step) | Not proved. No check of the header version floors. The starting state is a witness until a step verifies the receipt before it. One source for the header files. |
+| Header epoch probe | A Go guest hashes, links and target-checks mainnet epoch 484 and commits a Merkle root over its block hashes. The executor run counts cycles, and a succinct receipt for the same guest verifies in a fresh process. [Probe and receipts](../experiments/chainproof/README.md) | The receipts are for a reduced statement with no retarget, median time past or chainwork. Proved on one laptop, on its CPU and on two Metal lanes. The full step below is the one that composes. |
+| Full header step | Native Go applies mainnet's header rules, including the version floors, to a 128-byte state plus commitment peaks. From genesis it accepts every header to height 977,759 in 0.32 seconds and matches Bitcoin Core's published chainwork at three heights. Epochs 483 and 484 are proved and joined in one 223,959-byte receipt. [Step and receipts](../experiments/chainproof/README.md#the-full-header-step) · [Joined proof](../experiments/chainproof/README.md#two-joined-epochs) | The verifier has to pin the image ID and the anchor at height 973,727, and has to compare the largest timestamp with its own clock. The command here does not check a clock. Joined steps run in order. One join on one laptop, with no CUDA run. One source for the header files. |
 | UTXO and Lightning | Verify a height-9 output before and after its spend, then exercise signed open, closed and omitted channel announcements against a pinned corpus and funding state. [UTXO profile](../rfc/utxo-proof.md) · [Channel profile](../rfc/channel-root-profile.md) | These native verifiers need an authenticated checkpoint and corpus. A succinct proof of construction and broader gossip coverage remain open. |
 | Modern P2P filter floor | Rebuild every basic and type-restricted filter of mainnet epoch 484 from raw blocks, equal to block-dn's bytes, and price strict, staged, flavored and range designs on a held-out week. [Experiment and receipt](../experiments/filterfloor/README.md) | One epoch and synthetic wallets. Tuned and flavored filters have no commitment chain. No peer protocol ran. |
 | Historical P2P filters | Replay classic filters, staged requests, grouped requests and range refinement on windows of up to 8,192 early mainnet blocks, after replaying 14,132 for prevouts. [Replay and break-even table](../experiments/filterreplay/README.md) · [Peer architecture](progressive-runtime-architecture.md) | Occupancy changes the result. The selective and range figures state their partial-negative and projection trust assumptions. Modern traces and physical arm64 measurements are outstanding. |
@@ -205,8 +199,8 @@ Projected to a 128 GiB table, the batched two-replica restore is 0.75 MB for 41 
 2. Connect the body and wallet references to a live wallet descriptor and
    store, extend receive and change lookahead after an on-chain hit, and
    exercise a private body layout on block-derived history. [Bodies #8](https://github.com/Roasbeef/fermion/issues/8) · [Wallet #9](https://github.com/Roasbeef/fermion/issues/9)
-3. Run the proof wave from its step 5: compose two epochs, prove
-   the chain, then count and prove filter derivation on real blocks. Bind
+3. Run the proof wave: measure a CUDA row, choose how epochs are proved in
+   parallel, prove the chain from step 6, then count and prove filter derivation on real blocks. Bind
    a separate extraction claim to the header commitment afterwards.
    Measure the folding alternative on the same workload and take the UTXO
    verifier to a physical phone. [Brief](proof-wave.md#steps) · [Proofs #10](https://github.com/Roasbeef/fermion/issues/10) · [UTXO #11](https://github.com/Roasbeef/fermion/issues/11)

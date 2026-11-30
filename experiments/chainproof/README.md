@@ -11,10 +11,13 @@ added to the fork proves the same guest in **247.7 seconds**, 1.74 times
 the CPU rate, and in 253.5 to 261.4 seconds in three later runs. Moving the
 check polynomial to the GPU as well gave 205.7 to 254.1 seconds over three
 runs, so its gain over the hybrid lane is not stable on this laptop.
-The full header step, with the retarget, median time past and chainwork,
-costs **5.90 million cycles** for the same epoch and accepts every mainnet
-header from genesis natively. It is counted and not yet proved.
-[The full header step](#the-full-header-step)
+The full header step, with the version floors, retarget, median time past
+and chainwork, costs **5.94 million cycles** for the same epoch and accepts
+every mainnet header from genesis natively. Epochs 483 and 484 are proved
+with it and **joined in one 223,959-byte receipt** that starts at a pinned
+anchor and ends at height 977,759.
+[The full header step](#the-full-header-step) ·
+[Two joined epochs](#two-joined-epochs)
 [Cycle receipt](cycles.json) · [CPU proof receipt](proof.json) ·
 [Hybrid Metal receipt](proof-metal-hybrid.json) ·
 [Back-to-back runs](backtoback) ·
@@ -281,9 +284,10 @@ of the 16-header guest ran at the start of the gap before run 5.
 
 The step is the statement a recursive proof of the chain would repeat. A
 state holds what the rules for the next header depend on, and `Extend`
-applies a run of headers to it. Each header has to link to the tip, carry
-the target the retarget rule gives, have a timestamp above the median of the
-last eleven, and hash at or below the target. The step adds each block's
+applies a run of headers to it. Each header has to link to the tip, meet the
+version floor for its height, carry the target the retarget rule gives, have
+a timestamp above the median of the last eleven, and hash at or below the
+target. The step adds each block's
 work to a 256-bit chainwork and appends each block hash to a Merkle
 commitment. The arithmetic is four 64-bit limbs with no `math/big`, so the
 guest does not link it.
@@ -299,17 +303,22 @@ guest does not link it.
 | Largest timestamp applied | 4 | The verifier's clock check |
 | Leaf count and one peak per set bit of it | 4 + 32 each | The header commitment |
 
-A step journal is the eight-byte tag `BTCMAIN2`, the SHA-256 of the encoded
-starting state and the encoded ending state. For epoch 484 from the block
-before it that is 360 bytes. At height 977,759 from genesis the state is 608
-bytes with 15 peaks.
+A step journal is the eight-byte tag `BTCMAIN3`, the step guest's image ID,
+the SHA-256 of the first encoded starting state and the encoded ending state.
+For one or two epochs from a fresh anchor that is 392 bytes. At height
+977,759 from genesis the state alone is 608 bytes with 15 peaks.
 
-- **The starting state is a witness.** The guest does not check it against
-  anything. A verifier accepts a journal for a starting digest it trusts, or
-  one that another journal ends at. Two steps over a split run end at the
-  state one step reaches, and the second names the digest of the first's
-  ending state. That equality is what a later step will check with a
-  receipt in place of trust.
+- **A first step takes a starting state.** The guest does not check that
+  state against anything. The journal names its digest, and a verifier
+  accepts only a digest it pins.
+- **A later step takes the journal before it.** It verifies a receipt for
+  that journal and continues from the state it ends at. There is no separate
+  starting state, so the two cannot differ. The first starting digest
+  carries over.
+- **The image ID is an input.** A guest cannot hold its own ID. A later step
+  requires the earlier journal to name the ID it verifies the receipt
+  against. The final verifier requires the journal to name the ID the last
+  receipt verifies against. Together these mean one guest ran every step.
 - **One commitment over all block hashes.** The peaks fold to the same root
   `Root` gives for the same leaves, so the probe's openings work unchanged
   with the leaf count. A step can end anywhere in an epoch. The brief had
@@ -323,9 +332,13 @@ bytes with 15 peaks.
   count/2 of the sorted timestamps. A timestamp is above it exactly when
   more than count/2 of them are smaller, so the step counts. The test
   compares that with a sort for every count from one to eleven.
-- **Not checked.** The header version floors of BIP 34, 66 and 65. The step
-  also rejects a compact target with a size below three bytes, which Bitcoin
-  Core would accept and mainnet has never used.
+- **Version floors.** Headers need version two from height 227,931, three
+  from 363,725 and four from 388,381, the heights btcd uses for BIP 34, 66
+  and 65. Versions compare as signed integers.
+  [BTCDPARAMS](../../raw/sources.md)
+- **Stricter than Bitcoin Core in one place.** The step rejects a compact
+  target with a size below three bytes, which Core would accept and mainnet
+  has never used.
 
 ### Every mainnet header, natively
 
@@ -337,7 +350,7 @@ diff /tmp/chain.json experiments/chainproof/chain.json
 
 The command fetches block-dn's ten bulk header files, 78.2 MB, into the data
 directory when they are missing, and runs the step from the genesis header to
-height 977,759. It took 0.35 seconds on the M4 Max, a session measurement
+height 977,759. It took 0.32 seconds on the M4 Max with the version floors, a session measurement
 from the command's log that the receipt does not hold. Nothing in the files is
 trusted: the first header has to hash to the genesis hash and the last to
 the hash the filter floor experiment pins. [Receipt](chain.json) ·
@@ -354,9 +367,10 @@ the hash the filter floor experiment pins. [Receipt](chain.json) ·
   those heights, at the anchor and at the tip. Past height 912,683 the
   chainwork rests on that second sum and on the retargets.
   [Published values](../../raw/sources.md)
-- **The fixtures come from the same run.** `-fixtures` writes the eleven
-  headers that end at height 975,743, one 16-byte record per retarget
-  boundary and the first twelve headers of the chain. The native tests read
+- **The fixtures come from the same run.** `-fixtures` writes the headers of
+  epoch 483, the eleven headers that end at heights 973,727 and 975,743, one
+  16-byte record per retarget boundary and the first twelve headers of the
+  chain. The native tests read
   them and the receipt, so they need no download.
 
 ### What the native tests reject
@@ -392,7 +406,8 @@ and rounds it away.
   `u256.go`, such as dropping the link check, halving a clamp or removing
   the cap at the limit, were each run against the tests. 22 fail. The last
   rewrites an index to an equal value. This was a session check with no
-  checked-in command.
+  checked-in command. It predates the version floors and the joined journal,
+  and was not repeated for them.
 - **The arithmetic has a second implementation.** The tests compare the
   retarget, the work per block and the compact encoding with `math/big`
   versions on 45,000 random inputs, the 484 mainnet boundaries and both
@@ -401,21 +416,24 @@ and rounds it away.
 ### Cycles for the step
 
 `cycles.sh` builds a second guest that reads a starting state and a run,
-calls the same `CheckStep` and commits the journal. The host compares the
-journal with the native one. [Receipt](step-cycles.json) ·
+calls the same `CheckFirst` and commits the journal. The host compares the
+journal with the native one. These are first steps. A step with a
+predecessor needs a receipt, so the [joined proof](#two-joined-epochs)
+counts that one. [Receipt](step-cycles.json) ·
 [Guest](stepguest/main.go)
 
 | Phase | TinyGo `-opt=z` | TinyGo `-opt=2` |
 | --- | ---: | ---: |
-| Read 128 bytes of state and 161,280 of headers | 137,454 | 137,446 |
-| The step over 2,016 headers | 5,901,846 | 6,263,517 |
-| per header | 2,928 | 3,107 |
-| Total | 6,039,300 | 6,400,963 |
+| Read 44 bytes of fixed input, 128 of state and 161,280 of headers | 137,691 | 137,635 |
+| The step over 2,016 headers | 5,938,304 | 6,362,117 |
+| per header | 2,946 | 3,156 |
+| Total | 6,076,084 | 6,499,840 |
 
-- **The missing rules cost 14%.** The reduced run spent 5,161,526 cycles on
-  the same hashing and commitment at `-opt=z`. The step adds 367 per
-  header for the median, the chainwork and the state.
-- **Optimizing for speed costs 6% here.** It saved 3% on the reduced run.
+- **The missing rules cost 15%.** The reduced run spent 5,161,526 cycles on
+  the same hashing and commitment at `-opt=z`. The step adds 385 per
+  header for the version, the median, the chainwork and the state. Before
+  the version floors and the new journal it took 5,901,846, 0.6% less.
+- **Optimizing for speed costs 7% here.** It saved 3% on the reduced run.
   The cause was not examined.
 - **A sorted median cost 7% more.** The first version sorted the eleven
   timestamps for each header and took 6,341,672 cycles. That figure is a
@@ -425,6 +443,91 @@ journal with the native one. [Receipt](step-cycles.json) ·
   guest halts with status 1, so the host's evidence is an empty output. An
   accepting guest prints its journal and a panicking one prints the panic,
   and the host fails on either.
+
+## Two joined epochs
+
+[compose.sh](compose.sh) builds the step guest and makes three proofs. It
+takes the same inputs as `prove.sh`. [Measurement](compose.json) ·
+[Prover](compose/main.go)
+
+```sh
+experiments/chainproof/compose.sh GO_ZKVM TINYGO PLATFORM_ARCHIVE KERNEL_ELF \
+  HOST_LIBRARY RISC0 metal-hybrid OUT_DIR
+RISC0_DEV_MODE=0 OUT_DIR/compose -verify -lib HOST_LIBRARY \
+  -image e06820b5c640e70f2c011a3d10fad58e89fcc5bdcc92c112aa47e8c82787cb86 \
+  -data experiments/chainproof \
+  -receipt experiments/chainproof/testdata/step-484.receipt
+```
+
+The three proofs ran once, in this order, on the hybrid Metal lane of an
+Apple M4 Max, on 2026-11-30 UTC.
+
+| Proof | User cycles | Segments | Prove time | Receipt |
+| --- | ---: | ---: | ---: | ---: |
+| Epoch 483, first step from the anchor at 973,727 | 6,112,228 | 7 | 343.0 s | 223,959 B |
+| Epoch 484 from the same state with no predecessor, the control | 6,113,081 | 7 | 363.8 s | 223,959 B |
+| Epoch 484 joined to the epoch 483 receipt | 6,147,956 | 7 | 421.2 s | 223,959 B |
+
+- **The receipt does not grow.** The joined receipt is the size of the one
+  it verifies. Its journal starts at the anchor before epoch 483 and ends at
+  height 977,759. The commitment covers 4,032 block hashes.
+- **Joining adds 34,875 user cycles** over the control.
+- **The added time is not well measured.** The joined proof took 57.4
+  seconds longer than the control. The control took 20.8 seconds longer than
+  the epoch 483 proof, with 853 more cycles. Times rose through the run, and
+  the cause was not measured. Light work, including Cargo dependency
+  resolution and script checks, ran on the machine during the proofs. It was
+  on a 60 W adapter in the automatic power mode with its battery at 16% to
+  19%. Treat 57.4 seconds as one sample that includes this drift.
+- **The peak of 9.7 GB resident memory covers all three proofs.**
+- **The unmodified library accepts the joined receipt.** The CPU library
+  built from the pin at `2da8bf6dff33` verified it in a fresh process in
+  15.9 ms, a session measurement. The verifier pins the image ID and the
+  anchor and takes the journal from the receipt. It rejected epoch 483's
+  receipt in place of the joined one, and refused to run in development
+  mode.
+
+Before the control and joined proofs, the executor ran the second step on
+six bad inputs. The first four pass every native check, so only the missing
+receipt stops them.
+
+| Input | Result |
+| --- | --- |
+| No predecessor receipt | No receipt found to resolve the assumption |
+| The predecessor and the input both name another image | Same |
+| The predecessor has another start | Same |
+| The predecessor has more chainwork | Same |
+| Only the input names another image | The guest halts with status 1 |
+| The headers skip a block | The guest halts with status 1 |
+
+The verifier rejects another image ID and another pinned start. The
+`RejectedClaims` list in `compose.json` also has seven changed expected
+journals. The library compares an expected journal after it verifies the
+proof, so those seven do not test the proof. `-verify` does that separately.
+The receipt holds the journal twice. The command changes the tag, image ID,
+starting digest, tip, height, chainwork or last peak in both copies, so the
+copies still agree. Each forged receipt fails in the library, because its
+claim no longer matches the hash the proof outputs.
+
+A guest that panics also exits with status 1 and no journal. The last two
+rows of the table cannot tell that from a deliberate halt. The native
+statement rejects both inputs. A distinct exit status would change the image
+ID, so it waits for the next guest change. The native tests recompute the journals in `compose.json`
+and hash the two stored receipts. They do not verify a proof.
+
+A predecessor that ends at another state is not in the table, because a
+later step has no second state to disagree with.
+
+- **Steps joined this way run in order.** go-zkvm's host takes the
+  predecessor's finished receipt as an input, so epoch N waits for epoch
+  N - 1. More GPUs do not shorten that chain. Proving epochs in parallel
+  needs another design. One is a guest that joins receipts whose end and
+  start digests match. Each epoch's starting state can be computed natively
+  first. Another is to prove the segments first and resolve the predecessors
+  later. The pinned RISC Zero source has a separate resolve step, but the
+  host does not expose it. Neither has been tried.
+- **A CUDA run is prepared and has not been tried.** The
+  [RunPod steps](RUNPOD.md) prove the same guest binary on one NVIDIA GPU.
 
 ## Projection
 
@@ -437,10 +540,12 @@ here measured. At the measured CPU rate 485 epochs take about 58 hours on
 this laptop before any folding, and about 33 hours on the hybrid lane.
 Both are projections.
 
-The full step costs 2,996 cycles per header with its read, which projects
-to 2.9 billion cycles for the chain. No proof of the step has run. If it
-proves at the rates the reduced guest did, the chain takes about 65 hours
-on the CPU and about 38 on the hybrid lane before folding.
+The full step costs 3,014 cycles per header with its read, which projects
+to 2.9 billion cycles for the chain. If all 485 epochs took as long as the
+joined proof and ran in order, the chain would take about 57 hours on the
+hybrid lane. At the first proof's time it would take about 46 hours. Both
+are projections from single proofs in a run whose times rose. A longer chain
+also has up to 15 peaks in its state, and neither proof had more than six.
 
 An opening for one header under an epoch root is at most eleven siblings,
 352 bytes, checked by the native tests for every index.
@@ -449,8 +554,9 @@ An opening for one header under an epoch root is at most eleven siblings,
 
 - **One machine, three back-to-back runs per lane.** The CPU proof is one
   run from an earlier session. The full Metal time ranged from 205.7 to
-  254.1 seconds for a cause that was not measured. Composition of two
-  receipts is unmeasured.
+  254.1 seconds for a cause that was not measured. The joined proof is one
+  run, and its added time includes drift. Longer chains of joined receipts
+  are unmeasured.
 - **The Metal lanes have had one independent read and no upstream review.**
   They are a new prover file, a refactor of the CPU circuit layer and a
   source translator in the build script, selected by default on macOS
@@ -462,14 +568,18 @@ An opening for one header under an epoch root is at most eleven siblings,
   build took them from RISC Zero's local kernel cache, compiled in August
   2025 and keyed by source hash. A machine without that cache needs the
   Xcode Metal toolchain to build either lane.
-- **The receipts are for the reduced statement.** The full step is tested
-  natively and counted in the executor. It is not proved, and it does not
-  verify a previous receipt yet.
+- **Most receipts are for the reduced statement.** Only
+  `step-483.receipt` and `step-484.receipt` prove the full step. The lane
+  comparisons use the reduced one.
+- **The anchor is trusted.** The joined receipt starts at height 973,727,
+  not genesis. The verifier pins that block's hash, chainwork and epoch
+  start.
 - **One source for the chain.** The whole-chain run reads one server's
   header files. The genesis hash, the tip hash and three published
   chainwork values bound what that server could have changed.
-- **One epoch.** The fixture is the epoch the filter floor experiment
-  fetched, from one source, pinned by its last hash.
+- **Two epochs.** Epoch 484 is the one the filter floor experiment fetched,
+  pinned by its last hash. Epoch 483 comes from the bulk header files and
+  links to it.
 - **Unpinned build inputs.** The run used the TinyGo release compiler with
   the fork's target and runtime copied over it, as the 16-header measurement
   did, and a platform archive built from the fork's script. The proof used

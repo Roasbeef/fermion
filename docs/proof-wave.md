@@ -7,7 +7,8 @@ whole header chain and then of filter derivation. Nothing in it is adopted
 by an RFC. [Handoff](next.md) · [Proof notes](../wiki/proofs.md) ·
 [Proofs #10](https://github.com/Roasbeef/fermion/issues/10)
 
-Steps 1 to 4 are done. Start at [step 5](#steps). The base revision is
+Steps 1 to 5 are done. Start at [step 6](#steps), which needs a design
+decision first. The base revision is
 the commit on `main` that added this file.
 
 ## The question
@@ -77,7 +78,8 @@ downloaded and compares one root, so the commitment adds no bytes per block.
 | Session, not reproduced by a checked-in command | The 16-header guest rebuilt at go-zkvm `b301a319944e` with the count taken inside the guest: 154,425 cycles on the old `zkvm.SumSHA256` path, 83,953 with `accel/sha256`, 77,822 with `accel/sha256` and `-opt=2` | [Below](#session-measurements) |
 | Session, not reproduced by a checked-in command | Per block of epoch 484: 4,199 transactions, 743,119 B stripped, 18,012 compressions for txids, 4,203 Merkle nodes, 6,821 distinct previous transactions of which 2,562 are in the same block | [Below](#session-measurements) |
 | Measured, native | The full header step accepts every mainnet header from genesis to height 977,759: 484 retargets reproduce the chain's own targets, and the tip hash and chainwork equal the values Bitcoin Core 28.0, 29.0 and 30.0 publish at heights 856,760, 886,157 and 912,683 | [Receipt](../experiments/chainproof/chain.json) |
-| Measured, executed | The full header step on epoch 484 from the block before it: 5,901,846 cycles, 2,928 per header, 6,039,300 with the read. 14% more than the reduced run's hashing and commitment. Seven invalid inputs halt without a journal | [Receipt](../experiments/chainproof/step-cycles.json) |
+| Measured, proved | Epochs 483 and 484 with the full header step, joined: a 223,959 B succinct receipt from a pinned anchor to height 977,759, on the hybrid Metal lane. 343.0 s for epoch 483, 363.8 s for an unjoined control of epoch 484 and 421.2 s for the joined proof, one run each with times rising. Joining adds 34,875 user cycles. The unmodified CPU library verifies the joined receipt | [Measurement](../experiments/chainproof/compose.json) |
+| Measured, executed | The full header step on epoch 484 from the block before it: 5,938,304 cycles, 2,946 per header, 6,076,084 with the read. 15% more than the reduced run's hashing and commitment. Seven invalid inputs halt without a journal | [Receipt](../experiments/chainproof/step-cycles.json) |
 | Projected | 2.9 billion cycles for the full header step over 977,760 headers, and 2.6 billion for the reduced statement | [Chain proof probe](../experiments/chainproof/README.md#projection) |
 | Modeled | About 40 million cycles of hashing per block to derive a basic filter with authenticated spent scripts, about 16 million for a created-only filter | [Below](#filter-derivation-model) |
 
@@ -114,21 +116,21 @@ Go first, with a build-tagged hash, as the probe does.
 **Header step.** The input is the previous journal and a run of headers.
 The guest calls `zkvm.Verify` on its own image ID and the previous journal,
 checks the run and commits the next journal. The journal holds what the
-next step needs and nothing else. Step 4 built the state and the rules
-without the `zkvm.Verify` call, and its journal differs from this proposal
-in the three rows marked below.
+next step needs and nothing else. Step 4 built the state and the rules, and
+step 5 added the `zkvm.Verify` call. The table marks where they differ from
+this proposal.
 [State and rules](../experiments/chainproof/README.md#the-full-header-step)
 
-| Journal field | Why | As built in step 4 |
+| Journal field | Why | As built |
 | --- | --- | --- |
-| Network tag and anchor hash | Domain separation and the starting point | The tag `BTCMAIN2` and the SHA-256 of the encoded starting state. The digest binds the anchor hash with the chainwork and epoch time the anchor hash alone does not fix |
+| Network tag and anchor hash | Domain separation and the starting point | The tag `BTCMAIN3` and the SHA-256 of the first encoded starting state, carried through every step. The digest binds the anchor hash with the chainwork and epoch time the anchor hash alone does not fix |
 | Tip hash and height | The claim | As proposed |
 | Chainwork, 32 bytes | Tip selection. The pinned experiment's 64-bit work encoding does not reach modern heights | As proposed, big-endian |
 | Compact target and epoch start time | The next retarget | As proposed |
 | Last eleven timestamps | Median time past for the next header | As proposed, one slot per height mod 11 |
 | Largest timestamp seen | The client's clock check | As proposed |
 | Header commitment | Single-header openings. A root of per-epoch roots, appended as a Merkle mountain range | One append-only commitment over every block hash. Its root equals the probe's root over the same leaves, and a step can end inside an epoch |
-| Step image ID | The verifier pins one ID for every step | Not present. It arrives with the `zkvm.Verify` call in step 5 |
+| Step image ID | The verifier pins one ID for every step | An input. Each later step requires its predecessor to name the same ID, and the final verifier compares it with the receipt's |
 
 **Filter step.** The input adds the stripped block and, for a basic filter,
 each previous transaction a block input spends from another block. The
@@ -196,8 +198,8 @@ the GPU, the backend and the segment size.
    rejected. The sixth, a timestamp past a supplied ceiling, has no guest
    check: the state reports the largest timestamp for the verifier's
    clock. Four wrong retargets at height 975,744 are rejected with every
-   header intact. The step guest takes 5,901,846 cycles for the epoch. It
-   is not proved. [Step](../experiments/chainproof/README.md#the-full-header-step)
+   header intact. The step guest took 5,901,846 cycles for the epoch
+   before step 5 changed it and proved it. [Step](../experiments/chainproof/README.md#the-full-header-step)
 5. **Compose two epochs.** Prove epochs 483 and 484 separately, then a
    step that verifies the first and extends it. Record the added recursion
    time and confirm the receipt size does not grow. The step journal
@@ -207,9 +209,24 @@ the GPU, the backend and the segment size.
    starting digest forward, which is what binds the anchor.
    *Acceptance:* a 223 kB-class receipt whose journal names height 977,759
    and binds the anchor at the start of epoch 483.
+   *Done 2026-11-30 UTC on the hybrid Metal lane.* The joined receipt is
+   223,959 B, the size of the epoch 483 receipt. The unmodified CPU library
+   verifies it in a fresh process against the pinned image ID and anchor. A
+   later step takes its starting state from the journal it verifies, so the
+   digest check proposed above became unnecessary. Six bad inputs are
+   refused. The version floors of BIP 34, 66 and 65 were added before
+   proving. Joining added 34,875 cycles. The joined proof took 57.4 s longer
+   than the control, in a run whose times rose, so that figure includes
+   drift. Seven receipts with a forged journal field fail against the hash
+   the proof outputs. At the next image change, give a rejected input an exit
+   status that a panic does not use. [Two joined epochs](../experiments/chainproof/README.md#two-joined-epochs)
 6. **Prove the chain.** Fetch all headers, which the `chain` command of
-   step 4 already does and checks natively, prove 485 epochs in parallel and
-   fold them. Record total GPU time and the peak. Publish the tip journal
+   step 4 already does and checks natively, prove 485 epochs and join them.
+   *Decide first* how to prove epochs in parallel. The joined step needs its
+   predecessor's finished receipt, so a chain of them runs in order and more
+   GPUs do not shorten it. The candidates are a guest that joins adjacent
+   receipts and a host that resolves predecessors after the segments are
+   proved. Neither has been tried. Record total GPU time and the peak. Publish the tip journal
    and receipt as a fixture.
 7. **Client accounting in Go.** Verify a tip receipt, a raw tail and
    openings for a wallet's blocks, and count bytes against the 78 MB
@@ -271,7 +288,7 @@ faster than the hybrid lane and no faster.
 | --- | --- | --- | --- |
 | Hybrid Metal lane in the fork | Done on branch `metal-hybrid-v3.1.0` at `fad24fe19797`. It instantiates the generic Metal layer that still compiles in `risc0-zkp` for transforms, hashing and FRI, and calls the C++ circuit kernels on the same shared-memory buffers. About 130 lines in a new file and a refactor of the CPU circuit layer. go-zkvm needs no change, since the lane is selected by target | 1.74 times the CPU rate | Measured here on one epoch proof. A third party published 1.7 times for release 3.0 on an M4 Max |
 | Metal constraint evaluation | Done for `eval_check` on the same branch at `8960149a0a03`. The fork's build script translates the generated CUDA sources, which are straight-line field arithmetic in a chain of twenty tail calls, into one Metal kernel that the prover compiles at run time. The first compile takes about 20 minutes and the system caches it. Witness generation and accumulation stay on the CPU at under a second per segment | The step runs in 13.2 s against 25.9 s on the CPU at a 2^20 segment. Whole proofs took 205.7, 243.8 and 254.1 s, 2.09 to 1.69 times the CPU proof, against 253.5 to 261.4 s for the hybrid lane in the same session. The projection from the step was 171 s | Measured, six alternated runs on a laptop that slowed through the session. [Details](../experiments/chainproof/README.md#both-lanes-back-to-back) |
-| A CUDA machine | Build the host library with `cuda` on an NVIDIA host. Needs a `cuda` feature passed through go-zkvm's host crates and a new pin in `prove.sh` | Unmeasured here | The supported upstream path |
+| A CUDA machine | Build the host library with `cuda` on an NVIDIA host. A patch for go-zkvm's host crates, a prove script and [RunPod steps](../experiments/chainproof/RUNPOD.md) are written. No CUDA build has been tried | Unmeasured here | The supported upstream path |
 
 At 1.74 times the hybrid lane alone does not reach the 2.1 times that a
 created-only filter proof needs to follow the tip, by the projection above.
@@ -301,8 +318,9 @@ The answers shape the later work and none is known yet.
   that fits its memory, for the composite and the succinct receipt. On the
   M4 Max at the default segment size for a succinct receipt, the CPU figure
   is 12,455 and the hybrid Metal figure is 21,651.
-- **Parallelism.** Epochs are independent until the fold. How many provers
-  fit one GPU, and how the fold depth affects total time.
+- **Parallelism.** The joined step runs epochs in order. Parallel epochs need
+  one of the designs in step 6. After that, how many provers fit one GPU, and
+  how the join depth affects total time.
 - **Following the tip.** One header step is a few thousand cycles, so its
   cost is the fixed overhead of a segment plus one recursion step. Measure
   that floor.
