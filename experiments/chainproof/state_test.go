@@ -263,6 +263,49 @@ func TestStepJournalsCompose(t *testing.T) {
 	}
 }
 
+func TestVersionFloors(t *testing.T) {
+	for _, c := range []struct {
+		height uint32
+		lowest int32
+	}{
+		{227_931, 2}, {363_725, 3}, {388_381, 4}, {1 << 31, 4},
+	} {
+		if !versionAllowed(c.height, c.lowest) || versionAllowed(c.height, c.lowest-1) {
+			t.Errorf("height %d: the lowest version is not %d", c.height, c.lowest)
+		}
+		// Versions are signed, so one with the top bit set is below
+		// every floor.
+		if versionAllowed(c.height, -1<<31) {
+			t.Errorf("height %d: a negative version was accepted", c.height)
+		}
+	}
+	for _, c := range []struct {
+		height  uint32
+		version int32
+	}{{227_930, -1}, {363_724, 2}, {388_380, 3}} {
+		if !versionAllowed(c.height, c.version) {
+			t.Errorf("height %d: version %d was rejected", c.height, c.version)
+		}
+	}
+
+	// Block 1 has version one. With its header intact, the step takes it
+	// one block below the BIP 34 height and not at it.
+	headers := readFile(t, "testdata/first-headers.bin")
+	for _, c := range []struct {
+		height uint32
+		want   bool
+	}{{bip34Height - 1, true}, {bip34Height, false}} {
+		state, ok := Genesis(headers[:HeaderSize])
+		if !ok {
+			t.Fatal("genesis was rejected")
+		}
+		state.Height = c.height - 1
+		if state.Extend(headers[HeaderSize:2*HeaderSize]) != c.want {
+			t.Errorf("version one at height %d: want %v", c.height, c.want)
+		}
+	}
+}
+
 func TestRejectsInvalidSteps(t *testing.T) {
 	headers := fixture(t)
 	anchor := epochAnchor(t)

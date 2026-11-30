@@ -8,13 +8,12 @@ import (
 // The header step is the statement a recursive proof of the header chain
 // would repeat. A State is everything the rules for the next header depend
 // on. Extend applies a run of headers to it under mainnet's header rules:
-// the link, the retarget at each epoch boundary, median time past, the
-// proof of work and the accumulated chainwork. It also appends each block
-// hash to a Merkle commitment.
+// the link, the version floors, the retarget at each epoch boundary, median
+// time past, the proof of work and the accumulated chainwork. It also
+// appends each block hash to a Merkle commitment.
 //
-// It does not check the header version floors of BIP 34, 66 and 65, and it
-// cannot check that a timestamp is not too far in the future, which needs a
-// clock. The state reports the largest timestamp so a verifier can.
+// It cannot check that a timestamp is not too far in the future, which needs
+// a clock. The state reports the largest timestamp so a verifier can.
 
 const (
 	// MedianSpan is the number of timestamps median time past covers.
@@ -22,6 +21,12 @@ const (
 
 	// Tag opens a step journal. It names the network and this statement.
 	Tag = "BTCMAIN2"
+
+	// The heights at which mainnet stops accepting header versions below
+	// two, three and four.
+	bip34Height = 227_931
+	bip66Height = 363_725
+	bip65Height = 388_381
 
 	// StateFixedSize is the encoded size of a state before its peaks.
 	StateFixedSize = 32 + 4 + 32 + 4 + 4 + 4*MedianSpan + 4 + 4
@@ -132,6 +137,10 @@ func (s *State) Extend(headers []byte) bool {
 		if height == 0 || s.Leaves == ^uint32(0) {
 			return false
 		}
+		version := int32(binary.LittleEndian.Uint32(header[:4]))
+		if !versionAllowed(height, version) {
+			return false
+		}
 		timestamp := binary.LittleEndian.Uint32(header[68:72])
 		if height%EpochBlocks == 0 {
 			// The retarget measures from the first block of the
@@ -163,6 +172,21 @@ func (s *State) Extend(headers []byte) bool {
 		s.appendLeaf(hash)
 	}
 	s.Work = work.bytes()
+	return true
+}
+
+// versionAllowed reports whether a header version is valid at a height. The
+// soft forks of BIP 34, 66 and 65 each raised the lowest version. Versions
+// compare as signed integers.
+func versionAllowed(height uint32, version int32) bool {
+	switch {
+	case height >= bip65Height:
+		return version >= 4
+	case height >= bip66Height:
+		return version >= 3
+	case height >= bip34Height:
+		return version >= 2
+	}
 	return true
 }
 
