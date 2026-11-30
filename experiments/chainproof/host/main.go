@@ -54,6 +54,7 @@ type stepRun struct {
 	GuestBytes           int
 	ReadCycles           uint64
 	StepCycles           uint64
+	VerifyCycles         uint64
 	TotalCycles          uint64
 	CyclesPerHeader      float64
 	HaltedWithoutJournal []string
@@ -74,7 +75,7 @@ type stepReceipt struct {
 }
 
 var stepLine = regexp.MustCompile(
-	`read=(\d+) step=(\d+) total=(\d+) journal=([0-9a-f]+)`)
+	`read=(\d+) step=(\d+) verify=(\d+) total=(\d+) journal=([0-9a-f]+)`)
 
 func main() {
 	r0vm := flag.String("r0vm", "r0vm", "RISC Zero executor binary")
@@ -150,8 +151,10 @@ func main() {
 	}
 }
 
-// countStep runs the step guest on epoch 484 from the anchor before it, then
-// on inputs the statement rejects.
+// countStep runs the step guest as a first step on epoch 484 from the anchor
+// before it, then on inputs the statement rejects. A step with a predecessor
+// needs a receipt, so the prove command counts that one. The image ID here is
+// a placeholder: a first step only copies it.
 func countStep(r0vm, context, chain, out, zkvm, tinygo string, headers []byte) {
 	raw, err := os.ReadFile(chain)
 	check(err)
@@ -175,7 +178,8 @@ func countStep(r0vm, context, chain, out, zkvm, tinygo string, headers []byte) {
 		log.Fatal("the context headers do not link")
 	}
 	start := anchor.Encode(nil)
-	native, ok := chainproof.CheckStep(start, headers)
+	image := [32]byte{1}
+	native, ok := chainproof.CheckFirst(image, start, headers)
 	if !ok {
 		log.Fatal("the native statement rejects the fixture")
 	}
@@ -221,8 +225,8 @@ func countStep(r0vm, context, chain, out, zkvm, tinygo string, headers []byte) {
 
 	digest := anchor.Digest()
 	result := stepReceipt{
-		Statement: "header step: link, retarget, median time past, " +
-			"proof of work, chainwork and header commitment",
+		Statement: "first header step: link, version, retarget, median " +
+			"time past, proof of work, chainwork and header commitment",
 		AnchorHeight: anchor.Height,
 		LastHeight:   anchor.Height + uint32(len(headers)/chainproof.HeaderSize),
 		Headers:      len(headers) / chainproof.HeaderSize,
@@ -233,11 +237,12 @@ func countStep(r0vm, context, chain, out, zkvm, tinygo string, headers []byte) {
 		TinyGo:       tinygo,
 	}
 	input := func(name string, state []byte, run []byte) string {
-		data := binary.LittleEndian.AppendUint32(nil, uint32(len(state)))
+		data := binary.LittleEndian.AppendUint32(nil, 0)
+		data = binary.LittleEndian.AppendUint32(data, uint32(len(state)))
 		data = binary.LittleEndian.AppendUint32(
 			data, uint32(len(run)/chainproof.HeaderSize),
 		)
-		data = append(append(data, state...), run...)
+		data = append(append(append(data, image[:]...), state...), run...)
 		path := filepath.Join(dir, name)
 		check(os.WriteFile(path, data, 0o600))
 		return path
@@ -263,12 +268,13 @@ func countStep(r0vm, context, chain, out, zkvm, tinygo string, headers []byte) {
 		if m == nil {
 			log.Fatalf("%s: no cycle line in %q", build, stdout)
 		}
-		if m[4] != result.Journal {
-			log.Fatalf("%s: guest journal %s differs from native", build, m[4])
+		if m[5] != result.Journal {
+			log.Fatalf("%s: guest journal %s differs from native", build, m[5])
 		}
 		r := stepRun{Build: build, GuestBytes: len(guest)}
 		for i, field := range []*uint64{
-			&r.ReadCycles, &r.StepCycles, &r.TotalCycles,
+			&r.ReadCycles, &r.StepCycles, &r.VerifyCycles,
+			&r.TotalCycles,
 		} {
 			*field, err = strconv.ParseUint(m[i+1], 10, 64)
 			check(err)
@@ -278,7 +284,7 @@ func countStep(r0vm, context, chain, out, zkvm, tinygo string, headers []byte) {
 			state, run := anchor, bytes.Clone(headers)
 			c.change(&state, run)
 			encoded := state.Encode(nil)
-			if _, ok := chainproof.CheckStep(encoded, run); ok {
+			if _, ok := chainproof.CheckFirst(image, encoded, run); ok {
 				log.Fatalf("the native statement accepts %s", c.name)
 			}
 			// The executor exits cleanly when a guest halts with

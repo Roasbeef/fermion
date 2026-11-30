@@ -20,7 +20,11 @@ const (
 	MedianSpan = 11
 
 	// Tag opens a step journal. It names the network and this statement.
-	Tag = "BTCMAIN2"
+	Tag = "BTCMAIN3"
+
+	// JournalFixedSize is the size of a step journal before its ending
+	// state: the tag, the image ID and the digest of the first state.
+	JournalFixedSize = len(Tag) + 32 + 32
 
 	// The heights at which mainnet stops accepting header versions below
 	// two, three and four.
@@ -311,30 +315,94 @@ func DecodeState(data []byte) (State, bool) {
 	return s, true
 }
 
-// Digest is the SHA-256 of the state's encoding. A step journal names its
-// starting state by this value.
+// Digest is the SHA-256 of the state's encoding. A step journal names the
+// first state of its chain of steps by this value.
 func (s *State) Digest() [32]byte {
 	return sumSHA256(s.Encode(make([]byte, 0, StateFixedSize+32*maxPeaks)))
 }
 
-// CheckStep decodes a starting state, applies the headers and returns the
-// step's journal: the tag, the digest of the starting state and the encoded
-// ending state. The starting state is not checked against anything. A
-// verifier accepts a journal only for a starting digest it trusts, or one
-// that another journal ends at.
-func CheckStep(start, headers []byte) ([]byte, bool) {
+// StepJournal is what a step commits. It claims that valid headers lead from the
+// state with digest Start to End, however many steps that took.
+//
+// Image is the ID of the step guest. A guest cannot hold its own ID, so the
+// ID is an input, and the claim holds only when Image is the ID the receipt
+// verifies against. VerifyStepJournal makes that check for the last step and
+// CheckNext makes it for every earlier one.
+type StepJournal struct {
+	Image [32]byte
+	Start [32]byte
+	End   State
+}
+
+// Encode returns the canonical encoding: the tag, the image ID, the starting
+// digest and the encoded ending state.
+func (j *StepJournal) Encode() []byte {
+	out := make([]byte, 0, JournalFixedSize+StateFixedSize+32*maxPeaks)
+	out = append(out, Tag...)
+	out = append(out, j.Image[:]...)
+	out = append(out, j.Start[:]...)
+	return j.End.Encode(out)
+}
+
+// DecodeStepJournal parses a step journal. Like DecodeState it accepts only
+// canonical encodings. It does not check the image ID or the start.
+func DecodeStepJournal(data []byte) (StepJournal, bool) {
+	var j StepJournal
+	if len(data) < JournalFixedSize || string(data[:len(Tag)]) != Tag {
+		return j, false
+	}
+	at := len(Tag)
+	j.Image = [32]byte(data[at : at+32])
+	j.Start = [32]byte(data[at+32 : at+64])
+	var ok bool
+	j.End, ok = DecodeState(data[JournalFixedSize:])
+	return j, ok
+}
+
+// VerifyStepJournal returns the ending state of a journal whose receipt the
+// caller has verified against image. The caller pins image and start: image
+// names the rules that ran, and start names the block they ran from.
+func VerifyStepJournal(journal []byte, image, start [32]byte) (State, bool) {
+	j, ok := DecodeStepJournal(journal)
+	if !ok || j.Image != image || j.Start != start {
+		return State{}, false
+	}
+	return j.End, true
+}
+
+// CheckFirst runs a step that has no predecessor and returns its journal.
+// The starting state is a witness: the journal names its digest, and a
+// verifier accepts only a digest it trusts.
+func CheckFirst(image [32]byte, start, headers []byte) ([]byte, bool) {
 	state, ok := DecodeState(start)
 	if !ok {
 		return nil, false
 	}
-	digest := sumSHA256(start)
-	if !state.Extend(headers) {
+	j := StepJournal{Image: image, Start: sumSHA256(start), End: state}
+	return j.extend(headers)
+}
+
+// CheckNext runs a step on top of an earlier step's journal and returns its
+// journal. The earlier ending state is this step's starting state, so the
+// two cannot differ, and the first starting digest carries over.
+//
+// The caller has to verify a receipt for the earlier journal against image
+// before it commits the result. The earlier journal has to name the same
+// image, so one guest ran every step.
+func CheckNext(image [32]byte, previous, headers []byte) ([]byte, bool) {
+	j, ok := DecodeStepJournal(previous)
+	if !ok || j.Image != image {
 		return nil, false
 	}
-	journal := make([]byte, 0, len(Tag)+32+StateFixedSize+32*maxPeaks)
-	journal = append(journal, Tag...)
-	journal = append(journal, digest[:]...)
-	return state.Encode(journal), true
+	return j.extend(headers)
+}
+
+// extend applies headers to the ending state and encodes the result.
+func (j *StepJournal) extend(headers []byte) ([]byte, bool) {
+	if !j.End.Extend(headers) {
+		return nil, false
+	}
+	return j.Encode(), true
 }
 
 // difficulty expands a compact target and returns it with the chainwork one

@@ -1,9 +1,9 @@
 //go:build tinygo.zkvm
 
-// The guest runs one header step. It reads a starting state and a run of
-// headers, applies the run under the full header rules and commits the step
-// journal. It does not verify a receipt for the starting state yet, so a
-// verifier has to trust the digest the journal names.
+// The guest runs one header step and commits its journal. A first step reads
+// a starting state. A later step reads the journal of the step before it,
+// verifies a receipt for that journal, and continues from the state it ends
+// at. Both forms commit the same kind of journal.
 package main
 
 import (
@@ -15,34 +15,58 @@ import (
 	"github.com/roasbeef/go-zkvm/zkvm"
 )
 
+const (
+	modeFirst = 0
+	modeNext  = 1
+)
+
 var (
-	start   [chainproof.StateFixedSize + 32*32]byte
+	prior   [chainproof.JournalFixedSize + chainproof.StateFixedSize + 32*32]byte
 	headers [chainproof.EpochBlocks * chainproof.HeaderSize]byte
 )
 
 func main() {
-	// The input is the state size, the header count, the state and the
-	// headers.
-	var sizes [8]byte
-	zkvm.Read(sizes[:])
-	stateSize := binary.LittleEndian.Uint32(sizes[:4])
-	count := binary.LittleEndian.Uint32(sizes[4:])
-	if stateSize > uint32(len(start)) || count > chainproof.EpochBlocks {
+	// The input is the mode, the size of the starting state or earlier
+	// journal, the header count, the image ID, the state or journal, and
+	// the headers.
+	var fixed [12]byte
+	var image [32]byte
+	zkvm.Read(fixed[:])
+	zkvm.Read(image[:])
+	mode := binary.LittleEndian.Uint32(fixed[:4])
+	size := binary.LittleEndian.Uint32(fixed[4:8])
+	count := binary.LittleEndian.Uint32(fixed[8:])
+	if size > uint32(len(prior)) || count > chainproof.EpochBlocks {
 		zkvm.Halt(1)
 		return
 	}
 	run := headers[:count*chainproof.HeaderSize]
-	zkvm.Read(start[:stateSize])
+	zkvm.Read(prior[:size])
 	zkvm.Read(run)
 	read := zkvm.CycleCount()
-	journal, ok := chainproof.CheckStep(start[:stateSize], run)
+
+	var journal []byte
+	var ok bool
+	switch mode {
+	case modeFirst:
+		journal, ok = chainproof.CheckFirst(image, prior[:size], run)
+	case modeNext:
+		journal, ok = chainproof.CheckNext(image, prior[:size], run)
+	}
 	if !ok {
 		zkvm.Halt(1)
 		return
 	}
+	step := zkvm.CycleCount()
+	if mode == modeNext {
+		// The proof is incomplete until the host supplies a receipt
+		// for exactly this image and journal.
+		zkvm.Verify(image, prior[:size])
+	}
 	done := zkvm.CycleCount()
 	zkvm.Print("read=" + strconv.FormatUint(read, 10) +
-		" step=" + strconv.FormatUint(done-read, 10) +
+		" step=" + strconv.FormatUint(step-read, 10) +
+		" verify=" + strconv.FormatUint(done-step, 10) +
 		" total=" + strconv.FormatUint(done, 10) +
 		" journal=" + hex.EncodeToString(journal) + "\n")
 	zkvm.Commit(journal)

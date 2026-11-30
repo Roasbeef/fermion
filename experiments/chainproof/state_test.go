@@ -16,19 +16,22 @@ import (
 // chainReceipt is the part of chain.json the tests read. The chain command
 // wrote it after running the header step from genesis.
 type chainReceipt struct {
-	TipHeight uint32 `json:"tip_height"`
-	TipHash   string `json:"tip_hash"`
+	TipHeight uint32        `json:"tip_height"`
+	TipHash   string        `json:"tip_hash"`
+	Work      string        `json:"chainwork"`
+	Bits      string        `json:"compact_target"`
+	EpochTime uint32        `json:"epoch_first_timestamp"`
+	MaxTime   uint32        `json:"largest_timestamp"`
+	First     anchorReceipt `json:"epoch_483_anchor"`
+	Anchor    anchorReceipt `json:"epoch_484_anchor"`
+}
+
+type anchorReceipt struct {
+	Height    uint32 `json:"height"`
+	Hash      string `json:"hash"`
 	Work      string `json:"chainwork"`
 	Bits      string `json:"compact_target"`
 	EpochTime uint32 `json:"epoch_first_timestamp"`
-	MaxTime   uint32 `json:"largest_timestamp"`
-	Anchor    struct {
-		Height    uint32 `json:"height"`
-		Hash      string `json:"hash"`
-		Work      string `json:"chainwork"`
-		Bits      string `json:"compact_target"`
-		EpochTime uint32 `json:"epoch_first_timestamp"`
-	} `json:"epoch_484_anchor"`
 }
 
 func readReceipt(t *testing.T) chainReceipt {
@@ -73,20 +76,36 @@ func displayHash(hash [32]byte) string {
 // from the receipt.
 func epochAnchor(t *testing.T) State {
 	t.Helper()
-	receipt := readReceipt(t)
+	return pinnedAnchor(
+		t, "testdata/epoch-484-context.bin", readReceipt(t).Anchor,
+	)
+}
+
+// firstAnchor builds the state at height 973,727, the block before epoch
+// 483, in the same way.
+func firstAnchor(t *testing.T) State {
+	t.Helper()
+	return pinnedAnchor(
+		t, "testdata/epoch-483-context.bin", readReceipt(t).First,
+	)
+}
+
+func pinnedAnchor(t *testing.T, context string, pin anchorReceipt) State {
+	t.Helper()
 	state, ok := Anchor(
-		readFile(t, "testdata/epoch-484-context.bin"),
-		receipt.Anchor.Height, receipt.Anchor.EpochTime,
-		hash32(t, receipt.Anchor.Work),
+		readFile(t, context), pin.Height, pin.EpochTime, hash32(t, pin.Work),
 	)
 	if !ok {
 		t.Fatal("the context headers do not link")
 	}
-	if displayHash(state.Tip) != receipt.Anchor.Hash {
+	if displayHash(state.Tip) != pin.Hash {
 		t.Fatalf("anchor hash %s", displayHash(state.Tip))
 	}
 	return state
 }
+
+// testImage stands in for the step guest's image ID.
+var testImage = [32]byte{1, 2, 3}
 
 // bigTarget decodes a compact target with math/big.
 func bigTarget(compact uint32) *big.Int {
@@ -214,52 +233,239 @@ func TestStepJournalsCompose(t *testing.T) {
 	headers := fixture(t)
 	anchor := epochAnchor(t)
 	start := anchor.Encode(nil)
-	whole, ok := CheckStep(start, headers)
+	whole, ok := CheckFirst(testImage, start, headers)
 	if !ok {
 		t.Fatal("the step was rejected")
 	}
-	digest := anchor.Digest()
-	if string(whole[:8]) != Tag || [32]byte(whole[8:40]) != digest {
-		t.Fatal("the journal does not open with the tag and the starting digest")
-	}
-	end, ok := DecodeState(whole[40:])
+	end, ok := VerifyStepJournal(whole, testImage, anchor.Digest())
 	if !ok || end.Height != anchor.Height+EpochBlocks {
 		t.Fatal("the journal does not end with a state")
 	}
 
-	// Two steps reach the same state as one, and the second names the
-	// state the first ended at.
+	// Two steps commit the same journal as one, wherever the run is cut.
 	for _, cut := range []int{1, 11, 1000, EpochBlocks - 1} {
-		first, ok := CheckStep(start, headers[:cut*HeaderSize])
+		first, ok := CheckFirst(testImage, start, headers[:cut*HeaderSize])
 		if !ok {
 			t.Fatalf("cut %d: first step rejected", cut)
 		}
-		second, ok := CheckStep(first[40:], headers[cut*HeaderSize:])
-		if !ok {
-			t.Fatalf("cut %d: second step rejected", cut)
-		}
-		middle, _ := DecodeState(first[40:])
-		if [32]byte(second[8:40]) != middle.Digest() {
-			t.Fatalf("cut %d: the second step does not name the first's end", cut)
-		}
-		if !bytes.Equal(second[40:], whole[40:]) {
-			t.Fatalf("cut %d: two steps end at another state", cut)
+		second, ok := CheckNext(testImage, first, headers[cut*HeaderSize:])
+		if !ok || !bytes.Equal(second, whole) {
+			t.Fatalf("cut %d: two steps commit another journal", cut)
 		}
 	}
 
 	// Every byte of the starting state reaches the journal, and a changed
 	// encoding that still decodes is the encoding of the state it decodes
 	// to.
+	digest := anchor.Digest()
 	for at := range start {
 		changed := slices.Clone(start)
 		changed[at] ^= 1
-		journal, ok := CheckStep(changed, headers[:HeaderSize])
-		if ok && [32]byte(journal[8:40]) == digest {
-			t.Fatalf("byte %d of the starting state is not bound", at)
+		journal, ok := CheckFirst(testImage, changed, headers[:HeaderSize])
+		if ok {
+			if _, ok := VerifyStepJournal(journal, testImage, digest); ok {
+				t.Fatalf("byte %d of the starting state is not bound", at)
+			}
 		}
 		if state, ok := DecodeState(changed); ok && !bytes.Equal(state.Encode(nil), changed) {
 			t.Fatalf("byte %d: a second encoding of one state decodes", at)
 		}
+	}
+}
+
+// TestTwoEpochs composes epochs 483 and 484 from the anchor before both.
+func TestTwoEpochs(t *testing.T) {
+	receipt := readReceipt(t)
+	anchor := firstAnchor(t)
+	early := readFile(t, "testdata/epoch-483-headers.bin")
+	late := fixture(t)
+	first, ok := CheckFirst(testImage, anchor.Encode(nil), early)
+	if !ok {
+		t.Fatal("epoch 483 was rejected")
+	}
+	middle, ok := VerifyStepJournal(first, testImage, anchor.Digest())
+	if !ok || middle.Height != receipt.Anchor.Height ||
+		displayHash(middle.Tip) != receipt.Anchor.Hash ||
+		hex.EncodeToString(middle.Work[:]) != receipt.Anchor.Work ||
+		middle.EpochTime != receipt.Anchor.EpochTime {
+
+		t.Fatalf("epoch 483 ends at %+v", middle)
+	}
+
+	// The state epoch 483 ends at is not the anchor built at that height.
+	// It has seen 2,016 headers and the anchor none.
+	built := epochAnchor(t)
+	if middle.Digest() == built.Digest() || middle.Leaves != EpochBlocks {
+		t.Fatal("the ending state equals the anchor built at its height")
+	}
+
+	second, ok := CheckNext(testImage, first, late)
+	if !ok {
+		t.Fatal("epoch 484 was rejected")
+	}
+	end, ok := VerifyStepJournal(second, testImage, anchor.Digest())
+	if !ok || end.Height != receipt.TipHeight ||
+		displayHash(end.Tip) != receipt.TipHash ||
+		hex.EncodeToString(end.Work[:]) != receipt.Work ||
+		end.Leaves != 2*EpochBlocks {
+
+		t.Fatalf("epoch 484 ends at %+v", end)
+	}
+	whole, ok := CheckFirst(
+		testImage, anchor.Encode(nil), slices.Concat(early, late),
+	)
+	if !ok || !bytes.Equal(whole, second) {
+		t.Fatal("one step over both epochs commits another journal")
+	}
+
+	// The header commitment spans both epochs.
+	hashes := make([][32]byte, 2*EpochBlocks)
+	for i, run := range [][]byte{early, late} {
+		if _, ok := LinkedHashes(run, hashes[i*EpochBlocks:][:EpochBlocks]); !ok {
+			t.Fatal("hashes rejected")
+		}
+	}
+	if end.HeaderRoot() != Root(hashes) {
+		t.Fatal("the header root does not cover both epochs")
+	}
+}
+
+// TestComposeMeasurement ties compose.json to the statement and the stored
+// receipts. It recomputes every journal natively and hashes the receipts. It
+// does not verify a proof, which needs the host library.
+func TestComposeMeasurement(t *testing.T) {
+	var measured struct {
+		ImageID     string
+		StartDigest string
+		Proofs      []struct {
+			Predecessor   bool
+			LastHeight    uint32
+			Journal       string
+			ReceiptSHA256 string
+		}
+	}
+	if err := json.Unmarshal(readFile(t, "compose.json"), &measured); err != nil {
+		t.Fatal(err)
+	}
+	if len(measured.Proofs) != 3 {
+		t.Fatalf("%d proofs", len(measured.Proofs))
+	}
+	image := hash32(t, measured.ImageID)
+	anchor := firstAnchor(t)
+	if anchor.Digest() != hash32(t, measured.StartDigest) {
+		t.Fatal("the measurement starts at another state")
+	}
+	early := readFile(t, "testdata/epoch-483-headers.bin")
+	late := fixture(t)
+	first, ok := CheckFirst(image, anchor.Encode(nil), early)
+	if !ok {
+		t.Fatal("epoch 483 was rejected")
+	}
+	middle, ok := VerifyStepJournal(first, image, anchor.Digest())
+	if !ok {
+		t.Fatal("the epoch 483 journal was rejected")
+	}
+	control, ok := CheckFirst(image, middle.Encode(nil), late)
+	if !ok {
+		t.Fatal("the control was rejected")
+	}
+	joined, ok := CheckNext(image, first, late)
+	if !ok {
+		t.Fatal("epoch 484 was rejected")
+	}
+	if _, ok := VerifyStepJournal(control, image, anchor.Digest()); ok {
+		t.Error("the control verifies from the anchor")
+	}
+	for i, want := range []struct {
+		journal     []byte
+		predecessor bool
+		receipt     string
+	}{
+		{first, false, "testdata/step-483.receipt"},
+		{control, false, ""},
+		{joined, true, "testdata/step-484.receipt"},
+	} {
+		got := measured.Proofs[i]
+		if got.Journal != hex.EncodeToString(want.journal) ||
+			got.Predecessor != want.predecessor {
+
+			t.Errorf("proof %d differs from the native statement", i)
+		}
+		if want.receipt == "" {
+			continue
+		}
+		sum := sha256.Sum256(readFile(t, want.receipt))
+		if got.ReceiptSHA256 != hex.EncodeToString(sum[:]) {
+			t.Errorf("%s is not the measured receipt", want.receipt)
+		}
+	}
+}
+
+func TestRejectsInvalidJournals(t *testing.T) {
+	headers := fixture(t)
+	anchor := epochAnchor(t)
+	start := anchor.Digest()
+	first, ok := CheckFirst(testImage, anchor.Encode(nil), headers[:HeaderSize])
+	if !ok {
+		t.Fatal("the first step was rejected")
+	}
+	next := headers[HeaderSize : 2*HeaderSize]
+	if _, ok := CheckNext(testImage, first, next); !ok {
+		t.Fatal("the second step was rejected")
+	}
+
+	// A step takes a predecessor only from the same image, and a verifier
+	// takes a journal only for the image and start it pins.
+	other := testImage
+	other[31] ^= 1
+	if _, ok := CheckNext(other, first, next); ok {
+		t.Error("a predecessor that names another image was accepted")
+	}
+	if _, ok := VerifyStepJournal(first, other, start); ok {
+		t.Error("a journal that names another image was accepted")
+	}
+	otherStart := start
+	otherStart[0] ^= 1
+	if _, ok := VerifyStepJournal(first, testImage, otherStart); ok {
+		t.Error("a journal with another start was accepted")
+	}
+
+	// Neither encoding passes for the other.
+	if _, ok := CheckNext(testImage, anchor.Encode(nil), headers[:HeaderSize]); ok {
+		t.Error("a state was accepted as a journal")
+	}
+	if _, ok := CheckFirst(testImage, first, next); ok {
+		t.Error("a journal was accepted as a state")
+	}
+
+	// A continued step does not restart the chain at another digest.
+	second, _ := CheckNext(testImage, first, next)
+	j, _ := DecodeStepJournal(second)
+	if j.Start != start {
+		t.Error("the starting digest did not carry over")
+	}
+	if !bytes.Equal(j.Encode(), second) {
+		t.Error("the journal does not round-trip")
+	}
+
+	oldTag := slices.Clone(first)
+	oldTag[len(Tag)-1] = '2'
+	for name, data := range map[string][]byte{
+		"old tag":    oldTag,
+		"empty":      nil,
+		"fixed part": first[:JournalFixedSize],
+		"short":      first[:len(first)-1],
+		"long":       append(slices.Clone(first), 0),
+	} {
+		if _, ok := CheckNext(testImage, data, next); ok {
+			t.Errorf("%s: continued", name)
+		}
+		if _, ok := VerifyStepJournal(data, testImage, start); ok {
+			t.Errorf("%s: verified", name)
+		}
+	}
+	if _, ok := CheckNext(testImage, first, headers[:HeaderSize]); ok {
+		t.Error("a header that does not follow the predecessor was accepted")
 	}
 }
 
@@ -397,7 +603,7 @@ func TestRejectsInvalidSteps(t *testing.T) {
 		if state.Extend(run) {
 			t.Errorf("%s: accepted", c.name)
 		}
-		if _, ok := CheckStep(start, run); ok {
+		if _, ok := CheckFirst(testImage, start, run); ok {
 			t.Errorf("%s: step accepted", c.name)
 		}
 	}

@@ -41,7 +41,9 @@ const (
 	// fileHeaders is the number of headers in one bulk file.
 	fileHeaders = 100_000
 
-	// anchorHeight is the block before epoch 484.
+	// firstAnchor and anchorHeight are the blocks before epochs 483 and
+	// 484.
+	firstAnchor  = 483*chainproof.EpochBlocks - 1
 	anchorHeight = 484*chainproof.EpochBlocks - 1
 )
 
@@ -97,6 +99,7 @@ type receipt struct {
 	StateDigest   string       `json:"state_digest"`
 	StateBytes    int          `json:"encoded_state_bytes"`
 	Published     []checkpoint `json:"matched_bitcoin_core_values"`
+	FirstAnchor   anchor       `json:"epoch_483_anchor"`
 	Anchor        anchor       `json:"epoch_484_anchor"`
 }
 
@@ -152,14 +155,10 @@ func main() {
 				point.Height, point.Release, display(state.Tip), state.Work)
 		}
 	}
+	extend(firstAnchor)
+	first := anchorOf(&state)
 	extend(anchorHeight)
-	at := anchor{
-		Height:    state.Height,
-		Hash:      display(state.Tip),
-		Work:      hex.EncodeToString(state.Work[:]),
-		Bits:      fmt.Sprintf("%08x", state.Bits),
-		EpochTime: state.EpochTime,
-	}
+	at := anchorOf(&state)
 	extend(tipHeight)
 	elapsed := time.Since(start)
 	if display(state.Tip) != tipHash {
@@ -185,6 +184,7 @@ func main() {
 		StateDigest:   hex.EncodeToString(digest[:]),
 		StateBytes:    len(state.Encode(nil)),
 		Published:     published,
+		FirstAnchor:   first,
 		Anchor:        at,
 	}
 	encoded, err := json.MarshalIndent(result, "", "  ")
@@ -199,9 +199,18 @@ func main() {
 
 	if *fixtures != "" {
 		check(os.MkdirAll(*fixtures, 0o755))
-		context := span(anchorHeight-chainproof.MedianSpan+1, anchorHeight)
+		for name, end := range map[string]uint32{
+			"epoch-483-context.bin": firstAnchor,
+			"epoch-484-context.bin": anchorHeight,
+		} {
+			check(os.WriteFile(
+				filepath.Join(*fixtures, name),
+				span(end-chainproof.MedianSpan+1, end), 0o644,
+			))
+		}
 		check(os.WriteFile(
-			filepath.Join(*fixtures, "epoch-484-context.bin"), context, 0o644,
+			filepath.Join(*fixtures, "epoch-483-headers.bin"),
+			span(firstAnchor+1, anchorHeight), 0o644,
 		))
 		check(os.WriteFile(
 			filepath.Join(*fixtures, "retargets.bin"), retargets(header), 0o644,
@@ -209,6 +218,17 @@ func main() {
 		check(os.WriteFile(
 			filepath.Join(*fixtures, "first-headers.bin"), span(0, 11), 0o644,
 		))
+	}
+}
+
+// anchorOf records what a verifier pins to start a step at a state's tip.
+func anchorOf(state *chainproof.State) anchor {
+	return anchor{
+		Height:    state.Height,
+		Hash:      display(state.Tip),
+		Work:      hex.EncodeToString(state.Work[:]),
+		Bits:      fmt.Sprintf("%08x", state.Bits),
+		EpochTime: state.EpochTime,
 	}
 }
 
