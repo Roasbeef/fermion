@@ -66,7 +66,7 @@ The nested modules, opt-in suites and Python models run separately.
 ```sh
 go -C experiments/headerproof test -mod=readonly .
 go -C experiments/chainproof test -mod=readonly . ./join ./gpu
-go -C experiments/filterproof test -mod=readonly .
+go -C experiments/filterproof test -mod=readonly . ./directsha ./hashbench
 go -C experiments/filterproof/judge test -mod=readonly .
 (cd walletrestore/neutrinoadapter && go test -mod=readonly -race ./...)
 BTCD_BINARY=/path/to/btcd go test -tags=integration ./integration -v

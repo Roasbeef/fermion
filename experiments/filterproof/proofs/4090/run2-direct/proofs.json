@@ -1,0 +1,48 @@
+{
+  "Guest": "direct",
+  "GuestSHA256": "a6143392847b2d3a6cd3f0c151a3a231401ef6d6b21c3ad8ada242d3887882c0",
+  "ImageID": "802ac98b1689fe76506dba611f6e89b8a0afad38eacbc3acc5245e081e69dd7b",
+  "Filter": "A",
+  "Method": "sort hint",
+  "Device": "cuda",
+  "HostLibrarySHA256": "acd8d90be416f9bbbed62cc74ba529926f77e9131f27e8187029e9d9c0055f59",
+  "Started": "2026-11-30T09:32:31.569647516Z",
+  "Proofs": [
+    {
+      "Block": "small",
+      "StrippedBytes": 79558,
+      "Journal": "425443464c5452300101a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000009807aef52bcccb3c89afe5ad7228baa515cf2c711a542304b01498a15f5bec53",
+      "UserCycles": 2818433,
+      "Segments": 4,
+      "ExecuteSeconds": 0.125928602,
+      "ProveSeconds": 8.139715548,
+      "VerifySeconds": 0.026408525,
+      "ReceiptBytes": 223323,
+      "ReceiptSHA256": "0514d129b9c41601804f29ae4f620614a6b614af0bb1e8cf6bedb8aa88499fe8"
+    },
+    {
+      "Block": "median",
+      "StrippedBytes": 788403,
+      "Journal": "425443464c5452300101c7d584e897be8ad0ff9f88854c73c68133c3ccbefca700000000000000000000befaaaa971bd9f43a28c0854ceaa70f37fd7bc759498ea9e8ca59c915a48b368",
+      "UserCycles": 27869809,
+      "Segments": 34,
+      "ExecuteSeconds": 1.096751092,
+      "ProveSeconds": 78.203219969,
+      "VerifySeconds": 0.025802443,
+      "ReceiptBytes": 223323,
+      "ReceiptSHA256": "69a03ed4e818d63059535ebabfecd3d4ab2ff82a65828f6c3803740afbad28ea"
+    },
+    {
+      "Block": "large",
+      "StrippedBytes": 996014,
+      "Journal": "425443464c54523001011033059dd20de2bb5f209bb74a9c213504c1ae8f78bc00000000000000000000a03e802672343cdd5008c46852b941dfd2fdb9201b604a28b51e896438fcd40b",
+      "UserCycles": 17721665,
+      "Segments": 24,
+      "ExecuteSeconds": 0.800360451,
+      "ProveSeconds": 53.378063479,
+      "VerifySeconds": 0.072691801,
+      "ReceiptBytes": 223323,
+      "ReceiptSHA256": "d8c813b4ae667bc31e2162743efcc2e933800687ee90ccc8dfbd6e6cb1a5fd56"
+    }
+  ]
+}

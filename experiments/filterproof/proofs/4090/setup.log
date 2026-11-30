@@ -1,0 +1,62 @@
+STAGE apt 1796029840
+debconf: delaying package configuration, since apt-utils is not installed
+STAGE toolchains 1796029972
+
+  1.97.1-x86_64-unknown-linux-gnu installed - rustc 1.97.1 (8bab26f4f 2026-07-14)
+
+
+Rust is installed now. Great!
+
+To get started you need Cargo's bin directory (/root/w/cargo/bin) in your PATH
+environment variable. This has not been done automatically.
+
+To configure your current shell, you need to source
+the corresponding env file under /root/w/cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "/root/w/cargo/env" # For sh/ash/dash/pdksh/bash
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CPATH
+cargo:rerun-if-env-changed=C_INCLUDE_PATH
+cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=COMPILER_PATH
+cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+go1.24.4.linux-amd64.tar.gz: OK
+go version go1.24.4 linux/amd64
+cargo 1.97.1 (c980f4866 2026-06-30)
+libprotoc 3.12.4
+Cuda compilation tools, release 12.4, V12.4.131
+STAGE sources 1796029990
+Git LFS initialized.
+-rw-r--r-- 1 root root 3070628 Nov 30 09:13 risc0/risc0/circuit/recursion-control-zkrs/src/zkrs.tar.xz
+-rw-r--r-- 1 root root 7868920 Nov 30 09:13 risc0/risc0/circuit/recursion-zkrs/src/zkrs.tar.xz
+STAGE build 1796030004
+building with 13 jobs
+    Finished `release` profile [optimized] target(s) in 15m 21s
+
+real	15m21.782s
+user	85m6.957s
+sys	2m54.718s
+	libcuda.so.1 => /lib/x86_64-linux-gnu/libcuda.so.1 (0x00007aa49a400000)
+STAGE done 1796030926

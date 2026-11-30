@@ -1,0 +1,24 @@
+{
+  "Guest": "direct",
+  "GuestSHA256": "a6143392847b2d3a6cd3f0c151a3a231401ef6d6b21c3ad8ada242d3887882c0",
+  "ImageID": "802ac98b1689fe76506dba611f6e89b8a0afad38eacbc3acc5245e081e69dd7b",
+  "Filter": "A",
+  "Method": "sort hint",
+  "Device": "metal-hybrid",
+  "HostLibrarySHA256": "cc2432bf5369bd2c630b9ee20923efc27f1b7e4e7e80847918c3ebfeab43da55",
+  "Started": "2026-11-30T09:06:37.370136Z",
+  "Proofs": [
+    {
+      "Block": "small",
+      "StrippedBytes": 79558,
+      "Journal": "425443464c5452300101a6aecf6012e0cd3d261172933e1293c954926e237823000000000000000000009807aef52bcccb3c89afe5ad7228baa515cf2c711a542304b01498a15f5bec53",
+      "UserCycles": 2818433,
+      "Segments": 4,
+      "ExecuteSeconds": 0.054785125,
+      "ProveSeconds": 191.812469416,
+      "VerifySeconds": 0.015830125,
+      "ReceiptBytes": 223323,
+      "ReceiptSHA256": "fbb39e491ecd625968256e2a2fb8a737adf72477e719be28c3c3441de14d8ba0"
+    }
+  ]
+}

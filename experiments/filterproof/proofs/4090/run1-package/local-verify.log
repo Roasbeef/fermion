@@ -1,0 +1,3 @@
+verified package, small: image=91500b678aa767101604502d83b0d433474e48432d34bde88bf2cced033a9302 bytes=223323 verify_seconds=0.015612, 8 forgeries rejected
+verified package, median: image=91500b678aa767101604502d83b0d433474e48432d34bde88bf2cced033a9302 bytes=223323 verify_seconds=0.010355, 8 forgeries rejected
+verified package, large: image=91500b678aa767101604502d83b0d433474e48432d34bde88bf2cced033a9302 bytes=223323 verify_seconds=0.010501, 8 forgeries rejected
